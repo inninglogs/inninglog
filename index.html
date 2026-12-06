@@ -1309,10 +1309,7 @@ section[id]{scroll-margin-top:72px}
 .foot{padding-top:2vh;padding-bottom:3vh}
 .foot .say .l{font-size:clamp(20px,min(1.9vw,3.4vh),28px)}
 .foot .say .pill{margin-top:16px}
-/* s2: one row, swipe sideways */
-.s2 .grid{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:thin}
-.s2 .pc{scroll-snap-align:start}
-.s2 .end{margin-top:14px}
+.s2 .end{margin-top:20px}
 /* s3 */
 .s3 .lay.on{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:clamp(20px,4vh,40px);align-items:start}
 .s3 .lead{grid-column:1/6;font-size:clamp(30px,min(3.2vw,6vh),50px);max-width:none}
@@ -1349,7 +1346,7 @@ section[id]{scroll-margin-top:72px}
 .ct11c{min-height:clamp(220px,34vh,300px)}
 }
 @media (min-width:901px) and (max-height:960px){.s5-body{zoom:.82}.pr9i li small{display:none}}
-@media (min-width:901px) and (max-height:800px){.s2 .grid,.st8,.st8sum,.pr9{zoom:.86}.s5-body{zoom:.72}.s2 .end{margin-top:6px}}
+@media (min-width:901px) and (max-height:800px){.st8,.st8sum,.pr9{zoom:.86}.s5-body{zoom:.72}.s2 .end{margin-top:6px}}
 </style><link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="favicon-180.png">
 <meta name="description" content="동네 야구팀에게도 프로 같은 우리 팀만의 기록실을. 리그와 팀 이름만 알려주시면 이닝로그가 팀 기록 홈페이지를 만들어 드려요.">
@@ -1423,7 +1420,6 @@ section[id]{scroll-margin-top:72px}
 </div>
 <a class="more" href="#">더 알아보기 <span aria-hidden="true">↓</span></a>
 </div>
-<span class="note">샘플 화면 · 팀, 리그, 선수 이름과 숫자는 모두 가명·예시입니다</span>
 </header>
 <section class="s2" id="s2" aria-labelledby="s2-h">
 <div class="head">
@@ -1597,7 +1593,7 @@ section[id]{scroll-margin-top:72px}
 <article class="pnl" id="f-players" style="--i:1">
 <div class="l"><div class="top"><span>02</span></div>
 <p class="w" lang="en">Players</p><h3>선수 기록실</h3><p class="d">우리 팀 선수 전원의 기록을 한 화면에. 시즌별, 통산으로 보고, 선수를 누르면 연도별 기록과 커리어 하이까지 펼쳐져요.</p><ul><li>전체 선수 기록표</li><li>시즌별 · 통산</li><li>선수별 커리어 하이</li></ul></div>
-<div class="r rsv" id="rsv" aria-label="선수 기록실 예시">
+<div class="r rsv" id="rsv" aria-label="선수 기록실">
 <div class="rs-top"><b>블루웨일즈 선수 기록실<small id="rs-c">20명</small></b><div class="rs-tab" id="rs-tab"><button type="button" data-y="2026" class="on">2026</button><button type="button" data-y="2025">2025</button><button type="button" data-y="2024">2024</button><button type="button" data-y="all">통산</button></div></div>
 <div class="rs-sum" id="rs-sum"></div>
 <p class="rs-hint">선수 이름을 누르면 시즌별 기록과 커리어 하이가 펼쳐져요. 타율 순위는 규정타수(경기 수 × 3) 이상만.</p><div class="rs-tbl"><div class="rs-row rs-h" id="rs-h"><span>#</span><span>선수</span><span>POS</span><span data-k="1">경기</span><span data-k="avg">타율</span><span data-k="3">안타</span><span data-k="4">홈런</span><span data-k="5">도루</span><span data-k="6">타점</span></div><div class="rs-body" id="rs-b"></div></div>
@@ -1676,21 +1672,20 @@ section[id]{scroll-margin-top:72px}
 <li><span>04</span><div><b>이미지로 저장해서 공유</b><p>카드 한 장을 이미지로 저장해 단톡방, 인스타그램에 바로 올릴 수 있어요.</p></div></li>
 </ol>
 </div>
-<p class="s5-note">선수 이름, 기록, 능력치는 모두 예시예요.</p>
 </section>
 <section class="s7" id="s7" aria-labelledby="s7-h">
 <div class="head">
 <span class="k">(07)<small>제작 사례</small></span>
-<h2 id="s7-h">이닝로그가 만든<br>팀 홈페이지를 둘러보세요.</h2>
-<p>실제로 운영 중인 더블드래곤즈 홈페이지와, 팀마다 다르게 그려 본 디자인 시안이에요. 같은 틀을 찍어내지 않고, 팀 이름·팀 컬러·분위기에 맞춰 한 팀씩 만들어요.</p>
+<h2 id="s7-h">같은 틀은 없어요.<br>팀마다 다르게 만들어요.</h2>
+<p>더블드래곤즈가 실제로 쓰고 있는 홈페이지와 이닝로그의 다양한 디자인 스타일을 둘러보세요. 팀 이름·팀 컬러·분위기에 맞춰 한 팀씩 만들어요.</p>
 </div>
 <div class="col7" id="col7" aria-label="여러 팀 홈페이지 첫 화면 모음"></div>
 <div class="sc7">
 <div class="tb7" id="tb7" role="tablist" aria-label="팀 고르기">
 <button type="button" data-t="dd" aria-pressed="true"><i style="background:linear-gradient(90deg,#141414 50%,#D9D9D9 50%)"></i><b>더블드래곤즈</b><small>실제 제작 사례</small></button>
-<button type="button" data-t="rf" aria-pressed="false"><i style="background:linear-gradient(90deg,#D7262E 50%,#141414 50%)"></i><b>레드폭스</b><small class="dg">디자인 시안</small></button>
-<button type="button" data-t="gs" aria-pressed="false"><i style="background:linear-gradient(90deg,#00A88E 50%,#EAFBF6 50%)"></i><b>그린샤크</b><small class="dg">디자인 시안</small></button>
-<button type="button" data-t="bh" aria-pressed="false"><i style="background:linear-gradient(90deg,#0D0D0D 50%,#E2B53B 50%)"></i><b>블랙호크</b><small class="dg">디자인 시안</small></button>
+<button type="button" data-t="rf" aria-pressed="false"><i style="background:linear-gradient(90deg,#D7262E 50%,#141414 50%)"></i><b>레드폭스</b><small class="dg">포스터 스타일</small></button>
+<button type="button" data-t="gs" aria-pressed="false"><i style="background:linear-gradient(90deg,#00A88E 50%,#EAFBF6 50%)"></i><b>그린샤크</b><small class="dg">클린 스타일</small></button>
+<button type="button" data-t="bh" aria-pressed="false"><i style="background:linear-gradient(90deg,#0D0D0D 50%,#E2B53B 50%)"></i><b>블랙호크</b><small class="dg">시네마 스타일</small></button>
 </div>
 <div class="br7"><div class="br7-bar"><i></i><i></i><i></i><span id="url7">inninglogs.github.io/doubledragons</span></div>
 <div class="br7-v">
@@ -1702,7 +1697,7 @@ section[id]{scroll-margin-top:72px}
 <div class="ls"><div><b>HAN DOGYEOM</b><span>한도겸 · 통산 60안타 · 타율 .496</span><i>2024</i></div><div><b>RYU SIWAN</b><span>류시완 · 통산 52안타 · 54타점</span><i>2024</i></div><div><b>MOON TAEJUN</b><span>문태준 · 통산 42안타 · 46도루</span><i>2024</i></div><div><b>SEOK HYUNWOO</b><span>석현우 · 통산 40안타 · 타율 .471</span><i>2024</i></div><div><b>NAMGUNG JIN</b><span>남궁진 · 통산 38안타 · 33타점</span><i>2024</i></div><div><b>CHU MINSEOK</b><span>추민석 · 통산 30안타 · 29도루</span><i>2024</i></div><div><b>DO YUNJAE</b><span>도윤재 · 통산 29안타 · 타율 .387</span><i>2024</i></div><div><b>PYUN HARAM</b><span>편하람 · 첫 시즌 17안타 · 타율 .472</span><i>2026</i></div><div><b>YEOM JAEMIN</b><span>염재민 · 통산 13안타 · 14타점</span><i>2025</i></div></div>
 <div class="ft"><span class="lb">기록실</span><div><p>주말마다 야구합니다. 창단 이후 55경기, 447안타를 함께 쳤어요.<em> 서구 리그부터 코모도리그까지, 모든 기록이 여기 남아 있어요.</em></p><span class="bt">선수 기록 보기</span></div></div>
 </div>
-<div class="tv rf" data-t="rf" role="img" aria-label="레드폭스 홈페이지 첫 화면 디자인 예시">
+<div class="tv rf" data-t="rf" role="img" aria-label="레드폭스 홈페이지 첫 화면">
 <div class="nv"><b><svg viewBox="0 0 40 40"><path d="M6 6 L16 18 L24 18 L34 6 L32 24 L20 36 L8 24Z" fill="#D7262E"/><path d="M14 24 L20 30 L26 24 L20 26Z" fill="#141414"/></svg>RED FOXES</b><span>PLAYERS</span><span>RECORDS</span><span>GAMES</span><span>HISTORY</span></div>
 <div class="bd"><span class="tg">SINCE 2019 · INCHEON</span><h3><span>RED</span><span>FOXES</span></h3><p>레드폭스 기록실 · 2019–2026 통산 기록</p></div>
 <svg class="fx" viewBox="0 0 200 200" aria-hidden="true"><path d="M20 20 L70 80 L130 80 L180 20 L170 110 L100 180 L30 110Z" fill="#D7262E"/><path d="M70 80 L100 130 L130 80Z" fill="#F3EDE2"/><path d="M80 130 L100 160 L120 130 L100 140Z" fill="#141414"/><path d="M55 95 L75 105 L60 110Z M145 95 L125 105 L140 110Z" fill="#141414"/></svg>
@@ -2109,10 +2104,10 @@ window.__fl7('dd');
 <script>
 (function(){
 var s7=document.getElementById('s7'),tb=document.getElementById('tb7'),inf=document.getElementById('if7'),url=document.getElementById('url7');if(!tb)return;
-var D={dd:{u:'inninglogs.github.io/doubledragons',k:'2024 창단 · 실제 제작 사례',h:'더블드래곤즈',p:'숯검정 바탕에 회색 한 가지 색만 쓴 디자인 스튜디오 같은 첫 화면. 고딕 레터링 팀 이름 아래로 선수 이름을 영문 대문자로 길게 나열했어요.',c:[['#141414','CHARCOAL'],['#D9D9D9','GREY'],['#7A7A7A','DIM GREY']],n:[['3','시즌'],['4','리그'],['55','경기'],['20','선수'],['447','팀 안타'],['.366','팀 타율']],go:'https://inninglogs.github.io/doubledragons/',pm:'팀의 허락을 받아 공개하는 실제 사례예요. 선수 이름은 가명으로 바꿨어요.'},
-rf:{u:'redfoxes.inninglog.kr',k:'인천 · 2019 창단 · 8번째 시즌',h:'레드폭스',p:'강렬한 빨강과 검정. 크림색 바탕에 팀 이름을 크게 쌓고, 여우 엠블럼과 비스듬한 기록 띠로 공격적인 팀 분위기를 냈어요.',c:[['#D7262E','RED'],['#141414','BLACK'],['#F3EDE2','CREAM']],n:[['8','시즌'],['212','경기'],['1,904','팀 안타'],['23','선수'],['1','리그 우승'],['19승 8패','2026 시즌']],pm:'이닝로그 디자인 시안이에요.'},
-gs:{u:'greensharks.inninglog.kr',k:'부산 · 2021 창단 · 선데이 리그',h:'그린샤크',p:'밝은 민트 바탕에 소문자로 크게 쓴 팀 이름, 빙글빙글 도는 원형 엠블럼. 가볍고 경쾌한 동호회 분위기의 첫 화면이에요.',c:[['#00A88E','TEAL'],['#EAFBF6','MINT'],['#062B3A','DEEP NAVY']],n:[['6','시즌'],['148','경기'],['.312','팀 타율'],['27','선수'],['1위','2026 리그 순위'],['21승 6패','2026 시즌']],pm:'이닝로그 디자인 시안이에요.'},
-bh:{u:'blackhawks.inninglog.kr',k:'대전 · 2017 창단 · 10번째 시즌',h:'블랙호크',p:'노을 진 야구장을 하늘에서 내려다본 장면 위로, 앞으로 기울어진 거대한 흰 글씨. 영화 오프닝 같은 첫 화면으로 10년 전통 팀의 스케일을 보여줘요.',c:[['#0D0D0D','BLACK'],['#E2B53B','GOLD'],['#FFF3C4','LIGHT GOLD']],n:[['10','시즌'],['2','리그 우승'],['3,120','팀 안타'],['35','선수'],['97','최다 홈런 · 윤성재'],['20승 7패','2026 시즌']],pm:'이닝로그 디자인 시안이에요.'}};
+var D={dd:{u:'inninglogs.github.io/doubledragons',k:'2024 창단 · 실제 제작 사례',h:'더블드래곤즈',p:'숯검정 바탕에 회색 한 가지 색만 쓴 디자인 스튜디오 같은 첫 화면. 고딕 레터링 팀 이름 아래로 선수 이름을 영문 대문자로 길게 나열했어요.',c:[['#141414','CHARCOAL'],['#D9D9D9','GREY'],['#7A7A7A','DIM GREY']],n:[['3','시즌'],['4','리그'],['55','경기'],['20','선수'],['447','팀 안타'],['.366','팀 타율']],go:'https://inninglogs.github.io/doubledragons/',pm:'팀의 허락을 받아 공개하는 실제 사례예요.'},
+rf:{u:'redfoxes.inninglog.kr',k:'인천 · 2019 창단 · 8번째 시즌',h:'레드폭스',p:'강렬한 빨강과 검정. 크림색 바탕에 팀 이름을 크게 쌓고, 여우 엠블럼과 비스듬한 기록 띠로 공격적인 팀 분위기를 냈어요.',c:[['#D7262E','RED'],['#141414','BLACK'],['#F3EDE2','CREAM']],n:[['8','시즌'],['212','경기'],['1,904','팀 안타'],['23','선수'],['1','리그 우승'],['19승 8패','2026 시즌']],pm:'이런 스타일로도 만들어 드려요.'},
+gs:{u:'greensharks.inninglog.kr',k:'부산 · 2021 창단 · 선데이 리그',h:'그린샤크',p:'밝은 민트 바탕에 소문자로 크게 쓴 팀 이름, 빙글빙글 도는 원형 엠블럼. 가볍고 경쾌한 동호회 분위기의 첫 화면이에요.',c:[['#00A88E','TEAL'],['#EAFBF6','MINT'],['#062B3A','DEEP NAVY']],n:[['6','시즌'],['148','경기'],['.312','팀 타율'],['27','선수'],['1위','2026 리그 순위'],['21승 6패','2026 시즌']],pm:'이런 스타일로도 만들어 드려요.'},
+bh:{u:'blackhawks.inninglog.kr',k:'대전 · 2017 창단 · 10번째 시즌',h:'블랙호크',p:'노을 진 야구장을 하늘에서 내려다본 장면 위로, 앞으로 기울어진 거대한 흰 글씨. 영화 오프닝 같은 첫 화면으로 10년 전통 팀의 스케일을 보여줘요.',c:[['#0D0D0D','BLACK'],['#E2B53B','GOLD'],['#FFF3C4','LIGHT GOLD']],n:[['10','시즌'],['2','리그 우승'],['3,120','팀 안타'],['35','선수'],['97','최다 홈런 · 윤성재'],['20승 7패','2026 시즌']],pm:'이런 스타일로도 만들어 드려요.'}};
 var keys=['dd','rf','gs','bh'],cur=0,hold=false,t=null;
 function show(i){cur=i;var k=keys[i],d=D[k];
 s7.querySelectorAll('.tv').forEach(function(v){v.classList.toggle('on',v.dataset.t===k)});
