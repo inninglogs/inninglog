@@ -302,3 +302,13 @@ main{padding:34px 0 80px}
 .pcm-tip{margin:16px 0 0;color:#BDBDBD;font-size:13px;font-weight:600}
 .pcm-bt{display:flex;gap:10px;margin-top:14px}
 @media (max-width:680px){.pcm-x{right:0;top:-52px}}
+.pc-ts{margin:4px 12px 0;max-height:196px;overflow:auto;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.pc-ts::-webkit-scrollbar{display:none}.pc-ts.drag{cursor:grabbing;user-select:none}
+.pc-ts .pc-t{width:auto;min-width:100%;margin:0}
+.pc-ts .pc-t th,.pc-ts .pc-t td{padding:6px 9px;white-space:nowrap}
+.pc-ts .pc-t th:first-child,.pc-ts .pc-t td:first-child{position:sticky;left:0;z-index:1;background:#1A0B08;padding-left:4px}
+.pc-ts .pc-t thead th{position:sticky;top:0;background:#1A0B08;z-index:2}
+.pc-ts .pc-t thead th:first-child{z-index:3}
+.pc-ts .pc-t tfoot td{position:sticky;bottom:0;background:#1A0B08}
+.pc-hint{margin:6px 16px 0;text-align:center;font-size:11px;font-weight:700;color:#FF9A6B;opacity:.85}
+.pc-lg{margin-top:6px}
