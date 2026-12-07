@@ -1,0 +1,263 @@
+(function(){
+var B=window.BW,T=B.TEAM,P=B.PLAYERS,Y=B.YEARS,LAST=Y[Y.length-1];
+var page=document.body.dataset.page;
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function a3(x){return B.avg3(x||0)}
+function n(x){return Number(x).toLocaleString('ko-KR')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function lg(l){var c=(B.LEAGUES[l]||{}).color||'#999';return '<span class="lgb"><i style="background:'+c+'"></i>'+l+'</span>'}
+function pl(id){var p=B.byId[id];return '<a class="pl" href="player.html?id='+p.id+'"><i>'+p.no+'</i>'+p.name+'</a>'}
+function leaguesIn(y){var s=[];B.games({year:y}).forEach(function(g){if(s.indexOf(g.league)<0)s.push(g.league)});return s}
+function toast(m){var t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2600)}
+window.rfToast=toast;
+
+var FOX='<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="fxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7742C"/><stop offset=".55" stop-color="#E8392B"/><stop offset="1" stop-color="#A9180F"/></linearGradient></defs><path d="M18 14 L72 76 L128 76 L182 14 L172 112 L100 186 L28 112Z" fill="url(#fxg)"/><path d="M30 30 L68 74 L44 80Z M170 30 L132 74 L156 80Z" fill="#00000033"/><path d="M68 80 L100 136 L132 80Z" fill="#F4F1EA"/><path d="M48 112 L100 186 L58 116Z M152 112 L100 186 L142 116Z" fill="#F4F1EA" opacity=".9"/><path d="M86 146 L100 166 L114 146Z" fill="#111"/><path d="M60 98 L84 106 L62 112Z M140 98 L116 106 L138 112Z" fill="#111"/></svg>';
+
+/* ---------- shell ---------- */
+var NAV=[['index','홈'],['players','선수'],['records','기록'],['games','경기'],['locker','락커룸'],['goals','목표'],['rival','라이벌'],['history','히스토리']];
+var rec=B.teamRecord({year:LAST});
+var hd=document.createElement('header');hd.className='hd';
+hd.innerHTML='<div class="wrap"><a class="brand" href="index.html">'+FOX+'<b>RED <span>FOXES</span></b></a><nav class="nav">'+NAV.map(function(x){return '<a href="'+x[0]+'.html"'+((page===x[0]||(page==='player'&&x[0]==='players'))?' class="on"':'')+'>'+x[1]+'</a>'}).join('')+'</nav><span class="rec">'+LAST+' · '+rec.W+'승 '+rec.L+'패</span></div>';
+document.body.insertBefore(hd,document.body.firstChild);
+var ft=document.createElement('footer');ft.className='ft';
+ft.innerHTML='<div class="wrap"><div><b>RED FOXES</b><div class="note">'+T.city+' 사회인 야구팀 레드폭스 기록실 · SINCE '+T.since+'<br>이 사이트는 이닝로그가 만든 <b style="font:inherit;color:#fff">샘플 팀 홈페이지</b>예요. 팀, 선수, 기록은 모두 가상이며 실제 팀 홈페이지에는 우리 팀의 실제 경기 기록이 들어가요.</div></div><a class="by" href="../" target="_blank" rel="noopener">우리 팀 홈페이지 만들기 · <strong>inninglog</strong> →</a></div>';
+document.body.appendChild(ft);
+document.addEventListener('click',function(e){var v=e.target.closest('.vid');if(v)toast('샘플 사이트라 영상은 재생되지 않아요. 실제 홈페이지에는 우리 팀 영상이 들어가요.')});
+
+function ph(k,h,p,bg){return '<section class="ph"><div class="wrap"><small>'+k+'</small><h1>'+h+'</h1>'+(p?'<p>'+p+'</p>':'')+'</div>'+(bg?'<div class="bgw">'+bg+'</div>':'')+'</section>'}
+var M=$('#app');
+
+/* ---------- shared pieces ---------- */
+function qualified(f){var g=B.games(f).length;return function(s){return s.PA>=g*2.2}}
+function leaders(f,key,opt){opt=opt||{};var q=qualified(f);var rows=P.filter(function(p){return !opt.pit||p.pitcher}).map(function(p){var s=opt.pit?B.pitching(p.id,f):B.batting(p.id,f);return {p:p,s:s}}).filter(function(r){return opt.pit?(opt.minIP?r.s.IP>=opt.minIP:r.s.G>0):(opt.rate?q(r.s):r.s.G>0)});
+ rows.sort(function(a,b){return opt.asc?a.s[key]-b.s[key]:b.s[key]-a.s[key]});return rows.slice(0,5)}
+function top5(title,rows,key,fmt,sub,asc){if(!rows.length)return '<div class="card top5"><h3>'+title+'</h3><div class="empty">기록 없음</div></div>';var mx=asc?1:(rows[0].s[key]||1);var r1=rows[0].s[key];
+ return '<div class="card top5"><h3>'+title+(sub?'<small>'+sub+'</small>':'')+'</h3><ol>'+rows.map(function(r,i){var v=r.s[key],rank=1+rows.filter(function(x){return asc?x.s[key]<v:x.s[key]>v}).length;var w=asc?(r1/(v||1))*100:(v/mx)*100;
+  return '<li class="'+(rank===1?'t1':'')+'"><span>'+rank+'</span><b><a href="player.html?id='+r.p.id+'">'+r.p.name+'</a></b><em>'+fmt(v)+'</em><div class="bar"><i style="width:'+Math.max(4,Math.min(100,w))+'%"></i></div></li>'}).join('')+'</ol></div>'}
+function gameRow(g){var won=g.result==='W';return '<button class="gm" data-g="'+g.id+'"><div class="d"><b>'+g.date.slice(5).replace('.','/')+'</b>'+g.year+'</div><div class="vs">'+(g.final?'🏆 ':'')+'vs '+g.opp+'<small>'+lg(g.league)+(g.final?' <span class="lgb" style="background:#F0482A;color:#fff">결승</span>':'')+'</small></div><div class="sc"><span class="wl '+g.result+'">'+(won?'승':'패')+'</span>'+g.us+'<em>:</em>'+g.them+'</div></button>'}
+function boxScore(g){var tb=B.sumBat(g.bat);var m=g.bat.filter(function(l){return l.id===g.mvp})[0];
+ var ls='<div class="scroll"><table class="lsc"><thead><tr><th>팀</th>'+[1,2,3,4,5,6,7].map(function(i){return '<th>'+i+'</th>'}).join('')+'<th>R</th><th>H</th></tr></thead><tbody>'+
+  '<tr><td>레드폭스</td>'+g.ls.us.map(function(x){return '<td>'+x+'</td>'}).join('')+'<td class="t">'+g.us+'</td><td>'+tb.H+'</td></tr>'+
+  '<tr><td>'+g.opp+'</td>'+g.ls.them.map(function(x){return '<td>'+x+'</td>'}).join('')+'<td class="t" style="background:#333">'+g.them+'</td><td>'+g.pit.reduce(function(s,p){return s+p.H},0)+'</td></tr></tbody></table></div>';
+ var mv='<div class="mvp"><div><small>GAME MVP</small><br><b>'+B.byId[g.mvp].name+'</b></div><span>'+m.AB+'타수 '+m.H+'안타'+(m.HR?' '+m.HR+'홈런':'')+' '+m.RBI+'타점 '+m.R+'득점</span></div>';
+ var bt='<div class="scroll"><table class="tbl"><thead><tr><th>타자</th><th>타수</th><th>안타</th><th>2루타</th><th>홈런</th><th>타점</th><th>득점</th><th>볼넷</th><th>삼진</th><th>도루</th></tr></thead><tbody>'+g.bat.map(function(l){return '<tr'+(l.id===g.mvp?' class="hl"':'')+'><td>'+pl(l.id)+'</td><td>'+l.AB+'</td><td>'+l.H+'</td><td>'+l.D+'</td><td>'+l.HR+'</td><td>'+l.RBI+'</td><td>'+l.R+'</td><td>'+l.BB+'</td><td>'+l.SO+'</td><td>'+l.SB+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td>합계</td><td>'+tb.AB+'</td><td>'+tb.H+'</td><td>'+tb.D+'</td><td>'+tb.HR+'</td><td>'+tb.RBI+'</td><td>'+tb.R+'</td><td>'+tb.BB+'</td><td>'+tb.SO+'</td><td>'+tb.SB+'</td></tr></tfoot></table></div>';
+ var pt='<div class="scroll" style="margin-top:14px"><table class="tbl"><thead><tr><th>투수</th><th>결과</th><th>이닝</th><th>피안타</th><th>실점</th><th>자책</th><th>볼넷</th><th>삼진</th></tr></thead><tbody>'+g.pit.map(function(l){return '<tr><td>'+pl(l.id)+'</td><td class="k">'+({W:'승',L:'패',S:'세이브'}[l.dec]||'-')+'</td><td>'+l.IP+'</td><td>'+l.H+'</td><td>'+l.R+'</td><td>'+l.ER+'</td><td>'+l.BB+'</td><td>'+l.SO+'</td></tr>'}).join('')+'</tbody></table></div>';
+ var vd=(g.final||m.HR||m.H>=4)?'<div class="vid" style="margin-top:16px;max-width:520px"><span class="tg">HIGHLIGHT</span><span class="pb"></span><div class="cap"><b>'+B.byId[g.mvp].name+' '+(m.HR?'홈런':m.H+'안타')+' 하이라이트</b><span>0:'+(20+g.id%35)+'</span></div></div>':'';
+ return ls+mv+bt+pt+vd}
+function bindGames(root){$$('.gm',root).forEach(function(b){b.onclick=function(){var open=b.classList.contains('open');var nx=b.nextElementSibling;if(nx&&nx.classList.contains('box'))nx.remove();b.classList.toggle('open',!open);if(!open){var g=B.GAMES.filter(function(x){return x.id==b.dataset.g})[0];var d=document.createElement('div');d.className='box';d.innerHTML=boxScore(g);b.after(d)}}})}
+function lineChart(pts,opt){opt=opt||{};var W=640,H=opt.h||240,pl0=44,pr=20,pt0=28,pb=34;if(!pts.length)return '';var vs=pts.map(function(p){return p.v}),mn=opt.min!=null?opt.min:Math.min.apply(0,vs),mx=opt.max!=null?opt.max:Math.max.apply(0,vs);if(mx===mn){mx+=1;mn-=1}
+ var x=function(i){return pts.length===1?W/2:pl0+(W-pl0-pr)*i/(pts.length-1)},y=function(v){return pt0+(H-pt0-pb)*(1-(v-mn)/(mx-mn))};
+ var grid=[0,.5,1].map(function(t){var v=mn+(mx-mn)*t;return '<line x1="'+pl0+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#262626"/><text x="'+(pl0-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="#777">'+(opt.f?opt.f(v):Math.round(v))+'</text>'}).join('');
+ var d=pts.map(function(p,i){return (i?'L':'M')+x(i)+' '+y(p.v)}).join(' ');
+ var area='M'+x(0)+' '+(H-pb)+' '+pts.map(function(p,i){return 'L'+x(i)+' '+y(p.v)}).join(' ')+' L'+x(pts.length-1)+' '+(H-pb)+'Z';
+ return '<div class="chart"><svg viewBox="0 0 '+W+' '+H+'"><defs><linearGradient id="lcg'+(opt.id||'')+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F0482A" stop-opacity=".35"/><stop offset="1" stop-color="#F0482A" stop-opacity="0"/></linearGradient><linearGradient id="lcl'+(opt.id||'')+'" x1="0" x2="1"><stop offset="0" stop-color="#E32D26"/><stop offset="1" stop-color="#F7742C"/></linearGradient></defs>'+grid+'<path d="'+area+'" fill="url(#lcg'+(opt.id||'')+')"/><path d="'+d+'" fill="none" stroke="url(#lcl'+(opt.id||'')+')" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'+
+  pts.map(function(p,i){return '<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="5.5" fill="#0C0C0C" stroke="#F0482A" stroke-width="3"/>'+(opt.labels!==false?'<text x="'+x(i)+'" y="'+(y(p.v)-12)+'" text-anchor="middle" font-size="13" fill="#F5F5F5">'+(opt.f?opt.f(p.v):p.v)+'</text>':'')+'<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="12" fill="#888">'+p.l+'</text>'}).join('')+'</svg></div>'}
+
+/* ---------- pages ---------- */
+var R={};
+R.index=function(){
+ var all=B.teamBatting(),seasons=Y.length,games=B.GAMES.length;
+ var last5=B.GAMES.slice(-5).reverse();var fin=B.GAMES.filter(function(g){return g.final})[0];
+ var sp='';for(var i=0;i<14;i++)sp+='<i style="left:'+(8+((i*37)%84))+'%;top:'+(10+((i*53)%78))+'%;animation-delay:'+(i*.4)+'s;transform:rotate('+(i*47)+'deg)"></i>';
+ var lgs=leaguesIn(LAST);
+ M.innerHTML='<section class="hx"><div class="bigw">RED FOXES</div><div class="spark">'+sp+'</div><div class="tl0">INCHEON BASEBALL CLUB<span>SINCE '+T.since+' · '+seasons+' SEASONS</span></div><div class="avail">'+LAST+' 시즌 종료 · '+rec.W+'승 '+rec.L+'패</div>'+
+ '<div class="wrap"><div class="l"><span class="sc">We are</span><h1>RED FOXES<i>.</i></h1><div class="role">인천 사회인 야구팀<br>레드폭스 기록실</div><p class="lead">리그가 네 번 바뀌어도, 첫 경기부터 지금까지 '+n(games)+'경기의 기록이 모두 이어져 있어요.</p><a class="btn" href="players.html">선수 기록 보기 ↓</a><div class="loc">'+T.city.toUpperCase()+' · '+lgs.join(' + ')+'</div></div>'+
+ '<div class="fox">'+FOX+'</div>'+
+ '<div class="r"><div class="tg">'+T.slogan+'<br>레드폭스의 모든 기록.</div><div class="st"><b>'+seasons+'.</b><span>시즌 동안<br>쌓아온 기록</span></div><div class="st"><b>'+n(games)+'</b><span>창단 후<br>치른 경기</span></div><div class="st"><b>'+n(all.H)+'</b><span>팀 통산<br>안타</span></div></div></div></section>';
+ var tb=B.teamBatting({year:LAST});
+ var html='<main><div class="wrap">';
+ html+='<section class="sec"><div class="sh"><h2><small>'+LAST+' SEASON</small>'+LAST+' 시즌 요약</h2><a class="more" href="records.html">기록 더 보기 →</a></div><div class="kpi"><div><b>'+rec.W+'<em>승</em> '+rec.L+'<em>패</em></b><span>시즌 전적 · 승률 '+a3(rec.W/rec.G)+'</span></div><div><b>'+a3(tb.AVG)+'</b><span>팀 타율</span></div><div><b>'+rec.RS+'</b><span>팀 득점 · 경기당 '+(rec.RS/rec.G).toFixed(1)+'</span></div><div><b>'+tb.HR+'</b><span>팀 홈런</span></div></div>';
+ html+='<div class="grid g2" style="margin-top:12px">'+lgs.map(function(l){var r=B.teamRecord({year:LAST,league:l});return '<div class="card" style="display:flex;justify-content:space-between;align-items:center">'+lg(l)+'<b style="font:400 26px var(--en)">'+r.W+'승 '+r.L+'패</b></div>'}).join('')+'</div></section>';
+ html+='<section class="sec"><div class="grid g64"><div><div class="sh"><h2><small>RECENT GAMES</small>최근 경기</h2><a class="more" href="games.html">전체 경기 →</a></div><div class="grid" id="rg">'+last5.map(gameRow).join('')+'</div></div>'+
+  '<div><div class="sh"><h2><small>CHAMPION</small>'+fin.year+' 새벽 리그 우승</h2></div><div class="vid"><span class="tg">FINAL · '+fin.date+'</span><span class="pb"></span><div class="cap"><b>vs '+fin.opp+' '+fin.us+':'+fin.them+' 결승 하이라이트</b><span>2:14</span></div></div><a class="card" href="history.html" style="display:block;margin-top:12px"><b style="font-size:17px">창단 '+(fin.year-T.since+1)+'번째 시즌, 첫 우승 🏆</b><p style="margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.6">팀 히스토리에서 우승까지의 순간들을 확인해 보세요 →</p></a></div></div></section>';
+ var f={year:LAST};
+ html+='<section class="sec"><div class="sh"><h2><small>TOP 5</small>'+LAST+' 팀 내 순위</h2><a class="more" href="records.html">전체 순위 →</a></div><div class="grid g3">'+top5('타율',leaders(f,'AVG',{rate:1}),'AVG',a3,'규정타석')+top5('홈런',leaders(f,'HR'),'HR',String)+top5('도루',leaders(f,'SB'),'SB',String)+'</div></section>';
+ html+='<section class="sec"><div class="grid g3"><a class="card dk" href="locker.html"><small style="font-weight:800;font-size:12px;letter-spacing:.2em;color:var(--sky)">LOCKER ROOM</small><h3 style="margin:8px 0 0;font-size:22px">선수 락커룸</h3><p style="color:#BDBDBD;font-size:14px;line-height:1.6">유니폼을 고르면 선수 소개가 나와요 →</p></a><a class="card dk" href="goals.html"><small style="font-weight:800;font-size:12px;letter-spacing:.2em;color:var(--sky)">GOALS</small><h3 style="margin:8px 0 0;font-size:22px">'+LAST+' 개인 목표</h3><p style="color:#BDBDBD;font-size:14px;line-height:1.6">시즌 전 세운 목표, 얼마나 이뤘을까요 →</p></a><a class="card dk" href="rival.html"><small style="font-weight:800;font-size:12px;letter-spacing:.2em;color:var(--sky)">RIVAL MATCH</small><h3 style="margin:8px 0 0;font-size:22px">팀원 1:1 대결</h3><p style="color:#BDBDBD;font-size:14px;line-height:1.6">시즌 내내 이어진 우리 팀 라이벌전 →</p></a></div></section>';
+ html+='</div></main>';M.insertAdjacentHTML('beforeend',html);bindGames(M);
+};
+
+R.players=function(){
+ var st={y:LAST,l:'',k:'AVG',pk:'ERA'};
+ M.innerHTML=ph('PLAYERS','선수 기록실','시즌별, 리그별, 통산 기록을 한 화면에. 선수를 누르면 개인 기록 페이지로 이동해요.','PLAYERS')+'<main><div class="wrap"><div class="sec"><div class="tabs" id="yt"></div><div class="tabs" id="lt" style="margin-top:10px"></div></div><div class="sec card" style="padding:8px 14px"><div class="scroll" id="bt"></div></div><div class="sec"><div class="sh"><h2><small>PITCHERS</small>투수 기록</h2></div><div class="card" style="padding:8px 14px"><div class="scroll" id="pt"></div></div></div></div></main>';
+ function draw(){
+  $('#yt').innerHTML=['통산'].concat(Y.slice().reverse()).map(function(y){var v=y==='통산'?0:y;return '<button data-y="'+v+'" class="'+(st.y===v?'on':'')+'">'+(y==='통산'?'통산':y+' 시즌')+'</button>'}).join('');
+  var ls=st.y?leaguesIn(st.y):[];
+  $('#lt').innerHTML=ls.length>1?['전체 합산'].concat(ls).map(function(l){var v=l==='전체 합산'?'':l;return '<button data-l="'+v+'" class="'+(st.l===v?'on':'')+'">'+l+'</button>'}).join(''):(st.y?'<span class="lgb">'+ls[0]+'</span>':'<span class="lgb">'+leaguesAll()+'</span>');
+  var f={year:st.y||0,league:st.l||0};
+  var cols=[['G','경기'],['PA','타석'],['AB','타수'],['H','안타'],['D','2루타'],['T','3루타'],['HR','홈런'],['RBI','타점'],['R','득점'],['BB','볼넷'],['SO','삼진'],['SB','도루'],['AVG','타율'],['OBP','출루율'],['SLG','장타율'],['OPS','OPS']];
+  var rows=P.map(function(p){return {p:p,s:B.batting(p.id,f)}}).filter(function(r){return r.s.G>0});
+  rows.sort(function(a,b){return b.s[st.k]-a.s[st.k]});
+  var t=B.teamBatting(f),rate={AVG:1,OBP:1,SLG:1,OPS:1};
+  $('#bt').innerHTML='<table class="tbl"><thead><tr><th>선수</th>'+cols.map(function(c){return '<th class="s'+(st.k===c[0]?' on':'')+'" data-k="'+c[0]+'">'+c[1]+(st.k===c[0]?' ▾':'')+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+pl(r.p.id)+'</td>'+cols.map(function(c){return '<td>'+(rate[c[0]]?a3(r.s[c[0]]):r.s[c[0]])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody><tfoot><tr><td>팀 합계</td>'+cols.map(function(c){return '<td>'+(c[0]==='G'?B.games(f).length:(rate[c[0]]?a3(t[c[0]]):t[c[0]]))+'</td>'}).join('')+'</tr></tfoot></table>';
+  var pc=[['G','경기'],['IP','이닝'],['W','승'],['L','패'],['S','세이브'],['SO','탈삼진'],['BB','볼넷'],['H','피안타'],['ER','자책'],['ERA','평균자책'],['WHIP','WHIP']];
+  var pr=P.filter(function(p){return p.pitcher}).map(function(p){return {p:p,s:B.pitching(p.id,f)}}).filter(function(r){return r.s.G>0});
+  pr.sort(function(a,b){return (st.pk==='ERA'||st.pk==='WHIP')?a.s[st.pk]-b.s[st.pk]:b.s[st.pk]-a.s[st.pk]});
+  $('#pt').innerHTML='<table class="tbl"><thead><tr><th>투수</th>'+pc.map(function(c){return '<th class="s'+(st.pk===c[0]?' on':'')+'" data-pk="'+c[0]+'">'+c[1]+(st.pk===c[0]?' ▾':'')+'</th>'}).join('')+'</tr></thead><tbody>'+pr.map(function(r){return '<tr><td>'+pl(r.p.id)+'</td>'+pc.map(function(c){var v=r.s[c[0]];return '<td>'+(c[0]==='ERA'||c[0]==='WHIP'?v.toFixed(2):v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+  $$('#yt button').forEach(function(b){b.onclick=function(){st.y=+b.dataset.y;st.l='';draw()}});
+  $$('#lt button').forEach(function(b){b.onclick=function(){st.l=b.dataset.l;draw()}});
+  $$('#bt th.s').forEach(function(b){b.onclick=function(){st.k=b.dataset.k;draw()}});
+  $$('#pt th.s').forEach(function(b){b.onclick=function(){st.pk=b.dataset.pk;draw()}});
+ }
+ draw();
+};
+function leaguesAll(){var s=[];B.GAMES.forEach(function(g){if(s.indexOf(g.league)<0)s.push(g.league)});return s.length+'개 리그 합산 · '+s.join(' → ')}
+
+function profile(p){var c=B.batting(p.id),yrs=Y.filter(function(y){return B.batting(p.id,{year:y}).G>0});
+ // radar vs team (career, players with 60+ PA)
+ var pool=P.map(function(x){return B.batting(x.id)}).filter(function(s){return s.PA>=60});
+ function m(s){return {컨택:s.AVG,파워:s.AB?(s.SLG-s.AVG):0,선구안:s.PA?s.BB/s.PA:0,스피드:s.G?s.SB/s.G:0,해결사:s.G?s.RBI/s.G:0,득점력:s.G?s.R/s.G:0}}
+ var me=m(c),mx={},mn={};Object.keys(me).forEach(function(k){var a=pool.map(function(s){return m(s)[k]});mx[k]=Math.max.apply(0,a);mn[k]=Math.min.apply(0,a)});
+ var sc={};Object.keys(me).forEach(function(k){sc[k]=Math.max(.12,Math.min(1,(me[k]-mn[k])/((mx[k]-mn[k])||1)))});
+ var order=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]});
+ var TYPE={컨택:'교타자',파워:'거포',선구안:'눈야구 달인',스피드:'준족',해결사:'해결사',득점력:'찬스메이커'};
+ return {c:c,yrs:yrs,sc:sc,top:order.slice(0,2),type:TYPE[order[0]]+(sc[order[1]]>.7?' · '+TYPE[order[1]]:'')}}
+function radar(sc){var ks=Object.keys(sc),cx=150,cy=150,r=105;function pt(i,v){var a=-Math.PI/2+i*2*Math.PI/ks.length;return [cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]}
+ var rings=[.33,.66,1].map(function(t){return '<polygon points="'+ks.map(function(k,i){return pt(i,t).join(',')}).join(' ')+'" fill="none" stroke="#2E2E2E"/>'}).join('');
+ var axes=ks.map(function(k,i){var e=pt(i,1),l=pt(i,1.22);return '<line x1="'+cx+'" y1="'+cy+'" x2="'+e[0]+'" y2="'+e[1]+'" stroke="#2E2E2E"/><text x="'+l[0]+'" y="'+(l[1]+5)+'" text-anchor="middle" font-size="14" font-family="Pretendard Variable,Pretendard" font-weight="700" fill="#BDBDBD">'+k+'</text>'}).join('');
+ return '<svg viewBox="0 0 300 300"><defs><linearGradient id="rdg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#F7742C" stop-opacity=".55"/><stop offset="1" stop-color="#E32D26" stop-opacity=".35"/></linearGradient></defs>'+rings+axes+'<polygon points="'+ks.map(function(k,i){return pt(i,sc[k]).join(',')}).join(' ')+'" fill="url(#rdg)" stroke="#F0482A" stroke-width="2.5"/>'+ks.map(function(k,i){var q=pt(i,sc[k]);return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#F0482A"/>'}).join('')+'</svg>'}
+function goalsFor(p){var prev=B.batting(p.id,{year:LAST-1}),cur=B.batting(p.id,{year:LAST}),car=B.batting(p.id);if(!cur.G)return null;var base=prev.G?prev:car;var gp=B.games({year:LAST}).length;
+ var tAvg=Math.min(.42,Math.ceil(((base.AVG||.25)+.015)*100)/100),tH=Math.max(10,Math.round((base.G?base.H/base.G:1)*gp*1.05/5)*5),tHR=Math.max(1,Math.round((base.G?base.HR/base.G:0)*gp*1.1)),tSB=Math.max(2,Math.round((base.G?base.SB/base.G:0)*gp*1.1)),tG=Math.round(gp*.8);
+ var g=[['타율 '+a3(tAvg),cur.AVG,tAvg,a3],['안타 '+tH+'개',cur.H,tH,String],['홈런 '+tHR+'개',cur.HR,tHR,String],['도루 '+tSB+'개',cur.SB,tSB,String],['출전 '+tG+'경기',cur.G,tG,String]];
+ return g.map(function(x){return {label:x[0],v:x[1],t:x[2],f:x[3],pct:Math.min(1,x[1]/x[2]),done:x[1]>=x[2]}})}
+function ring(p){var r=26,c=2*Math.PI*r;return '<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="#262626" stroke-width="7"/><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="#F0482A" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(c*p)+' '+c+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-family="Anton" fill="#F5F5F5">'+Math.round(p*100)+'%</text></svg>'}
+
+R.player=function(){
+ var id=new URLSearchParams(location.search).get('id')||'jun',p=B.byId[id]||P[0];document.title=p.name+' · 레드폭스 기록실';
+ var pr=profile(p),c=pr.c;var idx=P.indexOf(p),prev=P[(idx-1+P.length)%P.length],next=P[(idx+1)%P.length];
+ var html='<section class="ph"><div class="wrap"><div class="pf"><div class="no">'+p.no+'</div><div><small>'+p.en+' · '+p.pos+'</small><h1>'+p.name+'</h1><div class="meta"><span>'+p.pos+'</span><span>'+p.bt+'</span><span>'+p.joined+(p.joined===T.since?' 창단 멤버':' 입단')+'</span><span>'+pr.yrs.length+'시즌</span></div><q>"'+esc(p.quote)+'"</q></div><div class="big"><b>'+a3(c.AVG)+'</b><span>통산 타율 · '+c.G+'경기</span></div></div></div><div class="bgw">'+p.en+'</div></section><main><div class="wrap">';
+ html+='<section class="sec"><div class="kpi k6"><div><b>'+c.G+'</b><span>통산 경기</span></div><div><b>'+c.H+'</b><span>통산 안타</span></div><div><b>'+c.HR+'</b><span>통산 홈런</span></div><div><b>'+c.RBI+'</b><span>통산 타점</span></div><div><b>'+c.SB+'</b><span>통산 도루</span></div><div><b>'+a3(c.OPS)+'</b><span>통산 OPS</span></div></div></section>';
+ // league moves
+ var steps=B.leaguesOf(p.id),cum=0;
+ html+='<section class="sec"><div class="sh"><h2><small>LEAGUE HISTORY</small>리그가 바뀌어도 기록은 이어서</h2></div><div class="mv">'+steps.map(function(s,i){var b=B.batting(p.id,{year:s.year,league:s.league});cum+=b.H;return (i?'<div class="ar">→</div>':'')+'<div class="st'+(i===steps.length-1?' on':'')+'"><small>'+s.year+'</small><b>'+s.league+'</b><em>'+b.H+'안타 · 누적 <strong>'+cum+'</strong>안타</em></div>'}).join('')+'</div></section>';
+ // season table
+ var rows='';pr.yrs.forEach(function(y){var ls=leaguesIn(y).filter(function(l){return B.batting(p.id,{year:y,league:l}).G>0});ls.forEach(function(l){var s=B.batting(p.id,{year:y,league:l});rows+='<tr><td class="k">'+y+'</td><td class="l">'+lg(l)+'</td><td>'+s.G+'</td><td>'+s.AB+'</td><td>'+s.H+'</td><td>'+s.D+'</td><td>'+s.HR+'</td><td>'+s.RBI+'</td><td>'+s.R+'</td><td>'+s.BB+'</td><td>'+s.SB+'</td><td>'+a3(s.AVG)+'</td><td>'+a3(s.OPS)+'</td></tr>'});
+  if(ls.length>1){var s=B.batting(p.id,{year:y});rows+='<tr class="hl"><td class="k">'+y+'</td><td class="l"><b style="font-family:var(--kr)">리그 합산</b></td><td>'+s.G+'</td><td>'+s.AB+'</td><td>'+s.H+'</td><td>'+s.D+'</td><td>'+s.HR+'</td><td>'+s.RBI+'</td><td>'+s.R+'</td><td>'+s.BB+'</td><td>'+s.SB+'</td><td>'+a3(s.AVG)+'</td><td>'+a3(s.OPS)+'</td></tr>'}});
+ html+='<section class="sec"><div class="sh"><h2><small>SEASONS</small>시즌별 · 리그별 기록</h2></div><div class="card" style="padding:8px 14px"><div class="scroll"><table class="tbl"><thead><tr><th>시즌</th><th class="l">리그</th><th>경기</th><th>타수</th><th>안타</th><th>2루타</th><th>홈런</th><th>타점</th><th>득점</th><th>볼넷</th><th>도루</th><th>타율</th><th>OPS</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>통산</td><td class="l"></td><td>'+c.G+'</td><td>'+c.AB+'</td><td>'+c.H+'</td><td>'+c.D+'</td><td>'+c.HR+'</td><td>'+c.RBI+'</td><td>'+c.R+'</td><td>'+c.BB+'</td><td>'+c.SB+'</td><td>'+a3(c.AVG)+'</td><td>'+a3(c.OPS)+'</td></tr></tfoot></table></div></div></section>';
+ if(p.pitcher){var pc=B.pitching(p.id);html+='<section class="sec"><div class="sh"><h2><small>PITCHING</small>투수 기록</h2></div><div class="card" style="padding:8px 14px"><div class="scroll"><table class="tbl"><thead><tr><th>시즌</th><th>경기</th><th>이닝</th><th>승</th><th>패</th><th>세이브</th><th>탈삼진</th><th>평균자책</th><th>WHIP</th></tr></thead><tbody>'+pr.yrs.concat(Y.filter(function(y){return pr.yrs.indexOf(y)<0&&B.pitching(p.id,{year:y}).G})).sort().map(function(y){var s=B.pitching(p.id,{year:y});return s.G?'<tr><td class="k">'+y+'</td><td>'+s.G+'</td><td>'+s.IP+'</td><td>'+s.W+'</td><td>'+s.L+'</td><td>'+s.S+'</td><td>'+s.SO+'</td><td>'+s.ERA.toFixed(2)+'</td><td>'+s.WHIP.toFixed(2)+'</td></tr>':''}).join('')+'</tbody><tfoot><tr><td>통산</td><td>'+pc.G+'</td><td>'+pc.IP+'</td><td>'+pc.W+'</td><td>'+pc.L+'</td><td>'+pc.S+'</td><td>'+pc.SO+'</td><td>'+pc.ERA.toFixed(2)+'</td><td>'+pc.WHIP.toFixed(2)+'</td></tr></tfoot></table></div></div></section>'}
+ // charts + radar
+ var ap=pr.yrs.map(function(y){return {l:"'"+String(y).slice(2),v:B.batting(p.id,{year:y}).AVG}});
+ var hp=pr.yrs.map(function(y){return {l:"'"+String(y).slice(2),v:B.batting(p.id,{year:y}).H}});
+ html+='<section class="sec grid g2"><div class="card"><div class="sh"><h2><small>GROWTH</small>연도별 타율</h2></div>'+lineChart(ap,{f:a3,id:'a'})+'</div><div class="card"><div class="sh"><h2><small>TYPE</small>선수 유형</h2></div><div class="rad">'+radar(pr.sc)+'<div class="ty"><small>통산 기록으로 본 유형</small><b>'+pr.type+'</b><p>팀 동료들과 비교해 가장 강한 능력은 <strong style="color:#fff">'+pr.top[0]+'</strong>, 다음은 <strong style="color:#fff">'+pr.top[1]+'</strong>이에요. 기록이 쌓일수록 그래프도 함께 바뀌어요.</p></div></div></div></section>';
+ html+='<section class="sec card"><div class="sh"><h2><small>HITS</small>연도별 안타</h2></div>'+lineChart(hp,{id:'h',min:0})+'</section>';
+ // career highs
+ var lines=B.batLines(p.id),bestAvgY=pr.yrs.filter(function(y){return B.batting(p.id,{year:y}).AB>=30}).sort(function(a,b){return B.batting(p.id,{year:b}).AVG-B.batting(p.id,{year:a}).AVG})[0]||pr.yrs[0];
+ var bestHY=pr.yrs.slice().sort(function(a,b){return B.batting(p.id,{year:b}).H-B.batting(p.id,{year:a}).H})[0];
+ var bg=lines.slice().sort(function(a,b){return (b.H*10+b.RBI)-(a.H*10+a.RBI)})[0];
+ var streak=0,bs=0;lines.forEach(function(l){if(l.H>0){streak++;bs=Math.max(bs,streak)}else streak=0});
+ html+='<section class="sec"><div class="sh"><h2><small>CAREER HIGH</small>커리어 하이</h2></div><div class="hi"><div><b>'+a3(B.batting(p.id,{year:bestAvgY}).AVG)+'</b><span>시즌 최고 타율</span><small>'+bestAvgY+'</small></div><div><b>'+B.batting(p.id,{year:bestHY}).H+'</b><span>시즌 최다 안타</span><small>'+bestHY+'</small></div><div><b>'+(bg?bg.H:0)+'안타</b><span>한 경기 최다 안타</span><small>'+(bg?bg.game.date+' vs '+bg.game.opp:'')+'</small></div><div><b>'+bs+'경기</b><span>최장 연속 안타</span><small>통산 기준</small></div></div></section>';
+ var gl=goalsFor(p);if(gl){var done=gl.filter(function(x){return x.done}).length;html+='<section class="sec card"><div class="gp">'+ring(done/gl.length)+'<div><b>'+LAST+' 시즌 목표 '+done+' / '+gl.length+' 달성</b><small>시즌 전에 정한 목표 · 경기 기록이 올라올 때마다 자동 업데이트</small></div></div>'+gl.map(function(x){return '<div class="goal'+(x.done?' done':'')+'"><b>'+x.label+'</b><em>'+x.f(x.v)+' <small>/ '+x.f(x.t)+'</small></em><div class="gbar"><i style="width:'+(x.pct*100)+'%"></i></div></div>'}).join('')+'</section>'}
+ var rl=lines.slice(-10).reverse();
+ html+='<section class="sec"><div class="sh"><h2><small>GAME LOG</small>최근 10경기</h2><a class="more" href="games.html">전체 경기 →</a></div><div class="card" style="padding:8px 14px"><div class="scroll"><table class="tbl"><thead><tr><th>날짜</th><th class="l">상대</th><th class="l">리그</th><th>결과</th><th>타수</th><th>안타</th><th>홈런</th><th>타점</th><th>득점</th><th>도루</th></tr></thead><tbody>'+rl.map(function(l){var g=l.game;return '<tr><td>'+g.date+'</td><td class="l k">'+g.opp+'</td><td class="l">'+lg(g.league)+'</td><td class="k">'+(g.result==='W'?'승':'패')+' '+g.us+':'+g.them+'</td><td>'+l.AB+'</td><td>'+l.H+'</td><td>'+l.HR+'</td><td>'+l.RBI+'</td><td>'+l.R+'</td><td>'+l.SB+'</td></tr>'}).join('')+'</tbody></table></div></div></section>';
+ html+='<section class="sec" style="display:flex;justify-content:space-between;gap:10px"><a class="btn ln" href="player.html?id='+prev.id+'">← '+prev.no+' '+prev.name+'</a><a class="btn ln" href="player.html?id='+next.id+'">'+next.no+' '+next.name+' →</a></section>';
+ M.innerHTML=html+'</div></main>';
+};
+
+R.records=function(){
+ var st={y:LAST};
+ M.innerHTML=ph('RECORDS','팀 내 순위','타율, 안타, 홈런, 타점, 도루, 평균자책까지. 경기 기록이 올라오면 순위도 바로 바뀌어요.','TOP 5')+'<main><div class="wrap"><div class="sec"><div class="tabs" id="yt"></div></div><div class="sec" id="bd"></div><div class="sec"><div class="sh"><h2><small>TEAM</small>시즌별 팀 성적</h2></div><div class="card" style="padding:8px 14px"><div class="scroll" id="ts"></div></div></div></div></main>';
+ function draw(){
+  $('#yt').innerHTML=['통산'].concat(Y.slice().reverse()).map(function(y){var v=y==='통산'?0:y;return '<button data-y="'+v+'" class="'+(st.y===v?'on':'')+'">'+(y==='통산'?'통산':y+' 시즌')+'</button>'}).join('');
+  var f={year:st.y||0},g=B.games(f).length;
+  $('#bd').innerHTML='<div class="sh"><h2><small>BATTING</small>타자 TOP 5</h2><span style="color:var(--mut);font-size:13px">규정타석: 팀 경기 수 × 2.2</span></div><div class="grid g4">'+
+   top5('타율',leaders(f,'AVG',{rate:1}),'AVG',a3,'규정타석')+top5('안타',leaders(f,'H'),'H',String)+top5('홈런',leaders(f,'HR'),'HR',String)+top5('타점',leaders(f,'RBI'),'RBI',String)+
+   top5('득점',leaders(f,'R'),'R',String)+top5('도루',leaders(f,'SB'),'SB',String)+top5('출루율',leaders(f,'OBP',{rate:1}),'OBP',a3,'규정타석')+top5('출전 경기',leaders(f,'G'),'G',String)+'</div>'+
+   '<div class="sh" style="margin-top:30px"><h2><small>PITCHING</small>투수 TOP 5</h2></div><div class="grid g4">'+top5('평균자책',leaders(f,'ERA',{pit:1,asc:1,minIP:Math.round(g*1.5)}),'ERA',function(v){return v.toFixed(2)},'규정이닝',1)+top5('승리',leaders(f,'W',{pit:1}),'W',String)+top5('탈삼진',leaders(f,'SO',{pit:1}),'SO',String)+top5('이닝',leaders(f,'IP',{pit:1}),'IP',String)+'</div>';
+  $$('#yt button').forEach(function(b){b.onclick=function(){st.y=+b.dataset.y;draw()}});
+ }
+ draw();
+ var rows='';Y.forEach(function(y){leaguesIn(y).forEach(function(l){var r=B.teamRecord({year:y,league:l}),t=B.teamBatting({year:y,league:l});rows+='<tr><td class="k">'+y+'</td><td class="l">'+lg(l)+'</td><td>'+r.G+'</td><td>'+r.W+'</td><td>'+r.L+'</td><td>'+a3(r.W/r.G)+'</td><td>'+a3(t.AVG)+'</td><td>'+t.HR+'</td><td>'+r.RS+'</td><td>'+r.RA+'</td></tr>'})});
+ var r=B.teamRecord(),t=B.teamBatting();
+ $('#ts').innerHTML='<table class="tbl"><thead><tr><th>시즌</th><th class="l">리그</th><th>경기</th><th>승</th><th>패</th><th>승률</th><th>팀 타율</th><th>홈런</th><th>득점</th><th>실점</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>통산</td><td></td><td>'+r.G+'</td><td>'+r.W+'</td><td>'+r.L+'</td><td>'+a3(r.W/r.G)+'</td><td>'+a3(t.AVG)+'</td><td>'+t.HR+'</td><td>'+r.RS+'</td><td>'+r.RA+'</td></tr></tfoot></table>';
+};
+
+R.games=function(){
+ var st={y:LAST,l:''};
+ M.innerHTML=ph('GAMES','경기 기록','경기를 누르면 이닝별 점수, 선수별 기록, 경기 MVP와 하이라이트가 펼쳐져요.','GAMES')+'<main><div class="wrap"><div class="sec"><div class="tabs" id="yt"></div><div class="tabs" id="lt" style="margin-top:10px"></div></div><div class="sec kpi" id="sm"></div><div class="sec grid" id="gl"></div></div></main>';
+ function draw(){
+  $('#yt').innerHTML=Y.slice().reverse().map(function(y){return '<button data-y="'+y+'" class="'+(st.y===y?'on':'')+'">'+y+'</button>'}).join('');
+  var ls=leaguesIn(st.y);$('#lt').innerHTML=ls.length>1?['전체'].concat(ls).map(function(l){var v=l==='전체'?'':l;return '<button data-l="'+v+'" class="'+(st.l===v?'on':'')+'">'+l+'</button>'}).join(''):'';
+  var f={year:st.y,league:st.l||0},r=B.teamRecord(f),t=B.teamBatting(f);
+  $('#sm').innerHTML='<div><b>'+r.W+'<em>승</em> '+r.L+'<em>패</em></b><span>'+(st.l||ls.join(' + '))+'</span></div><div><b>'+a3(r.W/r.G)+'</b><span>승률</span></div><div><b>'+r.RS+'<em>/</em>'+r.RA+'</b><span>득점 / 실점</span></div><div><b>'+a3(t.AVG)+'</b><span>팀 타율</span></div>';
+  $('#gl').innerHTML=B.games(f).slice().reverse().map(gameRow).join('');bindGames($('#gl'));
+  $$('#yt button').forEach(function(b){b.onclick=function(){st.y=+b.dataset.y;st.l='';draw()}});
+  $$('#lt button').forEach(function(b){b.onclick=function(){st.l=b.dataset.l;draw()}});
+ }
+ draw();var first=$('#gl .gm');if(first)first.click();
+};
+
+function jer(name,num,id){var B0='M72 32 Q100 46 128 32 L160 40 Q182 50 192 80 L197 99 L168 111 Q163 101 158 95 L158 224 Q158 238 142 241 Q100 249 58 241 Q42 238 42 224 L42 95 Q37 101 32 111 L3 99 L8 80 Q18 50 40 40 Z',fs=name.length>6?14:(name.length>5?16:19);
+ return '<svg viewBox="0 0 200 250" aria-hidden="true"><defs><linearGradient id="jb'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#5A0C07"/><stop offset=".22" stop-color="#A9180F"/><stop offset=".48" stop-color="#D52A1E"/><stop offset=".7" stop-color="#A9180F"/><stop offset="1" stop-color="#4A0905"/></linearGradient><clipPath id="jc'+id+'"><path d="'+B0+'"/></clipPath><filter id="jf'+id+'" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter><path id="ja'+id+'" d="M52 86 Q100 66 148 86"/></defs>'+
+ '<path d="M100 4 v12 q0 6 -5 8" fill="none" stroke="#C3CBD1" stroke-width="3" stroke-linecap="round"/><path d="M38 46 L100 22 L162 46" fill="none" stroke="#6E7880" stroke-width="6" stroke-linecap="round"/>'+
+ '<path d="'+B0+'" fill="url(#jb'+id+')"/><g clip-path="url(#jc'+id+')"><g filter="url(#jf'+id+')"><path d="M64 60 Q58 140 70 240" stroke="#000" stroke-width="11" opacity=".5" fill="none"/><path d="M134 64 Q144 150 128 240" stroke="#000" stroke-width="12" opacity=".5" fill="none"/><path d="M96 52 Q90 150 100 240" stroke="#fff" stroke-width="9" opacity=".18" fill="none"/><path d="M42 98 L42 230 M158 98 L158 230" stroke="#000" stroke-width="10" opacity=".5"/></g>'+
+ '<path d="M201 95 L166 108 M-1 95 L34 108" stroke="#111" stroke-width="9"/><path d="M200 90 L164 103 M0 90 L36 103" stroke="#F7742C" stroke-width="2.4"/></g>'+
+ '<path d="M72 32 Q100 46 128 32" fill="none" stroke="#111" stroke-width="4"/>'+
+ '<text font-family="Anton" font-size="'+fs+'" letter-spacing="1.5" text-anchor="middle" fill="#F4F1EA"><textPath href="#ja'+id+'" startOffset="50%">'+name+'</textPath></text>'+
+ '<text x="100" y="172" text-anchor="middle" font-family="Anton" font-size="84" fill="#F4F1EA" stroke="#111" stroke-width="3" paint-order="stroke">'+num+'</text>'+
+ '<path d="'+B0+'" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/></svg>'}
+R.locker=function(){
+ var L=P.filter(function(p){return B.batting(p.id,{year:LAST}).G||B.pitching(p.id,{year:LAST}).G});
+ M.innerHTML=ph('LOCKER ROOM','선수 락커룸','옷걸이에 걸린 유니폼을 고르면, 돌아서는 유니폼과 함께 선수 소개가 나와요.','LOCKER')+'<main><div class="wrap"><section class="lk"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><b style="font:400 30px var(--en);letter-spacing:.02em">RED <span style="color:var(--sky)">FOXES</span></b><div style="font-weight:800;font-size:11px;letter-spacing:.26em;color:var(--sky);margin-top:6px">LOCKER ROOM · '+LAST+'</div></div><span class="lgb" style="background:#ffffff12">'+L.length+' PLAYERS</span></div><div class="lk-st"><div class="lk-rail" id="rail"></div><div class="lk-card" id="lc"></div></div><div class="lk-pick" id="pick"></div><div class="lk-band"><div>'+Array(2).fill('RED FOXES<i>●</i>LOCKER ROOM<i>●</i>'+L.length+' PLAYERS<i>●</i>SINCE '+T.since+'<i>●</i>INCHEON<i>●</i>').join('')+'</div></div></section></div></main>';
+ var rail=$('#rail'),card=$('#lc'),pick=$('#pick'),cur=-1,auto=true;
+ L.forEach(function(p,i){var h=document.createElement('div');h.className='lk-h';h.innerHTML='<span class="t">'+p.no+'</span><button type="button" aria-label="'+p.name+' 선수 소개">'+jer(p.en,p.no,i)+'</button>';h.querySelector('button').onclick=function(){auto=false;show(i)};rail.appendChild(h)});
+ pick.innerHTML=L.map(function(p,i){return '<button data-i="'+i+'">'+p.no+' '+p.name+'</button>'}).join('');
+ $$('button',pick).forEach(function(b){b.onclick=function(){auto=false;show(+b.dataset.i)}});
+ function show(i){if(i===cur)return;cur=i;var p=L[i],s=B.batting(p.id,{year:LAST}),c=B.batting(p.id),ps=B.pitching(p.id,{year:LAST});
+  $$('.lk-h',rail).forEach(function(h,k){h.classList.toggle('on',k===i)});$$('button',pick).forEach(function(b,k){b.classList.toggle('on',k===i)});
+  var stat=p.pitcher&&ps.G?'<div><b>'+ps.ERA.toFixed(2)+'</b><span>평균자책</span></div><div><b>'+ps.W+'</b><span>승</span></div><div><b>'+ps.SO+'</b><span>탈삼진</span></div><div><b>'+ps.IP+'</b><span>이닝</span></div>':'<div><b>'+a3(s.AVG)+'</b><span>타율</span></div><div><b>'+s.H+'</b><span>안타</span></div><div><b>'+s.HR+'</b><span>홈런</span></div><div><b>'+s.SB+'</b><span>도루</span></div>';
+  card.innerHTML='<span class="ct">'+(p.joined===T.since?T.since+' 창단 멤버':p.joined+' 입단')+'</span><div class="who"><span class="no">'+p.no+'</span><h3><small>'+p.pos+' · '+p.bt+'</small>'+p.name+'</h3></div><p class="q">"'+esc(p.quote)+'"</p><div class="s">'+stat+'</div><div style="margin-top:10px;font-size:13px;color:#A3A3A3">'+LAST+' 시즌 기록 · 통산 '+c.G+'경기 '+c.H+'안타</div><a class="go" href="player.html?id='+p.id+'">'+p.name+' 기록 전체 보기 →</a>';
+  card.classList.remove('lk-anim');void card.offsetWidth;card.classList.add('lk-anim');
+  var on=rail.children[i];if(on){var x=on.offsetLeft-rail.clientWidth/2+95;rail.scrollTo?rail.scrollTo({left:x,behavior:'smooth'}):0}}
+ show(0);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){if(auto)show((cur+1)%L.length)},3200);
+};
+
+R.goals=function(){
+ var L=P.map(function(p){return {p:p,g:goalsFor(p)}}).filter(function(x){return x.g});
+ L.forEach(function(x){x.pct=x.g.filter(function(y){return y.done}).length/x.g.length});L.sort(function(a,b){return b.pct-a.pct});
+ var team=B.teamRecord({year:LAST}),avgP=L.reduce(function(s,x){return s+x.pct},0)/L.length;
+ var html=ph('GOALS',LAST+' 개인 목표 달성률','시즌 전에 선수마다 목표를 정하면, 경기 기록이 쌓일 때마다 달성률이 올라가요.','GOALS')+'<main><div class="wrap">';
+ html+='<section class="sec grid g3"><div class="card dk"><div class="gp">'+ring(Math.min(1,team.W/20))+'<div><b>팀 목표 · 시즌 20승</b><small>'+team.W+'승 달성'+(team.W>=20?' 🎉':'')+'</small></div></div></div><div class="card"><div class="gp">'+ring(avgP)+'<div><b>팀원 평균 달성률</b><small>'+L.length+'명 · 목표 5개씩</small></div></div></div><div class="card"><div class="gp">'+ring(L.filter(function(x){return x.pct===1}).length/L.length)+'<div><b>목표 전부 달성</b><small>'+L.filter(function(x){return x.pct===1}).length+'명</small></div></div></div></section>';
+ html+='<section class="sec grid g3">'+L.map(function(x){var p=x.p;return '<div class="card"><div class="gp">'+ring(x.pct)+'<div><b><a href="player.html?id='+p.id+'">'+p.no+' '+p.name+'</a></b><small>'+p.pos+' · '+x.g.filter(function(y){return y.done}).length+' / '+x.g.length+' 달성</small></div></div>'+x.g.map(function(y){return '<div class="goal'+(y.done?' done':'')+'"><b>'+y.label+'</b><em>'+y.f(y.v)+' <small>/ '+y.f(y.t)+'</small></em><div class="gbar"><i style="width:'+(y.pct*100)+'%"></i></div></div>'}).join('')+'</div>'}).join('')+'</section>';
+ M.innerHTML=html+'</div></main>';
+};
+
+R.rival=function(){
+ var MT=[['jun','siyoon','H','안타','시즌 최다 안타 대결'],['taehyun','yejun','HR','홈런','거포 자존심 대결'],['siyoon','minkyu','SB','도루','레드폭스 최고 준족은?'],['gunhee','jihwan','SO','탈삼진','에이스 탈삼진 대결']];
+ var gs=B.games({year:LAST});
+ var html=ph('RIVAL MATCH',LAST+' 시즌 1:1 대결','팀원끼리 시즌 1:1 대결. 경기마다 대결 상황이 자동으로 업데이트돼요.','RIVAL')+'<main><div class="wrap">';
+ MT.forEach(function(m,mi){var pit=m[2]==='SO';
+  function cum(id){var t=0;return gs.map(function(g){var l=(pit?g.pit:g.bat).filter(function(x){return x.id===id})[0];t+=l?l[m[2]]:0;return t})}
+  var a=cum(m[0]),b=cum(m[1]),A=a[a.length-1],Bv=b[b.length-1],pa=B.byId[m[0]],pb=B.byId[m[1]];
+  var lead=0,ch=0;a.forEach(function(v,i){var l=v>b[i]?1:(v<b[i]?-1:0);if(l&&l!==lead){if(lead)ch++;lead=l}});
+  var W=640,H=200,pad=30,mx=Math.max(A,Bv,1);function path(arr){return arr.map(function(v,i){return (i?'L':'M')+(pad+(W-2*pad)*i/(arr.length-1))+' '+(H-pad-(H-2*pad)*v/mx)}).join(' ')}
+  html+='<section class="sec card"><div class="sh"><h2><small>MATCH '+(mi+1)+' · '+m[3]+'</small>'+m[4]+'</h2><span class="lgb">'+gs.length+'경기 · 리드 '+ch+'번 바뀜</span></div><div class="rv"><a class="side'+(A>=Bv?' win':'')+'" href="player.html?id='+pa.id+'"><div class="n">'+pa.no+'</div><b>'+pa.name+'</b><strong>'+A+'</strong></a><div class="mid">VS</div><a class="side'+(Bv>=A?' win':'')+'" href="player.html?id='+pb.id+'"><div class="n">'+pb.no+'</div><b>'+pb.name+'</b><strong>'+Bv+'</strong></a></div>'+
+   '<div class="rvbar"><i style="width:'+(A/((A+Bv)||1)*100)+'%;background:var(--grad)"></i><i style="flex:1;background:#3A3A3A"></i></div><p style="text-align:center;margin:6px 0 14px;font-weight:700">'+(A===Bv?'무승부! 다음 시즌 재대결':((A>Bv?pa.name:pb.name)+' 승리 · '+Math.abs(A-Bv)+'개 차이'))+'</p>'+
+   '<div class="chart"><svg viewBox="0 0 '+W+' '+H+'"><line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+(H-pad)+'" y2="'+(H-pad)+'" stroke="#333"/><path d="'+path(b)+'" fill="none" stroke="#777" stroke-width="3"/><path d="'+path(a)+'" fill="none" stroke="#F0482A" stroke-width="3.5"/><text x="'+pad+'" y="'+(H-8)+'" font-size="12" fill="#888">1경기</text><text x="'+(W-pad)+'" y="'+(H-8)+'" text-anchor="end" font-size="12" fill="#888">'+gs.length+'경기</text><text x="'+(W-pad)+'" y="'+(H-pad-(H-2*pad)*A/mx-8)+'" text-anchor="end" font-size="13" fill="#F0482A">'+pa.name+' '+A+'</text><text x="'+(W-pad)+'" y="'+(H-pad-(H-2*pad)*Bv/mx+18)+'" text-anchor="end" font-size="13" fill="#999">'+pb.name+' '+Bv+'</text></svg></div></section>'});
+ html+='<section class="sec card dk" style="text-align:center"><b style="font-size:18px">'+(LAST+1)+' 시즌 대결 신청 받는 중 🔥</b><p style="color:#BDBDBD;margin:8px 0 0">대결 상대와 종목만 정하면, 경기 기록으로 자동 집계돼요.</p></section>';
+ M.innerHTML=html+'</div></main>';
+};
+
+R.history=function(){
+ var gs=B.GAMES,ev=[];
+ ev.push({y:T.since,d:gs[0].date,t:'레드폭스 창단',p:T.intro.split('.')[0]+'.',g:'gold'});
+ ev.push({y:gs[0].year,d:gs[0].date,t:'창단 첫 경기 · vs '+gs[0].opp,p:T.city+' '+gs[0].league+'에서 첫 공식 경기를 치렀어요.',s:gs[0].us+' : '+gs[0].them});
+ var fw=gs.filter(function(g){return g.result==='W'})[0];ev.push({y:fw.year,d:fw.date,t:'창단 첫 승 · vs '+fw.opp,p:'창단 '+fw.no+'번째 경기 만의 첫 승리. 경기 MVP는 '+B.byId[fw.mvp].name+'.',s:fw.us+' : '+fw.them});
+ var prevL=gs[0].league;gs.forEach(function(g){if(g.league!==prevL&&!(g.year===LAST&&g.league==='인천 리그'&&leaguesIn(LAST).indexOf(prevL)>=0)){ev.push({y:g.year,d:g.date,t:g.league+'로 이동',p:prevL+'에서 '+g.league+'로 리그를 옮겼어요. 기록은 그대로 이어서 쌓였어요.'});prevL=g.league}});
+ var il=gs.filter(function(g){return g.league==='인천 리그'})[0];if(il)ev.push({y:il.year,d:il.date,t:'두 리그 동시 출전 시작',p:'새벽 리그와 인천 리그를 함께 뛰기 시작했어요. 선수 기록은 리그별로도, 합산으로도 볼 수 있어요.'});
+ var cum=0,ms=[1000,2000,3000],mi=0;gs.forEach(function(g){cum+=g.bat.reduce(function(s,l){return s+l.H},0);if(mi<ms.length&&cum>=ms[mi]){ev.push({y:g.year,d:g.date,t:'팀 통산 '+n(ms[mi])+'안타',p:'창단 '+g.no+'번째 경기 · vs '+g.opp+'에서 팀 통산 '+n(ms[mi])+'번째 안타가 나왔어요.'});mi++}});
+ var best=Y.map(function(y){var r=B.teamRecord({year:y});return {y:y,r:r}}).filter(function(x){return x.r.W>x.r.L})[0];if(best)ev.push({y:best.y,d:best.y+'',t:'창단 첫 위닝 시즌',p:best.y+' 시즌 '+best.r.W+'승 '+best.r.L+'패로 처음 승률 5할을 넘겼어요.'});
+ var fin=gs.filter(function(g){return g.final})[0];ev.push({y:fin.year,d:fin.date,t:fin.year+' 새벽 리그 우승 🏆',p:'결승에서 '+fin.opp+'를 꺾고 창단 '+(fin.year-T.since+1)+'번째 시즌에 첫 우승. 결승 MVP는 '+B.byId[fin.mvp].name+'.',s:fin.us+' : '+fin.them,g:'gold'});
+ var sk=0,bsk=0,bend=null;gs.forEach(function(g){if(g.result==='W'){sk++;if(sk>bsk){bsk=sk;bend=g}}else sk=0});ev.push({y:bend.year,d:bend.date,t:'팀 최다 '+bsk+'연승',p:bend.date+' '+bend.opp+'전 승리로 팀 최다 연승 기록을 세웠어요.'});
+ ev.sort(function(a,b){return a.d<b.d?-1:1});
+ var cup=function(c){return '<svg viewBox="0 0 80 100"><defs><linearGradient id="cg'+c+'" x1="0" x2="1"><stop offset="0" stop-color="'+(c?'#6E5216':'#5A636B')+'"/><stop offset=".45" stop-color="'+(c?'#F7E08A':'#F2F5F7')+'"/><stop offset="1" stop-color="'+(c?'#6E5216':'#4E565E')+'"/></linearGradient></defs><path d="M18 8 h44 q0 40 -22 50 q-22 -10 -22 -50z" fill="url(#cg'+c+')"/><path d="M18 14 q-14 0 -12 14 q2 12 16 12 M62 14 q14 0 12 14 q-2 12 -16 12" fill="none" stroke="url(#cg'+c+')" stroke-width="4.5"/><rect x="35" y="58" width="10" height="14" fill="url(#cg'+c+')"/><rect x="22" y="72" width="36" height="8" fill="url(#cg'+c+')"/><rect x="16" y="80" width="48" height="16" rx="2" fill="#3A1A0C"/></svg>'};
+ var sr=Y.map(function(y){var r=B.teamRecord({year:y});return {y:y,r:r}}),bestY=sr.slice().sort(function(a,b){return b.r.W/b.r.G-a.r.W/a.r.G})[0];
+ var html=ph('HISTORY','팀 히스토리','우승, 첫 승, 잊지 못할 순간들. 창단부터 지금까지 레드폭스의 이야기가 기록과 함께 남아요.','SINCE '+T.since)+'<main><div class="wrap">';
+ html+='<section class="sec"><div class="sh"><h2><small>TROPHY ROOM</small>트로피 룸</h2></div><div class="trs"><div class="tr">'+cup(1)+'<b>'+fin.year+' 새벽 리그 우승</b><span>CHAMPION</span></div><div class="tr">'+cup(0)+'<b>'+bestY.y+' 최고 승률 '+a3(bestY.r.W/bestY.r.G)+'</b><span>BEST SEASON</span></div><div class="tr">'+cup(0)+'<b>팀 통산 '+n(B.teamBatting().H)+'안타</b><span>'+n(B.GAMES.length)+' GAMES</span></div><div class="tr">'+cup(0)+'<b>최다 '+bsk+'연승</b><span>'+bend.year+'</span></div></div></section>';
+ html+='<section class="sec grid g64"><div class="card"><div class="sh"><h2><small>TIMELINE</small>레드폭스 연대기</h2></div><div class="tl">'+ev.map(function(e){return '<div class="it'+(e.g?' gold':'')+'"><small>'+e.d+'</small><h3>'+e.t+'</h3><p>'+e.p+'</p>'+(e.s?'<span class="sc">'+e.s+'</span>':'')+'</div>'}).join('')+'</div></div>'+
+  '<div><div class="card"><div class="sh"><h2><small>SEASONS</small>시즌별 승수</h2></div>'+lineChart(sr.map(function(x){return {l:"'"+String(x.y).slice(2),v:x.r.W}}),{id:'w',min:0})+'</div><div class="vid" style="margin-top:16px"><span class="tg">FINAL · '+fin.date+'</span><span class="pb"></span><div class="cap"><b>'+fin.year+' 우승 순간 다시 보기</b><span>2:14</span></div></div></div></section>';
+ M.innerHTML=html+'</div></main>';
+};
+
+(R[page]||R.index)();
+})();
