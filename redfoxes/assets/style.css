@@ -267,3 +267,38 @@ main{padding:34px 0 80px}
 .kpi.k6{grid-template-columns:repeat(6,1fr)}
 .grid>*{min-width:0}.box{min-width:0;overflow:hidden}
 @media (max-width:680px){.kpi.k6{grid-template-columns:repeat(3,1fr)}.kpi div{padding:14px}}
+/* player card modal */
+.pcm{position:fixed;inset:0;z-index:200;background:#000c;backdrop-filter:blur(6px);display:grid;place-items:center;opacity:0;visibility:hidden;transition:.3s;padding:20px}
+.pcm.on{opacity:1;visibility:visible}
+.pcm-in{position:relative;display:flex;flex-direction:column;align-items:center}
+.pcm-x{position:absolute;top:-6px;right:-50px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff40;background:#111;color:#fff;font-size:16px;cursor:pointer}
+.pc-wrap{perspective:1200px;transition:transform .2s ease-out}
+.pc{position:relative;width:300px;height:440px;cursor:pointer;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform:scale(.9) translateY(20px)}
+.pcm.on .pc{transform:none}
+.pcm.on .pc.flip{transform:rotateY(180deg)}
+.pc-f,.pc-b{position:absolute;inset:0;border-radius:22px;padding:8px;background:linear-gradient(135deg,var(--g1),var(--g2) 50%,var(--g1));backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 60px #000c,0 0 50px #F0482A33}
+.pc-f:before,.pc-b:before{content:"";position:absolute;inset:8px;border-radius:16px;background:linear-gradient(180deg,#2A0D09,#120807 55%,#0C0C0C)}
+.pc-b{transform:rotateY(180deg)}
+.pc-f>*,.pc-b>*{position:relative}
+.pc-h{display:flex;align-items:center;gap:8px;padding:12px 12px 0}
+.pc-h b{flex:1;color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em}
+.pc-tm{width:24px;height:24px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font:400 10px var(--en);color:#fff}
+.pc-gr{font:400 11px var(--en);letter-spacing:.14em;color:#111;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:99px;padding:3px 10px}
+.pc-bgn{position:absolute!important;right:14px;top:70px;font:400 210px/1 var(--en);color:#ffffff0d;pointer-events:none}
+.pc-rd{margin:0 auto;width:250px}.pc-rd svg{width:100%;display:block}
+.pc-ty{display:table;margin:-4px auto 0;border:1.5px solid #FF7A45;color:#FFB28C;border-radius:99px;padding:3px 12px;font-weight:800;font-size:12px}
+.pc-who{display:flex;align-items:flex-end;gap:10px;padding:10px 16px 8px}
+.pc-no{font:400 58px/.85 var(--en);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pc-who small{display:block;font-weight:600;font-size:11px;color:#BDBDBD}.pc-who b{font-size:24px;font-weight:800;color:#fff;letter-spacing:-.03em}
+.pc-st{display:grid;grid-template-columns:repeat(4,1fr);margin:0 16px;padding-top:10px;border-top:1px solid #ffffff2e}
+.pc-st b{display:block;font:400 22px var(--en);color:#fff}.pc-st span{font-size:11px;font-weight:600;color:#A3A3A3}
+.pc-bn{display:flex;align-items:center;gap:8px;padding:14px 16px 6px;font-weight:800;font-size:20px;color:#fff}.pc-bn span{font:400 30px var(--en);color:var(--sky)}
+.pc-t{width:calc(100% - 32px);margin:4px 16px 0;border-collapse:collapse;font:600 12.5px "Archivo",sans-serif;color:#E5E5E5}
+.pc-t th{font:700 11px var(--kr);color:#999;text-align:right;padding:6px 2px;border-bottom:1px solid #ffffff22}.pc-t th:first-child,.pc-t td:first-child{text-align:left}
+.pc-t td{text-align:right;padding:6px 2px;border-bottom:1px solid #ffffff10}.pc-t tfoot td{color:#FFB28C;font-weight:800;border-bottom:0;border-top:1px solid #ffffff33}
+.pc-lg{margin:10px 16px 0;font-size:11.5px;font-weight:600;color:#BDBDBD;line-height:1.5}
+.pc-nx{position:absolute!important;left:16px;right:16px;bottom:22px;font-size:12.5px;font-weight:700;color:#fff;background:#ffffff10;border-radius:10px;padding:9px 12px}.pc-nx b{color:#FFB28C}
+.pc-sh{position:absolute;inset:0;border-radius:22px;pointer-events:none;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),#ffffff2e,transparent 45%);mix-blend-mode:overlay;backface-visibility:hidden}
+.pcm-tip{margin:16px 0 0;color:#BDBDBD;font-size:13px;font-weight:600}
+.pcm-bt{display:flex;gap:10px;margin-top:14px}
+@media (max-width:680px){.pcm-x{right:0;top:-52px}}
