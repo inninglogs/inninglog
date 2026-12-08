@@ -1444,7 +1444,7 @@ section[id]{scroll-margin-top:72px}
 @media (max-width:900px){.pvw{grid-template-columns:1fr}.pvw>div{order:-1}.pvs{gap:7px}.pvs button{width:28px;height:28px}.pvc{padding:20px}}
 
 /* ---------- (09) comparison ---------- */
-.ct{margin-top:clamp(36px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));position:relative}
+.ct{margin-top:clamp(36px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));position:relative}
 .ct>div{padding:20px 18px;border-bottom:1px solid #16161620;display:flex;align-items:center;gap:10px;font:600 15px/1.4 var(--kr)}
 .ct .hd{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;font:800 15px var(--kr);border-bottom:1.5px solid #161616;padding-top:0}
 .ct .hd small{display:block;font:600 12px var(--kr);color:#777;margin-top:2px}
@@ -1461,7 +1461,7 @@ section[id]{scroll-margin-top:72px}
 .cmpgo{display:flex;justify-content:flex-end;margin-top:28px}
 .cmpgo a{display:inline-flex;gap:14px;align-items:center;background:#161616;color:#fff;border-radius:14px;padding:16px 22px;font:800 16px var(--kr);text-decoration:none}
 @media (max-width:900px){
- .ct{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ct{grid-template-columns:repeat(3,minmax(0,1fr))}
  .ct>div{padding:12px 10px;font-size:13.5px;flex-direction:column;align-items:flex-start;gap:6px}
  .ct .lb{grid-column:1/-1;padding:18px 2px 4px;font-size:15px;border-bottom:0}
  .ct .lb.hd{display:none}
@@ -1913,29 +1913,35 @@ section[id]{scroll-margin-top:72px}
 <h2 id="cmp-h">리그 사이트와<br>무엇이 다른가요?</h2>
 <p>리그 사이트는 그 리그의 기록만 보여줘요. 이닝로그는 리그를 옮겨 다녀도 우리 팀의 모든 기록을 한곳에 이어 붙여요.</p>
 </div>
-<div class="ct" role="table" aria-label="리그 사이트와 이닝로그 비교">
+<div class="ct" role="table" aria-label="리그 사이트, 엑셀·단톡방, 이닝로그 비교">
 <div class="lb hd" role="columnheader"></div>
 <div class="hd" role="columnheader">리그 사이트<small>리그 운영용</small></div>
+<div class="hd" role="columnheader">엑셀 · 단톡방<small>총무님 손으로</small></div>
 <div class="il hd" role="columnheader"><div class="ilw"><svg class="ilg" viewBox="20 10 57.5 73.5" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg><div><b>inninglog</b><small>우리 팀 전용</small></div></div></div>
 
 <div class="lb" role="rowheader">리그를 옮겨도 기록이 이어져요</div>
 <div><span class="x">✕</span><span class="mu">리그가 바뀌면 끊겨요</span></div>
+<div><span class="t">△</span><span class="mu">직접 옮겨 적어야 해요</span></div>
 <div class="il"><span class="o">✓</span>그대로 이어져요</div>
 
 <div class="lb" role="rowheader">여러 리그 합친 통산 기록</div>
 <div><span class="x">✕</span><span class="mu">리그별로 따로</span></div>
+<div><span class="t">△</span><span class="mu">직접 계산</span></div>
 <div class="il"><span class="o">✓</span>자동으로 합산</div>
 
 <div class="lb" role="rowheader">기록 입력</div>
 <div><span class="o" style="background:#16161612;color:#555">✓</span><span class="mu">리그가 입력</span></div>
+<div><span class="x">✕</span><span class="mu">매번 직접 입력</span></div>
 <div class="il"><span class="o">✓</span>알아서 반영</div>
 
 <div class="lb" role="rowheader">선수 카드 · 팀 내 랭킹 · 커리어 하이</div>
 <div><span class="x">✕</span><span class="mu">리그 순위 위주</span></div>
+<div><span class="x">✕</span><span class="mu">없음</span></div>
 <div class="il"><span class="o">✓</span>전부 들어 있어요</div>
 
 <div class="lb" role="rowheader">우리 팀만의 디자인</div>
 <div><span class="x">✕</span><span class="mu">모든 팀이 같은 화면</span></div>
+<div><span class="x">✕</span><span class="mu">없음</span></div>
 <div class="il ed"><span class="o">✓</span>팀 컬러 · 엠블럼 맞춤</div>
 </div>
 <div class="cmpgo"><a href="#s9">요금제 보기<span aria-hidden="true">→</span></a></div>
