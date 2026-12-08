@@ -1505,6 +1505,17 @@ section[id]{scroll-margin-top:72px}
 <meta property="og:site_name" content="inninglog">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
+<script id="start-top">
+/* always open on the first screen: no restored scroll, no leftover #section in the address */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+(function(){
+ function top(){if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)}
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ window.addEventListener('load',function(){setTimeout(function(){window.scrollTo(0,0)},0)});
+ window.addEventListener('pageshow',function(e){if(e.persisted)top()});
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)setTimeout(function(){history.replaceState(null,'',location.pathname+location.search)},0)});
+})();
+</script>
 </head>
 <body>
 <header class="hero" id="hero" style="--dur:4s">
