@@ -408,3 +408,21 @@ main{padding:34px 0 80px}
 .sp-ls .li b{font:400 16px var(--num);text-align:right}
 .sp-ls .li.top{color:#FF9A6B}.sp-ls .li.top b{color:var(--sky)}
 .sp-note{margin:14px 0 0;font:500 12.5px/1.6 var(--kr);color:#8A8A8A;border-top:1px solid #222;padding-top:12px}
+
+/* rival: compact match cards, two per row */
+.rvg{gap:14px}
+.rvm{padding:16px 18px}
+.rvm .sh{margin-bottom:10px;align-items:flex-start}
+.rvm .sh h2{font-size:17px}.rvm .sh h2 small{font-size:11px;margin-bottom:4px}
+.rvm .sh .lgb{font-size:11px;padding:2px 8px}
+.rvm .rv{gap:8px}
+.rvm .rv .side{display:flex;align-items:center;gap:8px;text-align:left;min-width:0}
+.rvm .rv .side:last-child{flex-direction:row-reverse;text-align:right}
+.rvm .rv .side .n{font-size:24px}
+.rvm .rv .side b{font-size:15px;margin:0;white-space:nowrap}
+.rvm .rv .side strong{font-size:36px;margin:0 0 0 auto}
+.rvm .rv .side:last-child strong{margin:0 auto 0 0}
+.rvm .rv .mid{font-size:13px}
+.rvm .rvbar{height:8px;margin:10px 0 6px}
+.rvm .rvres{text-align:center;margin:4px 0 6px;font-weight:700;font-size:13px;color:#D4D4D4}
+@media (max-width:680px){.rvm .rv .side strong{font-size:30px}}
