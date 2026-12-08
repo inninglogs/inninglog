@@ -426,3 +426,17 @@ main{padding:34px 0 80px}
 .rvm .rvbar{height:8px;margin:10px 0 6px}
 .rvm .rvres{text-align:center;margin:4px 0 6px;font-weight:700;font-size:13px;color:#D4D4D4}
 @media (max-width:680px){.rvm .rv .side strong{font-size:30px}}
+
+/* two-team combined record */
+.tt-lead{margin:0 0 16px;color:var(--mut);font-size:15px;line-height:1.6}.tt-lead b{color:var(--ink)}
+.tt-g{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1.15fr);align-items:stretch}
+.tt-op{display:grid;place-items:center;font:800 30px/1 var(--kr);color:var(--sky2)}
+.tt-c{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px}
+.tt-c.on{border-color:var(--sky2);background:#24130F}
+.tt-c small{display:block;font-size:13px;font-weight:700;color:var(--mut)}
+.tt-c>b{display:block;margin-top:8px;font:800 34px/1 var(--en)}.tt-c>b em{font:600 13px var(--kr);color:var(--mut);margin-left:6px;font-style:normal}
+.tt-c.on>b{color:var(--sky2)}
+.tt-m{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:14px}
+.tt-m span{font-size:12px;color:var(--mut)}.tt-m i{display:block;font:800 17px var(--en);color:var(--ink);font-style:normal}
+.meta .tt-b{border-color:var(--sky2)!important;color:var(--sky2)!important}
+@media (max-width:900px){.tt-g{grid-template-columns:minmax(0,1fr)}.tt-op{height:30px}}
