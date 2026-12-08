@@ -314,4 +314,15 @@ main{padding:34px 0 80px}
 .pc-lg{margin-top:6px}
 
 /* phones: show a little more of the page at once (everything ~12% smaller) */
-@media (max-width:520px){html{zoom:.88}}
+@media (max-width:520px){html{zoom:.8}}
+
+/* phones: tables keep the header row and the first column in place while you scroll */
+@media (max-width:720px){
+ .card>.scroll{max-height:72vh;overflow:auto;overscroll-behavior-x:contain}
+ .card>.scroll .tbl thead th{position:sticky;top:0;z-index:2;background:#141414}
+ .card>.scroll .tbl th:first-child,.card>.scroll .tbl td:first-child{position:sticky;left:0;z-index:1;background:#141414;box-shadow:6px 0 8px -6px #000c}
+ .card>.scroll .tbl thead th:first-child{z-index:3}
+ .card>.scroll .tbl tr.hl td:first-child{background:#24130F}
+ .card>.scroll .tbl tfoot td{position:sticky;bottom:0;background:#141414;z-index:1}
+ .card>.scroll .tbl tfoot td:first-child{z-index:3}
+}
