@@ -197,6 +197,9 @@ a{color:inherit}
 .v3 .big{display:flex;align-items:baseline;gap:6px;margin:4px 0 auto}
 .v3 .big b{font:800 72px/.9 var(--en);letter-spacing:-.05em;color:#9BE564}
 .v3 .big span{font:700 15px var(--kr)}
+.big:has(.avg){display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;column-gap:0;row-gap:6px;justify-content:start}
+.big:has(.avg) b{font-size:58px;padding-right:18px}.big:has(.avg) span{padding-right:18px}
+.big b.avg,.big b.avg+span{padding-left:18px;border-left:1px solid #FFFFFF33}.big b.avg{color:#FFFFFF}
 .v3 .badge{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;border:1px solid #FFFFFF33;border-radius:99px;padding:4px 10px 4px 4px;font:700 11px var(--kr);margin-top:10px}
 .v3 .badge i{width:20px;height:20px;border-radius:50%;background:#9BE564;color:#161616;display:grid;place-items:center;font:800 8px var(--en);font-style:normal}
 .v3 .yrs{display:flex;gap:6px}
@@ -1625,15 +1628,15 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <!-- 2. 합친 성적 -->
 <div class="card" aria-hidden="true">
 <div class="top"><b>김도윤 · 2026 시즌</b><span class="chip">합계 자동 계산</span></div>
-<div class="mix"><span class="n">한강 리그<small>25타수 8안타</small></span><span class="v">.320</span></div>
+<div class="mix"><span class="n">한강 리그<small>50타수 17안타</small></span><span class="v">.340</span></div>
 <div class="plus">+</div>
-<div class="mix"><span class="n">새벽 리그<small>45타수 16안타</small></span><span class="v">.356</span></div>
-<div class="tot"><span class="n">두 리그 합계<small>70타수 24안타</small></span><span class="v">.343</span></div>
+<div class="mix"><span class="n">새벽 리그<small>85타수 31안타</small></span><span class="v">.365</span></div>
+<div class="tot"><span class="n">두 리그 합계<small>135타수 48안타</small></span><span class="v">.356</span></div>
 </div>
 <!-- 3. 통산 안타 -->
 <div class="card" aria-hidden="true">
 <div class="who"><span class="no">7</span><span><b>김도윤</b><small>블루웨일즈 · 2024–2026</small></span></div>
-<div class="big"><b>132</b><span>통산 안타</span></div>
+<div class="big"><b>132</b><span>통산 안타</span><b class="avg">.328</b><span>통산 타율</span></div>
 <div class="bars">
 <div class="bar"><span>2024</span><span class="t"><i style="--w:.79"></i></span><em>38</em></div>
 <div class="bar"><span>2025</span><span class="t"><i style="--w:.96"></i></span><em>46</em></div>
@@ -1681,7 +1684,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <article class="pc">
 <div class="vis" aria-hidden="true">
 <div class="t"><b>김도윤 · 2026 시즌</b><span>합계 자동 계산</span></div>
-<div class="vl vm"><div class="r"><span>한강 리그<small>25타수 8안타</small></span><b>.320</b></div><div class="r"><span>새벽 리그<small>45타수 16안타</small></span><b>.356</b></div><div class="sum"><span>두 리그 합계</span><b>.343</b></div></div>
+<div class="vl vm"><div class="r"><span>한강 리그<small>50타수 17안타</small></span><b>.340</b></div><div class="r"><span>새벽 리그<small>85타수 31안타</small></span><b>.365</b></div><div class="sum"><span>두 리그 합계</span><b>.356</b></div></div>
 </div>
 <div class="txt">
 <span class="n">02</span>
@@ -1693,11 +1696,11 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <article class="pc">
 <div class="vis" aria-hidden="true">
 <div class="t"><b>김도윤 · 통산</b><span>2024–2026</span></div>
-<div class="v3"><div class="big"><b>132</b><span>통산 안타</span></div><div class="yrs"><span>2024<b>38</b></span><span>2025<b>46</b></span><span>2026<b>48</b></span></div><span class="badge"><i>100</i>통산 100안타 달성</span></div>
+<div class="v3"><div class="big"><b>132</b><span>통산 안타</span><b class="avg">.328</b><span>통산 타율</span></div><div class="yrs"><span>2024<b>38</b></span><span>2025<b>46</b></span><span>2026<b>48</b></span></div><span class="badge"><i>100</i>통산 100안타 달성</span></div>
 </div>
 <div class="txt">
 <span class="n">03</span>
-<h3>우리 팀원 통산 안타,<br>몇 개더라?</h3>
+<h3>내 야구 커리어<br>통산 타율은 몇일까?</h3>
 <p class="a">첫 경기부터 지금까지, 팀원 모두의 통산 기록을 자동으로 계산해요.</p>
 </div>
 </article>
