@@ -21,7 +21,7 @@ var hd=document.createElement('header');hd.className='hd';
 hd.innerHTML='<div class="wrap"><a class="brand" href="index.html">'+FOX+'<b>RED <span>FOXES</span></b></a><nav class="nav">'+NAV.map(function(x){return '<a href="'+x[0]+'.html"'+((page===x[0]||(page==='player'&&x[0]==='players'))?' class="on"':'')+'>'+x[1]+'</a>'}).join('')+'</nav><span class="rec">'+LAST+' · '+rec.W+'승 '+rec.L+'패</span></div>';
 document.body.insertBefore(hd,document.body.firstChild);
 var ft=document.createElement('footer');ft.className='ft';
-ft.innerHTML='<div class="wrap"><div><b>RED FOXES</b><div class="note">'+T.city+' 사회인 야구팀 레드폭스 기록실 · SINCE '+T.since+'<br>이 사이트는 이닝로그가 만든 <b style="font:inherit;color:#fff">샘플 팀 홈페이지</b>예요. 팀, 선수, 기록은 모두 가상이며 실제 팀 홈페이지에는 우리 팀의 실제 경기 기록이 들어가요.</div></div><a class="by" href="../" target="_blank" rel="noopener">우리 팀 홈페이지 만들기 · <strong>inninglog</strong> →</a></div>';
+ft.innerHTML='<div class="wrap"><div><b>RED FOXES</b><div class="note">'+T.city+' 사회인 야구팀 레드폭스 기록실 · SINCE '+T.since+'<br>이 사이트는 이닝로그가 만든 <b style="font:inherit;color:#fff">샘플 팀 홈페이지</b>예요. 팀, 선수, 기록은 모두 가상이며 실제 팀 홈페이지에는 우리 팀의 실제 경기 기록이 들어가요.<br><span style="opacity:.7">© 2026 inninglog. All rights reserved. 이 사이트의 디자인과 코드는 이닝로그의 저작물이며, 허락 없이 복제하거나 사용할 수 없어요.</span></div></div><a class="by" href="../" target="_blank" rel="noopener">우리 팀 홈페이지 만들기 · <strong>inninglog</strong> →</a></div>';
 document.body.appendChild(ft);
 document.addEventListener('click',function(e){var v=e.target.closest('.vid');if(v)toast('샘플 사이트라 영상은 재생되지 않아요. 실제 홈페이지에는 우리 팀 영상이 들어가요.')});
 
