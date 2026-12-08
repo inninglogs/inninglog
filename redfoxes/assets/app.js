@@ -122,6 +122,83 @@ function goalsFor(p){var prev=B.batting(p.id,{year:LAST-1}),cur=B.batting(p.id,{
  return g.map(function(x){return {label:x[0],v:x[1],t:x[2],f:x[3],pct:Math.min(1,x[1]/x[2]),done:x[1]>=x[2]}})}
 function ring(p){var r=26,c=2*Math.PI*r;return '<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="#262626" stroke-width="7"/><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="#F0482A" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(c*p)+' '+c+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-family="Anton" fill="#F5F5F5">'+Math.round(p*100)+'%</text></svg>'}
 
+/* ---------- spray (타구 방향) ---------- */
+var SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg'};
+function spP(a,d){var g=(a-90)*Math.PI/180;return [SP.HX+Math.cos(g)*d,SP.HY+Math.sin(g)*d]}
+function spW(a1,a2,r1,r2){var p1=spP(a1,r1),p2=spP(a1,r2),p3=spP(a2,r2),p4=spP(a2,r1);return 'M'+p1+' L'+p2+' A'+r2+','+r2+' 0 0,1 '+p3+' L'+p4+(r1>0?' A'+r1+','+r1+' 0 0,0 '+p1:'')+' Z'}
+function spArc(r){return 'M'+spP(-45,r)+' A'+r+','+r+' 0 0,1 '+spP(45,r)}
+/* spots for a left-handed hitter (pull = right side); mirrored for right-handed */
+var SPOTS=[['P','투수',0,92],['C','포수',0,-34],['3B','3루수',-38,142],['SS','유격수',-15,192],['2B','2루수',15,192],['1B','1루수',38,142],['LF','좌익수',-31,300],['LC','좌중간',-15,348],['CF','중견수',0,318],['RC','우중간',15,348],['RF','우익수',31,300]];
+var SPO={P:4,C:1.5,'3B':6,SS:11,'2B':15,'1B':10,LF:9,LC:3,CF:16,RC:7,RF:17},SPH={P:1,C:0,'3B':2,SS:4,'2B':5,'1B':2,LF:7,LC:6,CF:9,RC:8,RF:11};
+var MIR={'3B':'1B','1B':'3B',SS:'2B','2B':'SS',LF:'RF',RF:'LF',LC:'RC',RC:'LC',P:'P',C:'C',CF:'CF'};
+function spSeed(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return ((h^=h>>>16)>>>0)/4294967296}}
+function spSplit(n,w){var keys=Object.keys(w),t=keys.reduce(function(a,k){return a+w[k]},0),o={},rem=[],u=0;keys.forEach(function(k){var x=t?n*w[k]/t:0;o[k]=Math.floor(x);u+=o[k];rem.push([k,x-o[k]])});rem.sort(function(a,b){return b[1]-a[1]});for(var i=0;u<n&&i<rem.length;i++,u++)o[rem[i][0]]++;return o}
+function spYear(p,y){var s=B.batting(p.id,{year:y}),r=spSeed(p.id+y),L=p.bt.indexOf('좌타')>=0,wo={},wh={};
+ SPOTS.forEach(function(q){var k=L?q[0]:MIR[q[0]],j=.7+r()*.6;wo[q[0]]=SPO[k]*j;wh[q[0]]=SPH[k]*(.7+r()*.6)});
+ var nh=s.H-s.HR,no=Math.max(0,s.AB-s.SO-s.H),ho=spSplit(nh,wh),oo=spSplit(no,wo),pull=Math.round(s.HR*.7);
+ return {so:s.SO,hr:[pull,s.HR-pull],hit:ho,out:oo,L:L}}
+function spData(p,key){var ys=key==='all'||key==='hit'?Y.filter(function(y){return B.batting(p.id,{year:y}).G>0}):[+key],d={so:0,hr:[0,0],hit:{},out:{},L:p.bt.indexOf('좌타')>=0};
+ SPOTS.forEach(function(q){d.hit[q[0]]=0;d.out[q[0]]=0});
+ ys.forEach(function(y){var e=spYear(p,y);d.so+=e.so;d.hr[0]+=e.hr[0];d.hr[1]+=e.hr[1];SPOTS.forEach(function(q){d.hit[q[0]]+=e.hit[q[0]];d.out[q[0]]+=e.out[q[0]]})});
+ var hitOnly=key==='hit',list=SPOTS.map(function(q){return {k:q[0],name:q[1],a:q[2],d:q[3],n:d.hit[q[0]]+(hitOnly?0:d.out[q[0]])}});
+ var ha=d.L?[30,14]:[-30,-14];list.push({k:'HR1',name:'홈런',a:ha[0],d:SP.F+34,n:d.hr[0],hr:1});list.push({k:'HR2',name:'홈런',a:ha[1],d:SP.F+34,n:d.hr[1],hr:1});
+ if(!hitOnly)list.push({k:'K',name:'삼진',n:d.so});return list.filter(function(x){return x.n>0})}
+function spField(){var b1=spP(45,112),b2=spP(0,158),b3=spP(-45,112),md=spP(0,92),c='#7FB4D9',o='<rect x="0" y="28" width="600" height="582" fill="#0D1A24"/>';
+ for(var x=0;x<=600;x+=30)o+='<line x1="'+x+'" y1="28" x2="'+x+'" y2="610" stroke="'+c+'" stroke-opacity=".07"/>';for(var y=40;y<=610;y+=30)o+='<line x1="0" y1="'+y+'" x2="600" y2="'+y+'" stroke="'+c+'" stroke-opacity=".07"/>';
+ o+='<path d="'+spW(-45,45,0,SP.F)+'" fill="'+c+'" fill-opacity=".05"/><path d="'+spArc(178)+'" fill="none" stroke="'+c+'" stroke-opacity=".6" stroke-width="1.2"/>'+
+  '<path d="'+spArc(260)+'" fill="none" stroke="'+c+'" stroke-opacity=".25" stroke-dasharray="4 6"/><path d="'+spArc(330)+'" fill="none" stroke="'+c+'" stroke-opacity=".25" stroke-dasharray="4 6"/>'+
+  '<path d="M'+SP.HX+','+SP.HY+' L'+b1+' L'+b2+' L'+b3+' Z" fill="none" stroke="'+c+'" stroke-opacity=".7" stroke-width="1.2"/><circle cx="'+md[0]+'" cy="'+md[1]+'" r="13" fill="none" stroke="'+c+'" stroke-opacity=".6"/>'+
+  [-45,45].map(function(a){var f=spP(a,SP.F+22);return '<line x1="'+SP.HX+'" y1="'+SP.HY+'" x2="'+f[0]+'" y2="'+f[1]+'" stroke="'+c+'" stroke-width="1.4"/>'}).join('')+
+  '<path d="'+spArc(SP.F)+'" fill="none" stroke="'+c+'" stroke-width="2.4"/>'+
+  '<text x="150" y="440" font-size="11" font-weight="800" fill="'+c+'" fill-opacity=".5" transform="rotate(-45 150 440)">INFIELD</text><text x="512" y="278" font-size="11" font-weight="800" fill="'+c+'" fill-opacity=".5" transform="rotate(45 512 278)">OUTFIELD</text>'+
+  [b1,b2,b3].map(function(p){return '<rect x="'+(p[0]-5)+'" y="'+(p[1]-5)+'" width="10" height="10" fill="'+c+'" transform="rotate(45 '+p[0]+' '+p[1]+')"/>'}).join('')+
+  '<circle cx="'+SP.HX+'" cy="'+SP.HY+'" r="6" fill="#fff"/>';return o}
+function spraySec(p){var ys=Y.filter(function(y){return B.batting(p.id,{year:y}).G>0});
+ return '<section class="sec" id="spray"><div class="sh"><h2><small>SPRAY CHART</small>타구 방향</h2></div><div class="card sp-card"><div class="sp-fd"><svg viewBox="0 28 600 582" aria-label="타구 방향 그림"><g class="sp-f">'+spField()+'</g><g class="sp-t"></g><g class="sp-l"></g><g class="sp-b"></g></svg></div>'+
+ '<div class="sp-side"><div class="seg sp-seg"><button class="on" data-k="all">통산</button>'+ys.slice().reverse().map(function(y){return '<button data-k="'+y+'">'+y+'</button>'}).join('')+'<button data-k="hit">안타만</button><button class="sp-re">다시 보기</button></div>'+
+ '<div class="sp-kp"><div><b class="k1">0%</b><span>내야 타구</span></div><div><b class="k2">0%</b><span>외야 타구</span></div><div class="kk"><b class="k4">0%</b><span>삼진</span></div><div class="o"><b class="k3">-</b><span>최다 방향</span></div></div><div class="sp-ls"></div>'+
+ '<p class="sp-note">비율은 타구와 삼진을 합친 숫자 기준이에요. 정확히 떨어진 지점이 아니라, 경기 기록에 적힌 방향과 수비수(유땅·중안·우중2 등) 기준으로 모아서 보여줘요.</p></div></div></section>'}
+function sprayInit(p){var root=$('#spray');if(!root)return;var svg=$('svg',root),gT=$('.sp-t',root),gL=$('.sp-l',root),gB=$('.sp-b',root),mode='all',raf=0,IN=['P','C','3B','SS','2B','1B'];
+ function el(n,a,par){var e=document.createElementNS(SP.NS,n);for(var k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e}
+ function pos(s){return s.k==='C'?[SP.HX,SP.HY+34]:s.k==='K'?[SP.HX,SP.HY-6]:spP(s.a,s.d)}
+ var KP=[168,552],MD=spP(0,92),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function play(){cancelAnimationFrame(raf);[gT,gL,gB].forEach(function(g){g.innerHTML=''});
+  var list=spData(p,mode),tot=list.reduce(function(a,s){return a+s.n},0);['.k1','.k2','.k4'].forEach(function(k){$(k,root).textContent='0%'});$('.k3',root).textContent='-';$('.sp-ls',root).innerHTML='';
+  if(!tot){$('.sp-ls',root).innerHTML='<div class="empty">기록 없음</div>';return}
+  var mx=Math.max.apply(null,list.filter(function(s){return s.k!=='K'}).map(function(s){return s.n}));
+  var balls=list.map(function(s,i){var e=pos(s),K=s.k==='K',st=K?MD:[SP.HX,SP.HY],dist=Math.hypot(e[0]-SP.HX,e[1]-SP.HY),ground=IN.indexOf(s.k)>=0&&s.k!=='C',pct=s.n/tot,top=s.n===mx&&!K;
+   return {s:s,e:e,st:st,K:K,ground:ground,pct:pct,top:top,h:K?8:ground?0:s.k==='C'?70:dist*.42,dur:reduce?1:K?520:ground?650+dist*1.6:900+dist*1.9,delay:reduce?0:K?300:i*55,
+    tr:el('line',{x1:SP.HX,y1:SP.HY,x2:SP.HX,y2:SP.HY,stroke:top?'url(#spg)':'#FF6A2B','stroke-width':2+pct*60,'stroke-linecap':'round',opacity:K?0:top?.55:.18+pct*1.6},gT),
+    sh:el('ellipse',{cx:SP.HX,cy:SP.HY,rx:5,ry:3,fill:'#000',opacity:.5},gB),b:el('circle',{cx:SP.HX,cy:SP.HY,r:5.5,fill:'#fff'},gB),done:false}});
+  var t0=performance.now();
+  function frame(now){var alive=0;balls.forEach(function(o){var t=(now-t0-o.delay)/o.dur;if(t<0){alive++;return}if(t>=1){if(!o.done){o.done=true;land(o,list)}return}alive++;
+    var k=o.ground?1-Math.pow(1-t,2.2):t,x=o.st[0]+(o.e[0]-o.st[0])*k,y=o.st[1]+(o.e[1]-o.st[1])*k,lift=o.ground?Math.abs(Math.sin(t*Math.PI*3))*6*(1-t):o.h*4*t*(1-t);
+    o.sh.setAttribute('cx',x);o.sh.setAttribute('cy',y);o.b.setAttribute('cx',x);o.b.setAttribute('cy',y-lift);o.b.setAttribute('r',5.5+lift/38);o.tr.setAttribute('x2',x);o.tr.setAttribute('y2',y)});
+   if(alive)raf=requestAnimationFrame(frame);else finish(list,tot,mx)}
+  raf=requestAnimationFrame(frame)}
+ function pop(g,x,y,big){if(reduce)return;g.style.transformOrigin=x+'px '+y+'px';g.style.transformBox='view-box';g.animate(big?[{transform:'scale(1.8) rotate(-8deg)',opacity:0},{transform:'scale(.95)',opacity:1,offset:.7},{transform:'scale(1)'}]:[{transform:'scale(.2)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'scale(1)'}],{duration:400,easing:'ease-out'})}
+ function grp(x,y){var sc=svg.clientWidth&&svg.clientWidth<460?1.35:1,w=el('g',{transform:'translate('+x+' '+y+') scale('+sc+') translate('+(-x)+' '+(-y)+')'},gL);return el('g',{},w)}
+ function land(o){o.b.remove();o.sh.remove();o.tr.setAttribute('x2',o.e[0]);o.tr.setAttribute('y2',o.e[1]);var g;
+  if(o.K){var x=KP[0],y=KP[1];g=grp(x,y);el('rect',{x:x-46,y:y-22,width:92,height:44,rx:12,fill:'#2A0E0C',stroke:'#E32D26','stroke-width':1.5},g);
+   el('text',{x:x-26,y:y+11,'text-anchor':'middle',style:'font-family:Anton,sans-serif','font-size':30,fill:'#FF5A4E'},g).textContent='K';
+   el('text',{x:x+14,y:y+3,'text-anchor':'middle',style:'font-family:Anton,sans-serif','font-size':18,fill:'#fff'},g).textContent=Math.round(o.pct*100)+'%';
+   el('text',{x:x+14,y:y+16,'text-anchor':'middle','font-size':10,'font-weight':800,fill:'#FFB4AC'},g).textContent='삼진 '+o.s.n+'개';pop(g,x,y,1);return}
+  var x=o.e[0],y=o.e[1],hr=!!o.s.hr,w=hr?54:62,h=hr?36:42;
+  if(!reduce){var rp=el('circle',{cx:x,cy:y,r:4,fill:'none',stroke:hr?'#FFD45C':'#FF6A2B','stroke-width':2},gL);rp.animate([{r:4,opacity:1},{r:30,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=function(){rp.remove()}}
+  g=grp(x,y);el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:11,fill:hr?'#FFD45C':o.top?'url(#spg)':'#0C0C0Cee',stroke:hr||o.top?'none':'#FF6A2B','stroke-opacity':Math.min(1,.25+o.pct*4),'stroke-width':1.5},g);
+  el('text',{x:x,y:y+(hr?0:2),'text-anchor':'middle',style:'font-family:Anton,sans-serif','font-size':hr?15:o.top?20:Math.round(15+o.pct*25),fill:hr?'#141414':'#fff'},g).textContent=hr?o.s.n+'개':Math.round(o.pct*100)+'%';
+  el('text',{x:x,y:y+(hr?13:15),'text-anchor':'middle','font-size':10,'font-weight':800,fill:hr?'#141414':o.top?'#fff':'#BDBDBD'},g).textContent=o.s.name;pop(g,x,y)}
+ function count(k,v){var e=$(k,root),s=performance.now();(function f(n){var q=reduce?1:Math.min(1,(n-s)/700);e.textContent=Math.round(v*(1-Math.pow(1-q,3)))+'%';if(q<1)requestAnimationFrame(f)})(s)}
+ function finish(list,tot,mx){var sum=function(fn){return list.filter(fn).reduce(function(a,s){return a+s.n},0)},inf=sum(function(s){return IN.indexOf(s.k)>=0}),kn=sum(function(s){return s.k==='K'});
+  var a=Math.round(inf/tot*100),k=Math.round(kn/tot*100);count('.k1',a);count('.k4',k);count('.k2',100-a-k);
+  var tp=list.filter(function(s){return s.n===mx&&s.k!=='K'})[0];$('.k3',root).textContent=tp.name+' '+Math.round(mx/tot*100)+'%';
+  var ls=$('.sp-ls',root),srt=list.filter(function(s){return !s.hr&&s.k!=='K'}).sort(function(a,b){return b.n-a.n}).slice(0,5);
+  ls.innerHTML=srt.map(function(s){return '<div class="li'+(s.n===mx?' top':'')+'"><span>'+s.name+'</span><i><em data-w="'+(s.n/mx*100)+'"></em></i><b>'+Math.round(s.n/tot*100)+'%</b></div>'}).join('');
+  $$('.li',ls).forEach(function(r,i){setTimeout(function(){r.classList.add('show');$('em',r).style.width=$('em',r).dataset.w+'%'},reduce?0:i*90)})}
+ var d=el('defs',{},svg),gr=el('linearGradient',{id:'spg',x1:0,y1:0,x2:1,y2:0},d);el('stop',{offset:0,'stop-color':'#E32D26'},gr);el('stop',{offset:1,'stop-color':'#F7742C'},gr);
+ $('.sp-seg',root).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.k){mode=b.dataset.k;$$('[data-k]',this).forEach(function(x){x.classList.toggle('on',x===b)})}play()});
+ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();play()}},{threshold:.35});io.observe(svg)}else play();
+}
 R.player=function(){
  var id=new URLSearchParams(location.search).get('id')||'jun',p=B.byId[id]||P[0];document.title=p.name+' · 레드폭스 기록실';
  var pr=profile(p),c=pr.c;var idx=P.indexOf(p),prev=P[(idx-1+P.length)%P.length],next=P[(idx+1)%P.length];
@@ -134,6 +211,7 @@ R.player=function(){
  var rows='';pr.yrs.forEach(function(y){var ls=leaguesIn(y).filter(function(l){return B.batting(p.id,{year:y,league:l}).G>0});ls.forEach(function(l){var s=B.batting(p.id,{year:y,league:l});rows+='<tr><td class="k">'+y+'</td><td class="l">'+lg(l)+'</td><td>'+a3(s.AVG)+'</td><td>'+a3(s.OBP)+'</td><td>'+s.G+'</td><td>'+s.AB+'</td><td>'+s.H+'</td><td>'+s.D+'</td><td>'+s.HR+'</td><td>'+s.RBI+'</td><td>'+s.R+'</td><td>'+s.BB+'</td><td>'+s.SB+'</td><td>'+a3(s.OPS)+'</td></tr>'});
   if(ls.length>1){var s=B.batting(p.id,{year:y});rows+='<tr class="hl"><td class="k">'+y+'</td><td class="l"><b style="font-family:var(--kr)">리그 합산</b></td><td>'+a3(s.AVG)+'</td><td>'+a3(s.OBP)+'</td><td>'+s.G+'</td><td>'+s.AB+'</td><td>'+s.H+'</td><td>'+s.D+'</td><td>'+s.HR+'</td><td>'+s.RBI+'</td><td>'+s.R+'</td><td>'+s.BB+'</td><td>'+s.SB+'</td><td>'+a3(s.OPS)+'</td></tr>'}});
  html+='<section class="sec"><div class="sh"><h2><small>SEASONS</small>시즌별 · 리그별 기록</h2></div><div class="card" style="padding:8px 14px"><div class="scroll"><table class="tbl"><thead><tr><th>시즌</th><th class="l">리그</th><th>타율</th><th>출루율</th><th>경기</th><th>타수</th><th>안타</th><th>2루타</th><th>홈런</th><th>타점</th><th>득점</th><th>볼넷</th><th>도루</th><th>OPS</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>통산</td><td class="l"></td><td>'+a3(c.AVG)+'</td><td>'+a3(c.OBP)+'</td><td>'+c.G+'</td><td>'+c.AB+'</td><td>'+c.H+'</td><td>'+c.D+'</td><td>'+c.HR+'</td><td>'+c.RBI+'</td><td>'+c.R+'</td><td>'+c.BB+'</td><td>'+c.SB+'</td><td>'+a3(c.OPS)+'</td></tr></tfoot></table></div></div></section>';
+ html+=spraySec(p);
  if(p.pitcher){var pc=B.pitching(p.id);html+='<section class="sec"><div class="sh"><h2><small>PITCHING</small>투수 기록</h2></div><div class="card" style="padding:8px 14px"><div class="scroll"><table class="tbl"><thead><tr><th>시즌</th><th>평균자책</th><th>경기</th><th>이닝</th><th>승</th><th>패</th><th>세이브</th><th>탈삼진</th><th>WHIP</th></tr></thead><tbody>'+pr.yrs.concat(Y.filter(function(y){return pr.yrs.indexOf(y)<0&&B.pitching(p.id,{year:y}).G})).sort().map(function(y){var s=B.pitching(p.id,{year:y});return s.G?'<tr><td class="k">'+y+'</td><td>'+s.ERA.toFixed(2)+'</td><td>'+s.G+'</td><td>'+s.IP+'</td><td>'+s.W+'</td><td>'+s.L+'</td><td>'+s.S+'</td><td>'+s.SO+'</td><td>'+s.WHIP.toFixed(2)+'</td></tr>':''}).join('')+'</tbody><tfoot><tr><td>통산</td><td>'+pc.ERA.toFixed(2)+'</td><td>'+pc.G+'</td><td>'+pc.IP+'</td><td>'+pc.W+'</td><td>'+pc.L+'</td><td>'+pc.S+'</td><td>'+pc.SO+'</td><td>'+pc.WHIP.toFixed(2)+'</td></tr></tfoot></table></div></div></section>'}
  // charts + radar
  var ap=pr.yrs.map(function(y){return {l:"'"+String(y).slice(2),v:B.batting(p.id,{year:y}).AVG}});
@@ -150,7 +228,7 @@ R.player=function(){
  var rl=lines.slice(-10).reverse();
  html+='<section class="sec"><div class="sh"><h2><small>GAME LOG</small>최근 10경기</h2><a class="more" href="games.html">전체 경기 →</a></div><div class="card" style="padding:8px 14px"><div class="scroll"><table class="tbl"><thead><tr><th>날짜</th><th class="l">상대</th><th class="l">리그</th><th>결과</th><th>타수</th><th>안타</th><th>홈런</th><th>타점</th><th>득점</th><th>도루</th></tr></thead><tbody>'+rl.map(function(l){var g=l.game;return '<tr><td>'+g.date+'</td><td class="l k">'+g.opp+'</td><td class="l">'+lg(g.league)+'</td><td class="k">'+(g.result==='W'?'승':'패')+' '+g.us+':'+g.them+'</td><td>'+l.AB+'</td><td>'+l.H+'</td><td>'+l.HR+'</td><td>'+l.RBI+'</td><td>'+l.R+'</td><td>'+l.SB+'</td></tr>'}).join('')+'</tbody></table></div></div></section>';
  html+='<section class="sec" style="display:flex;justify-content:space-between;gap:10px"><a class="btn ln" href="player.html?id='+prev.id+'">← '+prev.no+' '+prev.name+'</a><a class="btn ln" href="player.html?id='+next.id+'">'+next.no+' '+next.name+' →</a></section>';
- M.innerHTML=html+'</div></main>';
+ M.innerHTML=html+'</div></main>';sprayInit(p);
 };
 
 R.records=function(){
