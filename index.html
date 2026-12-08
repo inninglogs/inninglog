@@ -1493,6 +1493,46 @@ section[id]{scroll-margin-top:72px}
  .fab svg{width:17px;height:17px}
 }
 </style>
+<script id="start-top">
+/* always open on the first screen: no restored scroll, no leftover #section in the address */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+(function(){
+ function top(){if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)}
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ window.addEventListener('load',function(){setTimeout(function(){window.scrollTo(0,0)},0)});
+ window.addEventListener('pageshow',function(e){if(e.persisted)top()});
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)setTimeout(function(){history.replaceState(null,'',location.pathname+location.search)},0)});
+})();
+</script>
+<style id="s4-compare">
+.pnl .r.cx .cx-p b,.pnl .r.cx .cx-p span,.pnl .r.cx .cx-sum em,.pnl .r.cx .cx-sum span{margin:0;width:auto;height:auto;background:none;transform:none;line-height:1.1}
+.pnl .r.cx{background:#121212;gap:14px}
+.pnl .r.cx .cx-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.pnl .r.cx .cx-p{display:flex;align-items:center;gap:12px;border-radius:14px;padding:10px 14px;border:1px solid #2A2A2A}
+.pnl .r.cx .cx-p.a{background:linear-gradient(120deg,#2B3D12,#161616 70%);border-color:#9BE56455}
+.pnl .r.cx .cx-p.b{justify-content:flex-end;text-align:right}
+.pnl .r.cx .cx-p b{font:500 34px/1 var(--en);letter-spacing:-.04em}.pnl .r.cx .cx-p.a b{color:#9BE564}
+.pnl .r.cx .cx-p span{font:800 16px/1.2 var(--kr)}.pnl .r.cx .cx-p small{display:block;font:600 11px var(--kr);color:#8A8A8A;margin-top:2px}
+.pnl .r.cx .cx-vs{font:800 15px var(--en);color:#8A8A8A;border:1px solid #333;border-radius:99px;padding:6px 10px}
+.pnl .r.cx .cx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center;flex:1}
+.pnl .r.cx .cx-hx{width:100%;max-width:300px;justify-self:center}
+.pnl .r.cx .cx-hx text{font:700 12px var(--kr);fill:#BDBDBD}
+.pnl .r.cx .cx-hx .ca{fill:#9BE56440;stroke:#9BE564;stroke-width:2.4;stroke-linejoin:round}
+.pnl .r.cx .cx-hx .cb{fill:#ffffff14;stroke:#E9E9E9;stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+.pnl .r.cx .cx-sum{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:8px;font:700 12.5px var(--kr);color:#8A8A8A}
+.pnl .r.cx .cx-sum em{font:500 24px/1 var(--en);font-style:normal;color:#fff;vertical-align:-3px}.pnl .r.cx .cx-sum .a em{color:#9BE564}
+.pnl .r.cx .cx-sum small{font-size:10.5px;border:1px solid #333;border-radius:99px;padding:3px 8px}
+.pnl .r.cx .cx-r>*{align-self:center!important;margin:0!important}
+.pnl .r.cx .cx-r{display:grid;grid-template-columns:44px 1fr 46px 1fr 44px;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #222}
+.pnl .r.cx .cx-r cx-n{display:block;font:600 14px var(--en);color:#777}.pnl .r.cx .cx-r cx-n:last-child{text-align:right}.pnl .r.cx .cx-r cx-n.w{color:#fff}.pnl .r.cx .cx-r cx-n.w:first-child{color:#9BE564}
+.pnl .r.cx .cx-r cx-k{display:block;text-align:center;font:700 11.5px var(--kr);color:#BDBDBD}
+.pnl .r.cx .cx-r cx-b{display:block;height:7px;border-radius:99px;background:#232323;position:relative;overflow:hidden}
+.pnl .r.cx .cx-r cx-b::after{content:"";position:absolute;top:0;bottom:0;width:var(--w);border-radius:99px;background:#444}
+.pnl .r.cx .cx-r cx-b.bl::after{right:0}.pnl .r.cx .cx-r cx-b.br::after{left:0}
+.pnl .r.cx .cx-r cx-b.bl.w::after{background:#9BE564}.pnl .r.cx .cx-r cx-b.br.w::after{background:#E9E9E9}
+@media (max-width:900px){.pnl .r.cx .cx-body{grid-template-columns:1fr}.pnl .r.cx .cx-hx{max-width:260px}}
+@media (max-width:480px){.pnl .r.cx .cx-p{padding:8px 10px;gap:8px}.pnl .r.cx .cx-p b{font-size:26px}.pnl .r.cx .cx-p span{font-size:14px}}
+</style>
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="favicon-180.png">
 <meta name="description" content="동네 야구팀에게도 프로 같은 우리 팀만의 기록실을. 리그와 팀 이름만 알려주시면 이닝로그가 팀 기록 홈페이지를 만들어 드려요.">
@@ -1733,8 +1773,8 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <div class="head">
 <span class="k">(04)</span>
 <h2 id="s4-h">우리 팀 홈페이지에<br>생기는 것들</h2>
-<p>메뉴 8개, 링크 하나. 프로 구단 홈페이지처럼 우리 팀의 모든 기록과 이야기가 한곳에 모여요.</p>
-<nav class="idx" aria-label="기능 바로가기"><a href="#f-home">01 Home</a><a href="#f-players">02 Players</a><a href="#f-ranking">03 Ranking</a><a href="#f-locker">04 Locker</a><a href="#f-goals">05 Goals</a><a href="#f-games">06 Games</a><a href="#f-rival">07 Rival</a><a href="#f-history">08 History</a></nav>
+<p>메뉴 9개, 링크 하나. 프로 구단 홈페이지처럼 우리 팀의 모든 기록과 이야기가 한곳에 모여요.</p>
+<nav class="idx" aria-label="기능 바로가기"><a href="#f-home">01 Home</a><a href="#f-players">02 Players</a><a href="#f-ranking">03 Ranking</a><a href="#f-compare">04 Compare</a><a href="#f-locker">05 Locker</a><a href="#f-goals">06 Goals</a><a href="#f-games">07 Games</a><a href="#f-rival">08 Rival</a><a href="#f-history">09 History</a></nav>
 </div>
 <div class="stk">
 <article class="pnl" id="f-home" style="--i:0">
@@ -1766,8 +1806,16 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <p class="w" lang="en">Ranking</p><h3>팀 내 순위</h3><p class="d">타율, 안타, 홈런, 타점, 도루, 출전 경기. 기록별로 우리 팀 1위부터 5위까지 한 화면에 보여줘요. 경기 기록이 올라오면 순위도 바로 바뀌어요.</p><ul><li>기록별 TOP 5</li><li>규정타수 자동 적용</li><li>경기마다 업데이트</li></ul></div>
 <div class="r tpw" aria-hidden="true"><div class="tph"><b>2026 블루웨일즈 기록 TOP 5</b><small>타율: 규정타수 84 이상 (팀 28경기 × 3) · 나머지: 전체 선수</small></div><div class="tpg"><div class="tp"><h5>타율 TOP 5</h5><ol><li class="t1 me"><span>1</span><b>김도윤</b><em>.356</em></li><li class=""><span>2</span><b>이서준</b><em>.341</em></li><li class=""><span>3</span><b>박하람</b><em>.322</em></li><li class=""><span>4</span><b>최민혁</b><em>.305</em></li><li class=""><span>5</span><b>정우진</b><em>.298</em></li></ol></div><div class="tp"><h5>안타 TOP 5</h5><ol><li class="t1 me"><span>1</span><b>김도윤</b><em>48</em></li><li class=""><span>2</span><b>이서준</b><em>44</em></li><li class=""><span>3</span><b>박하람</b><em>39</em></li><li class=""><span>3</span><b>최민혁</b><em>39</em></li><li class=""><span>5</span><b>정우진</b><em>31</em></li></ol></div><div class="tp"><h5>홈런 TOP 5</h5><ol><li class="t1"><span>1</span><b>최민혁</b><em>9</em></li><li class=""><span>2</span><b>이서준</b><em>6</em></li><li class=""><span>3</span><b>한지호</b><em>5</em></li><li class=" me"><span>4</span><b>김도윤</b><em>4</em></li><li class=""><span>4</span><b>임재원</b><em>4</em></li></ol></div><div class="tp"><h5>타점 TOP 5</h5><ol><li class="t1"><span>1</span><b>최민혁</b><em>38</em></li><li class=""><span>2</span><b>이서준</b><em>35</em></li><li class=" me"><span>3</span><b>김도윤</b><em>31</em></li><li class=""><span>4</span><b>한지호</b><em>22</em></li><li class=""><span>5</span><b>강시우</b><em>20</em></li></ol></div><div class="tp"><h5>도루 TOP 5</h5><ol><li class="t1"><span>1</span><b>윤태오</b><em>13</em></li><li class=""><span>2</span><b>박하람</b><em>11</em></li><li class=""><span>3</span><b>조은찬</b><em>9</em></li><li class=""><span>4</span><b>정우진</b><em>8</em></li><li class=" me"><span>5</span><b>김도윤</b><em>7</em></li></ol></div><div class="tp"><h5>출전 경기 TOP 5</h5><ol><li class="t1 me"><span>1</span><b>김도윤</b><em>28</em></li><li class="t1"><span>1</span><b>최민혁</b><em>28</em></li><li class=""><span>3</span><b>이서준</b><em>27</em></li><li class=""><span>4</span><b>박하람</b><em>26</em></li><li class=""><span>4</span><b>강시우</b><em>26</em></li></ol></div></div></div>
 </article>
-<article class="pnl new" id="f-locker" style="--i:3">
+<article class="pnl new" id="f-compare" style="--i:3">
 <div class="l"><div class="top"><span>04</span><span class="tg">NEW</span></div>
+<p class="w" lang="en">Compare</p><h3>1:1 선수 비교</h3><p class="d">우리 팀 선수 두 명을 골라 나란히 비교해요. 육각형 능력치를 한 그림에 겹쳐 보고, 타율부터 홈런까지 누가 앞서는지 한눈에 알 수 있어요. 시즌별, 통산 모두 비교돼요.</p><ul><li>육각형 능력치 겹쳐 보기</li><li>기록별 우세 표시</li><li>시즌별 · 통산</li></ul></div>
+<div class="r cx" aria-hidden="true">
+<div class="cx-top"><div class="cx-p a"><b>7</b><span>김도윤<small>유격수</small></span></div><span class="cx-vs">VS</span><div class="cx-p b"><span>최민혁<small>1루수</small></span><b>23</b></div></div>
+<div class="cx-body"><svg class="cx-hx" viewBox="0 0 300 276"><polygon points="150.0,106.3 177.4,122.2 177.4,153.8 150.0,169.7 122.6,153.8 122.6,122.2" fill="none" stroke="#2C2C2C"/><polygon points="150.0,74.6 204.9,106.3 204.9,169.7 150.0,201.4 95.1,169.7 95.1,106.3" fill="none" stroke="#2C2C2C"/><polygon points="150.0,42.0 233.1,90.0 233.1,186.0 150.0,234.0 66.9,186.0 66.9,90.0" fill="none" stroke="#2C2C2C"/><line x1="150" y1="138" x2="150.0" y2="42.0" stroke="#2C2C2C"/><text x="150.0" y="27.8" text-anchor="middle">컨택</text><line x1="150" y1="138" x2="233.1" y2="90.0" stroke="#2C2C2C"/><text x="249.8" y="85.4" text-anchor="middle">파워</text><line x1="150" y1="138" x2="233.1" y2="186.0" stroke="#2C2C2C"/><text x="249.8" y="200.6" text-anchor="middle">선구안</text><line x1="150" y1="138" x2="150.0" y2="234.0" stroke="#2C2C2C"/><text x="150.0" y="258.2" text-anchor="middle">스피드</text><line x1="150" y1="138" x2="66.9" y2="186.0" stroke="#2C2C2C"/><text x="50.2" y="200.6" text-anchor="middle">해결사</text><line x1="150" y1="138" x2="66.9" y2="90.0" stroke="#2C2C2C"/><text x="50.2" y="85.4" text-anchor="middle">득점력</text><polygon class="cb" points="150.0,78.5 229.8,91.9 191.6,162.0 150.0,166.8 75.2,181.2 104.3,111.6"/><polygon class="ca" points="150.0,49.7 189.9,115.0 208.2,171.6 150.0,201.4 78.5,179.3 83.5,99.6"/></svg><div class="cx-st"><div class="cx-sum"><span class="a">김도윤 <em>3</em></span><small>항목 우세</small><span class="b"><em>2</em> 최민혁</span></div><div class="cx-r"><cx-n class="w">.356</cx-n><cx-b class="bl w" style="--w:100%"></cx-b><cx-k>타율</cx-k><cx-b class="br" style="--w:86%"></cx-b><cx-n class="">.305</cx-n></div><div class="cx-r"><cx-n class="">.948</cx-n><cx-b class="bl" style="--w:93%"></cx-b><cx-k>OPS</cx-k><cx-b class="br w" style="--w:100%"></cx-b><cx-n class="w">1.021</cx-n></div><div class="cx-r"><cx-n class="w">48</cx-n><cx-b class="bl w" style="--w:100%"></cx-b><cx-k>안타</cx-k><cx-b class="br" style="--w:81%"></cx-b><cx-n class="">39</cx-n></div><div class="cx-r"><cx-n class="">4</cx-n><cx-b class="bl" style="--w:44%"></cx-b><cx-k>홈런</cx-k><cx-b class="br w" style="--w:100%"></cx-b><cx-n class="w">9</cx-n></div><div class="cx-r"><cx-n class="w">7</cx-n><cx-b class="bl w" style="--w:100%"></cx-b><cx-k>도루</cx-k><cx-b class="br" style="--w:29%"></cx-b><cx-n class="">2</cx-n></div></div></div>
+</div>
+</article>
+<article class="pnl new" id="f-locker" style="--i:4">
+<div class="l"><div class="top"><span>05</span><span class="tg">NEW</span></div>
 <p class="w" lang="en">Locker</p><h3>선수 락커룸</h3><p class="d">옷걸이에 걸린 유니폼을 고르면, 돌아서는 유니폼과 함께 선수 소개가 나와요. 등번호, 포지션, 시즌 각오까지 팀원 한 명 한 명을 소개하는 우리 팀만의 락커룸이에요.</p><ul><li>유니폼 · 등번호</li><li>포지션 · 투타</li><li>시즌 각오 한마디</li></ul></div>
 <div class="r lk" id="lk">
 <div class="lk-hd"><div><b>BLUE <span>WHALES</span></b><small>LOCKER ROOM · 2026</small></div><span class="lk-ct">20 PLAYERS</span></div>
@@ -1775,20 +1823,20 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <div class="lk-band" aria-hidden="true"><div>BLUE WHALES<i>●</i>LOCKER ROOM<i>●</i>20 PLAYERS<i>●</i>471 HITS<i>●</i>INNINGLOG<i>●</i>BLUE WHALES<i>●</i>LOCKER ROOM<i>●</i>20 PLAYERS<i>●</i>471 HITS<i>●</i>INNINGLOG<i>●</i></div></div>
 </div>
 </article>
-<article class="pnl new" id="f-goals" style="--i:4">
-<div class="l"><div class="top"><span>05</span><span class="tg">NEW</span></div>
+<article class="pnl new" id="f-goals" style="--i:5">
+<div class="l"><div class="top"><span>06</span><span class="tg">NEW</span></div>
 <p class="w" lang="en">Goals</p><h3>개인 목표 달성률</h3><p class="d">시즌 전에 선수마다 목표를 정하면, 경기 기록이 쌓일 때마다 달성률이 올라가요.</p><ul><li>항목·목표값 직접 설정</li><li>경기 기록 자동 반영</li><li>달성 표시</li></ul></div>
 <div class="r goalv" aria-hidden="true"><div class="ghd"><span class="ad">관리자가 등록한 선수별 목표</span><h4>김도윤의 2026 시즌</h4><p>블루웨일즈 · 팀 28경기 · 새벽 리그 + 한강 리그 통합</p><div class="cnt"><strong>4 / 8</strong><span>목표 달성</span></div><span class="gbar big"><i style="--w:.5"></i></span><small>마지막 업데이트 2026.11.29 · 시즌 최종전 반영</small></div><div class="ggrid"><div class="gc ok"><b>타율 목표</b><span class="sb">타율 · 경기 기록 자동</span><div class="vv"><em>.356</em><span>목표 .350</span></div><span class="gbar"><i style="--w:1"></i></span><div class="st"><span>목표 달성</span><span>102%</span></div></div><div class="gc ok"><b>출루율 목표</b><span class="sb">출루율 · 경기 기록 자동</span><div class="vv"><em>.412</em><span>목표 .400</span></div><span class="gbar"><i style="--w:1"></i></span><div class="st"><span>목표 달성</span><span>103%</span></div></div><div class="gc"><b>장타율 목표</b><span class="sb">장타율 · 경기 기록 자동</span><div class="vv"><em>.526</em><span>목표 .550</span></div><span class="gbar"><i style="--w:0.96"></i></span><div class="st"><span>도전 중</span><span>96%</span></div></div><div class="gc"><b>안타 목표</b><span class="sb">안타 · 경기 기록 자동</span><div class="vv"><em>48<small>개</small></em><span>목표 55개</span></div><span class="gbar"><i style="--w:0.87"></i></span><div class="st"><span>도전 중</span><span>87%</span></div></div><div class="gc"><b>홈런 목표</b><span class="sb">홈런 · 경기 기록 자동</span><div class="vv"><em>4<small>개</small></em><span>목표 5개</span></div><span class="gbar"><i style="--w:0.8"></i></span><div class="st"><span>도전 중</span><span>80%</span></div></div><div class="gc ok"><b>타점 목표</b><span class="sb">타점 · 경기 기록 자동</span><div class="vv"><em>31<small>점</small></em><span>목표 30점</span></div><span class="gbar"><i style="--w:1"></i></span><div class="st"><span>목표 달성</span><span>103%</span></div></div><div class="gc"><b>도루 목표</b><span class="sb">도루 · 경기 기록 자동</span><div class="vv"><em>7<small>개</small></em><span>목표 10개</span></div><span class="gbar"><i style="--w:0.7"></i></span><div class="st"><span>도전 중</span><span>70%</span></div></div><div class="gc ok"><b>출전 경기</b><span class="sb">출전 경기 · 경기 기록 자동</span><div class="vv"><em>28<small>경기</small></em><span>목표 25경기</span></div><span class="gbar"><i style="--w:1"></i></span><div class="st"><span>목표 달성</span><span>112%</span></div></div></div></div>
 </article>
-<article class="pnl new" id="f-games" style="--i:5">
-<div class="l"><div class="top"><span>06</span><span class="tg">NEW</span></div>
+<article class="pnl new" id="f-games" style="--i:6">
+<div class="l"><div class="top"><span>07</span><span class="tg">NEW</span></div>
 <p class="w" lang="en">Games</p><h3>경기별 기록</h3><p class="d">경기마다 스코어와 선수 기록을 남기고, 그날 최고의 순간을 영상으로 다시 봐요.</p><ul><li>경기 결과</li><li>경기별 선수 기록</li><li>하이라이트 영상</li></ul></div>
 <div class="r" aria-hidden="true"><div class="ui-t"><b>새벽 리그 7라운드</b><span>2026.05.17</span></div>
 <div class="vid" role="img" aria-label="경기 하이라이트 영상 자리"><span class="tagv">최고의 순간</span><span class="play"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2l18 10L2 22z" fill="#161616"/></svg></span><div class="cap"><span>7회말 끝내기 역전 2루타 · 김도윤</span><span>0:24</span></div></div>
 <div class="score"><span>블루웨일즈</span><b>8 <span style="color:#A3A3A3;font-size:18px">:</span> 7</b><span>그린샤크</span></div></div>
 </article>
-<article class="pnl new" id="f-rival" style="--i:6">
-<div class="l"><div class="top"><span>07</span><span class="tg">NEW</span></div>
+<article class="pnl new" id="f-rival" style="--i:7">
+<div class="l"><div class="top"><span>08</span><span class="tg">NEW</span></div>
 <p class="w" lang="en">Rival</p><h3>이벤트 매치</h3><p class="d">팀원끼리 시즌 1:1 대결. 누가 더 많이 치는지, 경기마다 대결 상황이 업데이트돼요.</p><ul><li>1:1 시즌 대결</li><li>실시간 스코어</li><li>대결 포스터</li></ul></div>
 <div class="r rival2">
 <figure class="pst"><img src="rival.webp" alt="블루웨일즈 라이벌 매치 포스터: 최민혁 대 이서준" width="565" height="742" loading="lazy">
@@ -1797,8 +1845,8 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <div class="rside"><span class="k">2026 시즌 대결</span><div class="sc2"><div><b>2</b><span>최민혁<br><small>POWER</small></span></div><em>:</em><div><b>2</b><span>이서준<br><small>CONTACT</small></span></div></div><p class="tie">현재 <b>접전</b> · 경기마다 업데이트</p>
 <div class="rv2"><div class="h"><b class="">39</b><span>안타</span><b class="win2">44</b></div><div class="sp"><i class="" style="flex:0.470"></i><i class="win2" style="flex:0.530"></i></div></div><div class="rv2"><div class="h"><b class="win2">9</b><span>홈런</span><b class="">6</b></div><div class="sp"><i class="win2" style="flex:0.600"></i><i class="" style="flex:0.400"></i></div></div><div class="rv2"><div class="h"><b class="win2">38</b><span>타점</span><b class="">35</b></div><div class="sp"><i class="win2" style="flex:0.521"></i><i class="" style="flex:0.479"></i></div></div><div class="rv2"><div class="h"><b class="">.305</b><span>타율</span><b class="win2">.341</b></div><div class="sp"><i class="" style="flex:0.472"></i><i class="win2" style="flex:0.528"></i></div></div><p class="nx">다음 경기 05.24 · 결과에 따라 승부가 갈려요</p></div></div>
 </article>
-<article class="pnl" id="f-history" style="--i:7">
-<div class="l"><div class="top"><span>08</span></div>
+<article class="pnl" id="f-history" style="--i:8">
+<div class="l"><div class="top"><span>09</span></div>
 <p class="w" lang="en">History</p><h3>팀 역사</h3><p class="d">우승, 첫 승, 잊지 못할 역전승. 창단부터 지금까지 우리 팀의 순간들이 기록과 함께 남아요.</p><ul><li>트로피 · 리그 개인상</li><li>추억의 경기</li><li>시즌별 팀 성적</li></ul></div>
 <div class="r hxs" id="hxs">
 <div class="big5 sm"><div><b data-n="3">0</b><span>시즌</span></div><div><b data-n="86">0</b><span>경기</span></div><div><b data-n="47">0</b><span>승</span></div><div><b data-n="1199" class="lime">0</b><span>팀 통산 안타</span></div><div><b data-n="20">0</b><span>선수</span></div></div>
