@@ -312,3 +312,6 @@ main{padding:34px 0 80px}
 .pc-ts .pc-t tfoot td{position:sticky;bottom:0;background:#1A0B08}
 .pc-hint{margin:6px 16px 0;text-align:center;font-size:11px;font-weight:700;color:#FF9A6B;opacity:.85}
 .pc-lg{margin-top:6px}
+
+/* phones: show a little more of the page at once (everything ~12% smaller) */
+@media (max-width:520px){html{zoom:.88}}
