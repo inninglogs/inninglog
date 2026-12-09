@@ -1308,6 +1308,8 @@ section[id]{scroll-margin-top:72px}
 .s2 .grid,.s5-body,.pr9,.fq10,.ct11,.st8,.sc7,.s4 .stk{margin-top:clamp(20px,3.6vh,34px)}
 /* hero */
 .hero{min-height:100vh}
+/* desktop: render the whole page a little smaller so more fits on one screen */
+@media (min-width:1024px){html{zoom:.85}.hero{min-height:calc(100vh / .85)}}
 .mark{padding-top:calc(72px + 2vh)}
 .main{padding-top:2vh;align-items:center}
 .cards{height:300px}
