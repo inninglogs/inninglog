@@ -1354,6 +1354,7 @@ section[id]{scroll-margin-top:72px}
 .pr9k{padding:10px 14px}.pr9k .h b{font-size:24px}.pr9k input{margin:10px 0 2px}
 .pr9go{padding:12px 18px;font-size:15px}
 .pr9i{border-radius:22px}
+@media (min-width:901px){.pr9c{grid-column:1/7}.pr9i{grid-column:7/13}}
 /* s10: two columns */
 .fq10{grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
 .fq10i{grid-column:auto!important}
@@ -2165,7 +2166,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
   var el=document.getElementById('fit');
   function fit(){var box=el.parentElement,cs=getComputedStyle(box);
     var w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-    el.style.fontSize='100px';var f=100*w/el.scrollWidth;el.style.fontSize=f+'px';}
+    el.style.fontSize='100px';var f=100*w/el.scrollWidth;if(innerWidth>900)f*=.8;el.style.fontSize=f+'px';}
   fit();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
 
   // rotating questions
