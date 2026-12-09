@@ -1345,6 +1345,15 @@ section[id]{scroll-margin-top:72px}
 .pr9go{padding:14px 20px}
 .pr9i{padding:clamp(20px,3.4vh,32px)}
 .pr9i li{padding:clamp(7px,1.3vh,12px) 0}
+/* s9: compact price card */
+.pr9c{padding:clamp(20px,3vh,30px);gap:12px;border-radius:22px}
+.pr9p b{font-size:clamp(34px,min(3.2vw,6vh),52px)}
+.pr9w b{font-size:clamp(30px,min(2.8vw,5.2vh),44px)}
+.pr9w s{font-size:clamp(16px,min(1.5vw,2.8vh),21px)}
+.pr9f{padding:0 0 14px;border-top:0}
+.pr9k{padding:10px 14px}.pr9k .h b{font-size:24px}.pr9k input{margin:10px 0 2px}
+.pr9go{padding:12px 18px;font-size:15px}
+.pr9i{border-radius:22px}
 /* s10: two columns */
 .fq10{grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
 .fq10i{grid-column:auto!important}
@@ -2085,8 +2094,8 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <div class="pr9">
 <div class="pr9c">
 <div class="pr9t"><b>INNINGLOG</b><span>비시즌 기간 제외</span></div>
-<div class="pr9p"><small>월 구독료</small><b>29,800<em>원 / 월</em></b><p>팀원 20명 기준 <strong>1인당 월 1,490원</strong> · VAT 별도</p></div>
 <div class="pr9f"><div class="pr9ft"><span>첫 제작비<small>처음 한 번만 · 약 10일 제작</small></span><i class="pr9e">할인 이벤트 중 · <b>60%</b> OFF</i></div><div class="pr9w"><s>500,000<em>원</em></s><span class="ar" aria-hidden="true">→</span><b>200,000<em>원</em></b></div></div>
+<div class="pr9p"><small>월 구독료</small><b>29,800<em>원 / 월</em></b><p>팀원 20명 기준 <strong>1인당 월 1,490원</strong> · VAT 별도</p></div>
 <div class="pr9k"><div class="h"><span>우리 팀은 <span id="pr9m">20</span>명이에요</span><b id="pr9v">1,490<em>원</em></b></div>
 <input type="range" min="10" max="30" value="20" id="pr9r" aria-label="팀원 수"><div class="sc"><span>10명</span><span>20명</span><span>30명</span></div></div>
 <a class="pr9go" href="#s11">제작 문의하기<span aria-hidden="true">→</span></a>
@@ -2156,7 +2165,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
   var el=document.getElementById('fit');
   function fit(){var box=el.parentElement,cs=getComputedStyle(box);
     var w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-    el.style.fontSize='100px';var f=100*w/el.scrollWidth;if(innerWidth>900)f=Math.min(f,Math.max(innerHeight,640)*0.22);el.style.fontSize=f+'px';}
+    el.style.fontSize='100px';var f=100*w/el.scrollWidth;el.style.fontSize=f+'px';}
   fit();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
 
   // rotating questions
