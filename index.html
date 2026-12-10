@@ -474,6 +474,14 @@ a{color:inherit}
 .lk-card .no{font:900 50px/.8 var(--en);font-stretch:75%;color:#7FD4FF}
 .lk-card h5{margin:0;font:800 22px/1.05 var(--kr);letter-spacing:-.03em;color:#FFFFFF}
 .lk-card h5 small{display:block;font:600 10.5px var(--kr);color:#A3A3A3;margin-bottom:4px;letter-spacing:0}
+.lk-card .lkx{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;margin:0 0 10px;padding:6px 8px;border:1px solid #FFFFFF1f;border-radius:10px;background:#0A1118}
+.lk-card .lkx svg{display:block;width:118px;height:auto}
+.lk-card .lkx .ty{display:inline-block;border:1px solid #9BE564;color:#9BE564;border-radius:99px;padding:2px 9px;font:700 10.5px var(--kr)}
+.lk-card .lkx small{display:block;margin-top:6px;font:600 10.5px/1.5 var(--kr);color:#A3A3A3}
+.lk-card .lkx small b{font:800 11px var(--en);color:#FFFFFF}
+.lk-card .lkx .lkp{transform-box:view-box;transform-origin:100px 92px}
+.lk-card.anim .lkx .lkp{animation:lkhx .9s .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lkhx{from{transform:scale(0)}}
 .lk-card .q{margin:10px 0;padding:8px 10px;border-left:2px solid #9BE564;font:600 12px/1.45 var(--kr);color:#FFFFFF;background:#FFFFFF0a;border-radius:0 8px 8px 0}
 .lk-card .lks{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#FFFFFF1f;border:1px solid #FFFFFF1f;border-radius:10px;overflow:hidden}
 .lk-card .lks div{background:#121A21;padding:7px 8px}
@@ -488,7 +496,7 @@ a{color:inherit}
 .lk-band i{font-style:normal;color:#7FD4FF;margin:0 14px}
 @keyframes mq2{to{transform:translateX(-50%)}}
 @media (max-width:900px){.lk-st{grid-template-columns:1fr;padding:0 14px}.lk-rail{height:250px}.lk-h{width:22px}.lk-h.on{width:140px}}
-@media (prefers-reduced-motion:reduce){.lk-h button,.lk-h.on button,.lk-card.anim,.lk-band div{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.lk-h button,.lk-h.on button,.lk-card.anim,.lk-band div,.lk-card.anim .lkx .lkp{animation:none;transition:none}}
 
 
 .pnl .r.rival2{padding:0;display:grid;grid-template-columns:54% 1fr;gap:0;background:#140607}
@@ -1873,7 +1881,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 </article>
 <article class="pnl new" id="f-locker" style="--i:5">
 <div class="l"><div class="top"><span>06</span><span class="tg">NEW</span></div>
-<p class="w" lang="en">Locker</p><h3>선수 락커룸</h3><p class="d">옷걸이에 걸린 유니폼을 고르면, 돌아서는 유니폼과 함께 선수 소개가 나와요. 등번호, 포지션, 시즌 각오까지 팀원 한 명 한 명을 소개하는 우리 팀만의 락커룸이에요.</p><ul><li>유니폼 · 등번호</li><li>포지션 · 투타</li><li>시즌 각오 한마디</li></ul></div>
+<p class="w" lang="en">Locker</p><h3>선수 락커룸</h3><p class="d">옷걸이에 걸린 유니폼을 고르면, 돌아서는 유니폼과 함께 선수 소개와 육각형 능력치가 나와요. 등번호, 포지션, 시즌 각오까지 팀원 한 명 한 명을 소개하는 우리 팀만의 락커룸이에요.</p><ul><li>유니폼 · 등번호</li><li>육각형 능력치</li><li>시즌 각오 한마디</li></ul></div>
 <div class="r lk" id="lk">
 <div class="lk-hd"><div><b>BLUE <span>WHALES</span></b><small>LOCKER ROOM · 2026</small></div><span class="lk-ct">20 PLAYERS</span></div>
 <div class="lk-st"><div class="lk-rail" id="lkRail"></div><div class="lk-card" id="lkCard" aria-live="polite"></div></div>
@@ -2313,10 +2321,17 @@ return '<svg viewBox="0 0 200 250" aria-hidden="true"><defs>'+
 '<path d="'+B+'" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/></svg>'}
 L.forEach(function(p,i){var h=document.createElement('div');h.className='lk-h';h.innerHTML='<span class="tg2">'+p[1]+'</span><button type="button" aria-label="'+p[0]+' 선수 소개 보기">'+jer(EN[p[0]],p[1],i)+'</button>';
 h.querySelector('button').onclick=function(){show(i);};rail.appendChild(h)});
+var LH={'이서준':[[88,80,74,52,92,84],'만능형 해결사'],'박하람':[[80,46,72,90,60,82],'스피드형 테이블세터'],'한도겸':[[92,48,80,66,74,86],'컨택형 리드오프'],'최민혁':[[60,94,58,40,88,70],'파워형 거포'],'정우진':[[72,44,66,60,56,62],'밸런스형 내야수'],'윤태오':[[64,30,58,94,44,72],'스피드형 대도']};
+var LAX=['컨택','파워','선구안','스피드','해결사','득점력'];
+function lhex(v){var pt=function(i,r){var a=-Math.PI/2+i*Math.PI/3;return [100+Math.cos(a)*r,92+Math.sin(a)*r]},g='';[1,.66,.33].forEach(function(f){g+='<polygon points="'+LAX.map(function(_,i){return pt(i,62*f).join(',')}).join(' ')+'" fill="none" stroke="#7FD4FF33"/>'});
+var lb=LAX.map(function(a,i){var p=pt(i,79);return '<text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#9FC3DB" font-family="Pretendard Variable,sans-serif">'+a+'</text>'}).join('');
+return '<svg viewBox="0 0 200 180" aria-hidden="true">'+g+lb+'<polygon class="lkp" points="'+v.map(function(x,i){return pt(i,62*x/100).join(',')}).join(' ')+'" fill="#9BE56440" stroke="#9BE564" stroke-width="2.5"/></svg>'}
+function lkx(n){var h=LH[n];if(!h)return '';var top=h[0].map(function(v,i){return [v,i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,2);
+return '<div class="lkx" role="img" aria-label="'+n+' 육각형 능력치: '+LAX.map(function(a,i){return a+' '+h[0][i]}).join(', ')+'">'+lhex(h[0])+'<div><span class="ty">'+h[1]+'</span><small>강점 '+top.map(function(t){return LAX[t[1]]+' <b>'+t[0]+'</b>'}).join(' · ')+'</small></div></div>'}
 var cur=-1,t=null,hov=false;
 function show(i){if(i===cur)return;cur=i;var p=L[i];
 rail.querySelectorAll('.lk-h').forEach(function(h,k){h.classList.toggle('on',k===i)});
-card.innerHTML='<span class="ct">'+(p[4]===2024?'2024 창단 멤버':p[4]+' 합류')+'</span><div class="who2"><span class="no">'+p[1]+'</span><h5><small>'+p[2]+' · '+p[3]+'</small>'+p[0]+'</h5></div><p class="q">"'+p[5]+'"</p><div class="lks"><div><b>'+p[6]+'</b><span>타율</span></div><div><b>'+p[7]+'</b><span>안타</span></div><div><b>'+p[8]+'</b><span>홈런</span></div><div><b>'+p[9]+'</b><span>도루</span></div></div><div class="dots">'+L.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>'}).join('')+'</div>';
+card.innerHTML='<span class="ct">'+(p[4]===2024?'2024 창단 멤버':p[4]+' 합류')+'</span><div class="who2"><span class="no">'+p[1]+'</span><h5><small>'+p[2]+' · '+p[3]+'</small>'+p[0]+'</h5></div><p class="q">"'+p[5]+'"</p>'+lkx(p[0])+'<div class="lks"><div><b>'+p[6]+'</b><span>타율</span></div><div><b>'+p[7]+'</b><span>안타</span></div><div><b>'+p[8]+'</b><span>홈런</span></div><div><b>'+p[9]+'</b><span>도루</span></div></div><div class="dots">'+L.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>'}).join('')+'</div>';
 card.classList.remove('anim');void card.offsetWidth;card.classList.add('anim')}
 show(2);
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
