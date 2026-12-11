@@ -96,7 +96,7 @@ export async function makeVideo(opt) {
   const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => { encErr = e; } });
   enc.configure({ codec: cfg.codec, width: OW, height: OH, bitrate: 6e6, framerate: FPS });
   let fno = 0;
-  const total = 45 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + opt.items.reduce((t, it) => t + (it.c === 'ok' ? 36 : 54), 0) + 150 + 60;
+  const total = 60 + n + 15 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + opt.items.reduce((t, it) => t + (it.c === 'ok' ? 66 : 90), 0) + 210 + 180 + ((opt.fixes || []).length ? 210 : 0) + 90;
   async function emit(times = 1) {
     for (let r = 0; r < times; r++) {
       if (encErr) throw encErr;
@@ -109,7 +109,7 @@ export async function makeVideo(opt) {
 
   // 1) 시작 화면
   await seek(st); const first = await createImageBitmap(v);
-  for (let f = 0; f < 45; f++) {
+  for (let f = 0; f < 60; f++) {
     header(); drawFrame(first, crop, 0.62);
     const a = Math.min(1, f / 10); c.globalAlpha = a;
     c.fillStyle = TX; c.font = '800 112px ' + KR; c.fillText('내 스윙,', 100, 760);
@@ -123,11 +123,43 @@ export async function makeVideo(opt) {
   }
   first.close();
 
+  // 1-2) 타격 영상 처음부터 끝까지 + 회전 각도 · 머리 이동 · 손 속도 그래프
+  const K0 = ix.keys.setup;
+  const torso = p => p ? Math.hypot((p[11][0] + p[12][0]) / 2 - (p[23][0] + p[24][0]) / 2, (p[11][1] + p[12][1]) / 2 - (p[23][1] + p[24][1]) / 2) : 0;
+  let T0 = torso(lm[K0]); if (!T0) for (let k = 0; k < n && !T0; k++) T0 = torso(lm[k]); T0 = T0 || 100;
+  const hx0 = lm[K0] ? lm[K0][0][0] : 0, rot = opt.rot, rp = k => rot ? Math.abs((rot.p[k] ?? 0) - (rot.p[K0] ?? 0)) : null, rs = k => rot ? Math.abs((rot.s[k] ?? 0) - (rot.s[K0] ?? 0)) : null;
+  const headM = k => lm[k] ? Math.abs(lm[k][0][0] - hx0) / T0 * 100 : null;
+  const hand = []; let prevH = null;
+  for (let k = 0; k < n; k++) { const p = lm[k]; const h = p ? [(p[15][0] + p[16][0]) / 2, (p[15][1] + p[16][1]) / 2] : null;
+    hand.push(h && prevH ? Math.hypot(h[0] - prevH[0], h[1] - prevH[1]) / T0 * sfps / Math.max(1, opt.slow) : (hand.length ? hand[hand.length - 1] : 0)); if (h) prevH = h; }
+  const hs = hand.map((_, k) => { let t = 0, m = 0; for (let j = k - 1; j <= k + 1; j++) if (j >= 0 && j < n) { t += hand[j]; m++; } return t / m; });
+  const hmax = Math.max(1e-6, ...hs);
+  const fstep = Math.max(1, Math.ceil(n / 600)), G = { x: 70, y: PY + 250, w: 940, h: 220 };
+  for (let k = 0; k < n; k += fstep) {
+    await seek(k); header(); drawFrame(v, crop, 0); skel(lm[k], crop);
+    chip(VA.x + 28, VA.y + 28, k < ix.pl - 2 ? '준비 · 힘 모으기' : k <= ix.ci + 1 ? '스윙' : '팔로스루', 'rgba(11,11,11,.78)', TX, 32);
+    { c.font = '800 30px ' + EN; const t = '1×', w = c.measureText(t).width + 36; chip(VA.x + VA.w - 28 - w, VA.y + 28, t, TX, BG, 30); }
+    const bx = [['골반 회전', rp(k), '°', '#4D9BFF'], ['어깨 회전', rs(k), '°', '#FFC53D'], ['머리 이동', headM(k), '%', '#FF5A4E']];
+    bx.forEach(([t, val, u, col], i) => { const x = 40 + i * 340; c.fillStyle = PN; rr(c, x, PY + 10, 320, 190, 26); c.fill();
+      c.fillStyle = col; rr(c, x + 26, PY + 40, 30, 8, 4); c.fill(); c.fillStyle = SUB; c.font = '800 28px ' + KR; c.fillText(t, x + 68, PY + 52);
+      c.fillStyle = TX; c.font = '800 88px Archivo'; const s2 = val == null ? '-' : String(Math.round(val)); c.fillText(s2, x + 26, PY + 168);
+      c.font = '800 40px Archivo'; c.fillStyle = SUB; c.fillText(u, x + 34 + (c.font = '800 88px Archivo', c.measureText(s2).width), PY + 168); });
+    c.fillStyle = PN; rr(c, 40, G.y - 30, 1000, G.h + 100, 26); c.fill();
+    c.fillStyle = SUB; c.font = '800 28px ' + KR; c.fillText('손 속도', 70, G.y + 10);
+    const X = j => G.x + j / Math.max(1, n - 1) * G.w, Y = val => G.y + G.h + 30 - val / hmax * (G.h - 20);
+    [[ix.pl, '#A9A9A2', true], [ix.ci, GR, false]].forEach(([kk, col, dash]) => { if (k < kk) return; c.save(); c.strokeStyle = col; c.lineWidth = 3; c.setLineDash(dash ? [10, 8] : []); c.beginPath(); c.moveTo(X(kk), G.y + 30); c.lineTo(X(kk), G.y + G.h + 30); c.stroke(); c.restore(); });
+    c.strokeStyle = GR; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath(); for (let j = 0; j <= k; j++) j ? c.lineTo(X(j), Y(hs[j])) : c.moveTo(X(j), Y(hs[j])); c.stroke();
+    c.fillStyle = TX; c.beginPath(); c.arc(X(k), Y(hs[k]), 9, 0, 7); c.fill();
+    c.fillStyle = MU; c.font = '700 24px ' + KR; c.fillText('준비 자세 기준 · 영상 각도에 따라 수치가 조금 달라질 수 있어요', 44, OH - 34);
+    await emit(fstep);
+  }
+  for (let f = 0; f < 15; f++) { c.fillStyle = 'rgba(11,11,11,.2)'; c.fillRect(0, 0, OW, OH); await emit(); }
+
   // 멈춤 화면: 항목 하나 (확대 + 측정 부위 + 수치 표시 + 아래 설명)
   async function pauseItem(it, bm, P0, scene) {
     const an = P0 ? it.at.map(j => P0[j]) : null;
     const ax = an ? an.reduce((t, p) => t + p[0], 0) / an.length : crop.x + crop.w / 2, ay = an ? an.reduce((t, p) => t + p[1], 0) / an.length : crop.y + crop.h / 2;
-    const dur = it.c === 'ok' ? 36 : 54;
+    const dur = it.c === 'ok' ? 66 : 90;
     for (let f = 0; f < dur; f++) {
       const zf = 1 + 0.16 * (1 - Math.pow(1 - Math.min(1, f / 18), 3)), zw = crop.w / zf, zh = crop.h / zf;
       const z = { x: crop.x + (ax - crop.x) * (1 - 1 / zf), y: crop.y + (ay - crop.y) * (1 - 1 / zf), w: zw, h: zh };
@@ -190,29 +222,83 @@ export async function makeVideo(opt) {
   }
   for (let f = 0; f < 12; f++) { c.fillStyle = 'rgba(11,11,11,.18)'; c.fillRect(0, 0, OW, OH); await emit(); }
 
-  // 4) 한눈에 보기
-  for (let f = 0; f < 150; f++) {
-    header(); const a = Math.min(1, f / 8); c.globalAlpha = a;
-    c.fillStyle = TX; c.font = '800 64px ' + KR; c.fillText('한눈에 보는 요약', 44, 240);
+  // 4) 한눈에 보는 요약 (앱 요약 화면과 같은 타일)
+  const bar = (b, x, y, w, cc) => { c.fillStyle = '#FFFFFF1A'; rr(c, x, y, w, 10, 5); c.fill(); if (!b) return;
+    if (b.steps != null) { for (let i = 0; i < 4; i++) { c.fillStyle = i < b.steps ? GR : '#FFFFFF22'; rr(c, x + i * (w / 4), y, w / 4 - 5, 10, 4); c.fill(); } return; }
+    if (b.z) { c.fillStyle = '#9BE56566'; rr(c, x + w * b.z[0] / 100, y, Math.max(6, w * (b.z[1] - b.z[0]) / 100), 10, 5); c.fill(); }
+    if (b.f != null) { c.strokeStyle = SUB; c.lineWidth = 3; c.beginPath(); c.moveTo(x + w * b.f / 100, y + 5); c.lineTo(x + w * b.d / 100, y + 5); c.stroke();
+      c.fillStyle = PN; c.beginPath(); c.arc(x + w * b.f / 100, y + 5, 9, 0, 7); c.fill(); c.lineWidth = 4; c.stroke(); }
+    c.fillStyle = cc === 'ok' ? TX : COL[cc]; c.beginPath(); c.arc(x + w * b.d / 100, y + 5, 11, 0, 7); c.fill(); };
+  for (let f = 0; f < 210; f++) {
+    header(); c.globalAlpha = Math.min(1, f / 10);
+    c.fillStyle = TX; c.font = '800 64px ' + KR; c.fillText('한눈에 보는 요약', 44, 236);
     [['좋아요', opt.counts.ok, 'ok'], ['조금 아쉬워요', opt.counts.mid, 'mid'], ['개선 필요', opt.counts.bad, 'bad']].forEach(([t, nn, k], i) => { const x = 40 + i * 340;
-      c.fillStyle = PN; rr(c, x, 272, 320, 130, 24); c.fill(); c.fillStyle = SUB; c.font = '800 26px ' + KR; c.fillText(t, x + 24, 316);
-      c.fillStyle = COL[k]; c.font = '800 64px Archivo'; c.fillText(String(nn), x + 24, 384); });
-    opt.items.forEach((it, i) => { const col = i % 3, row = Math.floor(i / 3), x = 40 + col * 340, y = 424 + row * 210;
-      c.fillStyle = it.c === 'bad' ? '#2A1211' : it.c === 'mid' ? '#211C0E' : PN; rr(c, x, y, 320, 196, 24); c.fill();
-      c.fillStyle = MU; c.font = '800 24px Archivo'; c.fillText(it.no, x + 26, y + 42);
-      c.fillStyle = TX; c.font = '800 32px ' + KR; c.fillText(it.name, x + 26, y + 84);
-      c.fillStyle = COL[it.c]; c.font = '800 ' + (it.txt ? 40 : 62) + 'px ' + (it.txt ? KR : EN); const t = it.short || it.val; c.fillText(t, x + 24, y + 152);
-      const w2 = c.measureText(t).width; c.font = '800 26px ' + KR; if (!it.txt) c.fillText(it.unit, x + 30 + w2, y + 152);
-      c.fillStyle = COL[it.c]; c.font = '800 24px ' + KR; c.fillText(it.vt, x + 26, y + 184); });
-    if (opt.worst) { c.fillStyle = COL.bad; rr(c, 40, 1490, 1000, 370, 32); c.fill(); c.fillStyle = BG;
-      c.font = '800 32px ' + KR; c.fillText('먼저 고칠 것', 84, 1560); c.font = '800 66px ' + KR; c.fillText(opt.worst.name, 84, 1650);
-      c.font = '700 34px ' + KR; wrap(c, opt.worst.drill, 900).slice(0, 3).forEach((l, i) => c.fillText(l, 84, 1726 + i * 48)); }
-    else { c.fillStyle = GR; rr(c, 40, 1490, 1000, 370, 32); c.fill(); c.fillStyle = BG; c.font = '800 66px ' + KR; c.fillText('15가지 모두 좋아요', 84, 1700); }
+      c.fillStyle = PN; rr(c, x, 266, 320, 120, 24); c.fill(); c.fillStyle = SUB; c.font = '800 26px ' + KR; c.fillText(t, x + 24, 308);
+      c.fillStyle = COL[k]; c.font = '800 58px Archivo'; c.fillText(String(nn), x + 24, 368); });
+    opt.items.forEach((it, i) => { const col = i % 3, row = Math.floor(i / 3), x = 40 + col * 340, y = 406 + row * 296, w = 320;
+      c.fillStyle = it.c === 'bad' ? '#2A1211' : it.c === 'mid' ? '#211C0E' : PN; rr(c, x, y, w, 282, 24); c.fill();
+      if (it.c !== 'ok') { c.strokeStyle = it.c === 'bad' ? '#FF5A4E66' : '#FFC53D55'; c.lineWidth = 2; rr(c, x + 1, y + 1, w - 2, 280, 23); c.stroke(); }
+      c.fillStyle = MU; c.font = '800 22px Archivo'; c.fillText(it.no, x + 22, y + 40);
+      c.font = '800 20px ' + KR; const cw = c.measureText(it.vt).width + 22; c.fillStyle = it.c === 'ok' ? '#9BE5641F' : COL[it.c]; rr(c, x + w - 18 - cw, y + 16, cw, 34, 17); c.fill();
+      c.fillStyle = it.c === 'ok' ? GR : BG; c.fillText(it.vt, x + w - 18 - cw + 11, y + 40);
+      c.fillStyle = TX; c.font = '800 30px ' + KR; c.fillText(it.name, x + 22, y + 88);
+      c.fillStyle = COL[it.c]; c.font = '800 ' + (it.txt ? 36 : 56) + 'px ' + (it.txt ? KR : EN); const t = it.short || it.val; c.fillText(t, x + 22, y + 160);
+      if (!it.txt) { const w2 = c.measureText(t).width; c.fillStyle = SUB; c.font = '800 24px ' + EN; c.fillText(it.unit, x + 28 + w2, y + 160); }
+      bar(it.bar, x + 26, y + 186, w - 52, it.c);
+      c.fillStyle = MU; c.font = '700 20px ' + KR; c.fillText('이상적인 수치', x + 22, y + 232);
+      c.fillStyle = '#D9D9D2'; c.font = '800 22px ' + KR; c.fillText(wrap(c, it.ideal, w - 40)[0], x + 22, y + 262); });
     c.globalAlpha = 1; await emit();
   }
 
-  // 5) 맺음말
-  for (let f = 0; f < 60; f++) {
+  // 5) 이번 스윙, 이것만 고쳐요
+  const fx = opt.fixes || [];
+  for (let f = 0; f < 180; f++) {
+    header(); c.globalAlpha = Math.min(1, f / 10);
+    c.fillStyle = TX; c.font = '800 104px ' + KR; c.fillText('이번 스윙,', 44, 330);
+    c.fillStyle = GR; c.fillText(fx.length ? '이것만 고쳐요' : '지금처럼 유지해요', 44, 460);
+    c.fillStyle = SUB; c.font = '700 36px ' + KR; c.fillText((opt.counts.ok >= 8 ? '좋은 점이 더 많아요 · ' : '') + (fx.length ? fx.length + '가지만 연습하면 돼요' : '15가지 모두 좋아요'), 44, 540);
+    let y = 600;
+    fx.forEach((it, i) => { const h = 250; c.fillStyle = PN; rr(c, 40, y, 1000, h, 30); c.fill(); c.strokeStyle = '#FFFFFF14'; c.lineWidth = 2; rr(c, 41, y + 1, 998, h - 2, 29); c.stroke();
+      chip(84, y + 36, '개선 ' + (i + 1), it.c === 'bad' ? '#FF5A4E33' : '#FFC53D33', COL[it.c], 28);
+      c.fillStyle = TX; c.font = '800 54px ' + KR; c.fillText(it.name, 84, y + 160);
+      c.font = '700 32px ' + KR; c.fillStyle = SUB; let x = 84; const seg = (t, col) => { c.fillStyle = col; c.fillText(t, x, y + 216); x += c.measureText(t).width; };
+      seg('추천 연습 · ', SUB); seg(it.drill[0], GR); seg(' ' + it.sets(it.drill[1]), SUB); y += h + 30; });
+    if (opt.keeps && opt.keeps.length) { const h = 230; c.fillStyle = PN; rr(c, 40, y, 1000, h, 30); c.fill();
+      chip(84, y + 36, '유지', '#9BE5641F', GR, 28); c.fillStyle = TX; c.font = '800 50px ' + KR; c.fillText(wrap(c, opt.keeps.join(' · '), 900)[0], 84, y + 150);
+      c.fillStyle = SUB; c.font = '700 32px ' + KR; c.fillText('지금처럼 유지하면 돼요', 84, y + 200); }
+    c.globalAlpha = 1; await emit();
+  }
+
+  // 6) 부족한 부분, 이렇게 연습해요
+  if (fx.length) {
+    const list = []; fx.forEach(it => { list.push({ it, d: it.drill }); list.push({ it, d: it.drill2 }); });
+    const mins = Math.max(3, Math.floor(15 / list.length));
+    for (let f = 0; f < 210; f++) {
+      header(); c.globalAlpha = Math.min(1, f / 10);
+      c.fillStyle = TX; c.font = '800 96px ' + KR; c.fillText('부족한 부분,', 44, 310);
+      c.fillStyle = GR; c.fillText('이렇게 연습해요', 44, 430);
+      c.fillStyle = SUB; c.font = '700 34px ' + KR; c.fillText('하루 15분 · 2주 뒤 같은 각도로 다시 찍어 비교해요', 44, 510);
+      let y = 580, no = 0;
+      fx.forEach((it, i) => {
+        c.fillStyle = TX; c.font = '800 44px ' + KR; c.fillText(it.goal, 44, y + 44); const gw = c.measureText(it.goal).width;
+        chip(60 + gw, y + 4, it.from + ' → ' + it.ideal, it.c === 'bad' ? '#FF5A4E33' : '#FFC53D33', COL[it.c], 26); y += 80;
+        [it.drill, it.drill2].forEach((d, j) => { no++; const h = 150; c.fillStyle = PN; rr(c, 40, y, 1000, h, 26); c.fill();
+          if (j === 0) { c.strokeStyle = '#9BE56588'; c.lineWidth = 2; rr(c, 41, y + 1, 998, h - 2, 25); c.stroke(); }
+          c.fillStyle = j === 0 ? GR : '#2A2A28'; c.beginPath(); c.arc(110, y + h / 2, 34, 0, 7); c.fill(); c.fillStyle = j === 0 ? BG : GR; c.font = '800 34px Archivo'; c.textAlign = 'center'; c.fillText(String(no), 110, y + h / 2 + 12); c.textAlign = 'left';
+          c.fillStyle = TX; c.font = '800 40px ' + KR; c.fillText(d[0], 172, y + 64);
+          c.fillStyle = SUB; c.font = '700 28px ' + KR; c.fillText(wrap(c, d[1].split(' · ')[0], 640)[0], 172, y + 112);
+          const st2 = it.sets(d[1]); if (st2) { c.font = '800 30px ' + EN; const sw2 = c.measureText(st2).width + 36; c.fillStyle = '#2A2A28'; rr(c, 1000 - sw2, y + h / 2 - 30, sw2, 60, 14); c.fill(); c.fillStyle = TX; c.fillText(st2, 1018 - sw2, y + h / 2 + 11); }
+          y += h + 18; });
+        y += 24; });
+      const h = 170; y = Math.min(y, OH - h - 70); c.fillStyle = '#16210F'; rr(c, 40, y, 1000, h, 26); c.fill(); c.strokeStyle = '#9BE56566'; c.lineWidth = 2; rr(c, 41, y + 1, 998, h - 2, 25); c.stroke();
+      c.fillStyle = TX; c.font = '800 36px ' + KR; c.fillText('오늘의 순서 (15분)', 80, y + 62);
+      c.fillStyle = GR; c.font = '800 30px ' + KR; wrap(c, list.map((e, i) => (i + 1) + '. ' + e.d[0] + ' ' + mins + '분').join(' → '), 920).slice(0, 2).forEach((l, i) => c.fillText(l, 80, y + 112 + i * 42));
+      c.globalAlpha = 1; await emit();
+    }
+  }
+
+  // 7) 맺음말
+  for (let f = 0; f < 90; f++) {
     c.fillStyle = BG; c.fillRect(0, 0, OW, OH); const a = Math.min(1, f / 10); c.globalAlpha = a;
     brand(c, 100, 640, 2);
     c.fillStyle = TX; c.font = '800 54px ' + KR; wrap(c, opt.outro, 880).forEach((l, i) => c.fillText(l, 100, 900 + i * 82));

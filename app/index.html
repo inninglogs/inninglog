@@ -299,13 +299,23 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .sl .c3{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .sl .c3 div{background:#171717;border-radius:24px;padding:26px 30px}
 .sl .c3 b{display:block;font:800 120px/1 var(--en);margin-top:14px}
-.sl .ov{position:absolute;left:110px;right:110px;top:230px;bottom:96px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:16px}
-.sl .ov>div{background:#171717;border-radius:22px;padding:22px 24px;display:flex;flex-direction:column}
+.sl .ov{position:absolute;left:110px;right:110px;top:220px;bottom:96px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:16px}
+.sl .ov>div{background:#171717;border-radius:22px;padding:18px 22px;display:flex;flex-direction:column}
 .sl .ov>div.mid{background:#211C0E}.sl .ov>div.bad{background:#2A1211}
-.sl .ov .n{font:800 26px/1.25 var(--kr)}
+.sl .ov .hd{display:flex;justify-content:space-between;align-items:center;font:800 20px var(--en);color:#6F6F69}
+.sl .ov .hd .s{margin:0;font:800 18px var(--kr);padding:4px 12px;border-radius:99px;color:#0B0B0B}
+.sl .ov .hd .s.ok{background:#9BE564}.sl .ov .hd .s.mid{background:#FFC53D}.sl .ov .hd .s.bad{background:#FF5A4E}
+.sl .ov .n{font:800 26px/1.25 var(--kr);margin-top:4px}
+.sl .ov .mb{height:10px;border-radius:5px;margin-top:12px}
+.sl .ov .mb .d{width:20px;height:20px;margin:-10px 0 0 -10px;box-shadow:none;background:#F5F5F0}
+.sl .ov .mid .mb .d{background:#FFC53D}.sl .ov .bad .mb .d{background:#FF5A4E}
+.sl .ov .mb .f{width:18px;height:18px;margin:-9px 0 0 -9px;background:#171717}
+.sl .ov .steps{margin-top:12px}.sl .ov .steps i{height:10px}
+.sl .ov .id2{margin-top:10px;font:700 19px/1.3 var(--kr);color:#D9D9D2}
+.sl .ov .id2 b{display:block;font:700 16px var(--kr);color:#6F6F69}
 .sl .ov .n small{display:block;font:800 20px var(--en);color:#6F6F69}
-.sl .ov .v{margin-top:auto;font:800 64px/1 var(--en);letter-spacing:-.03em;white-space:nowrap}
-.sl .ov .v.txt{font:800 40px/1.1 var(--kr)}
+.sl .ov .v{margin-top:auto;font:800 54px/1 var(--en);letter-spacing:-.03em;white-space:nowrap}
+.sl .ov .v.txt{font:800 36px/1.1 var(--kr)}
 .sl .ov .v u{text-decoration:none;font:800 24px var(--kr);margin-left:4px}
 .sl .ov .s{margin-top:10px;font:800 22px var(--kr)}
 .sl .gp{position:absolute;right:0;top:0;bottom:0;width:810px;background:#9BE564;color:#0B0B0B;padding:92px 100px 96px;box-sizing:border-box;display:flex;flex-direction:column}
@@ -551,6 +561,10 @@ function mini(it,x){const P=v=>Math.max(0,Math.min(100,(v-it.gmin)/(it.gmax-it.g
     return '<div class="mb"><i class="ar" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(b-a)+'%"></i><i class="f" style="left:'+a+'%"></i><i class="d" style="left:'+b+'%"></i></div>'}
   return '<div class="mb"><i class="z" style="left:'+P(it.lo)+'%;width:'+(P(Math.min(it.hi,it.gmax))-P(it.lo))+'%"></i><i class="d" style="left:'+P(x.v)+'%"></i></div>'}
 const isTxt=it=>it.key==='seq';
+function barData(it,x){const P=v=>Math.max(0,Math.min(100,(v-it.gmin)/(it.gmax-it.gmin)*100));
+  if(it.key==='seq')return{steps:x.c==='ok'?4:x.c==='mid'?2:1};
+  if(it.key==='load'||it.key==='wt'){const Q=v=>Math.max(0,Math.min(100,v));return{f:Q(x.a),d:Q(x.b)}}
+  return{z:[P(it.lo),P(Math.min(it.hi,it.gmax))],d:P(x.v)}}
 const chip=c=>'<span class="chip c-'+c+'">'+VT[c]+'</span>';
 /* ---------- 체중: 그림 + cm ---------- */
 const HKEY='inninglog_height_cm';
@@ -626,7 +640,7 @@ function deckHTML(rec){const m=rec.res.m,cnt=counts(m),FL=flowData(rec),N=ITEMS.
   // 한눈에 보기
   s+='<section class="sl"><div class="r" style="left:110px"><span class="lb">한눈에 보기</span><h2 style="font-size:72px">15가지 측정 결과</h2></div>'+L1+
     '<div class="ov">'+ITEMS.map((it,i)=>{const x=m[it.key];
-      return '<div class="'+x.c+'"><span class="n"><small>'+String(i+1).padStart(2,'0')+'</small>'+it.name+'</span><span class="v '+x.c+'-c'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span><span class="s '+x.c+'-c">'+VT[x.c]+'</span></div>'}).join('')+'</div>'+pg(2)+'</section>';
+      return '<div class="'+x.c+'"><span class="hd"><small>'+String(i+1).padStart(2,'0')+'</small><span class="s '+x.c+'">'+VT[x.c]+'</span></span><span class="n">'+it.name+'</span><span class="v '+x.c+'-c'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+mini(it,x)+'<span class="id2"><b>이상적인 수치</b>'+it.ideal+'</span></div>'}).join('')+'</div>'+pg(2)+'</section>';
   // 스윙 흐름 (순간별 장면 + 골반 · 어깨 회전 그래프)
   if(FL)s+='<section class="sl">'+L1+'<div class="r" style="left:110px"><span class="lb">스윙 흐름</span><h2>스윙을 <span class="ok-c">순간별로</span> 나눠 봤어요</h2><p class="sub">영상 속 동작을 자동으로 나눴어요. 시간은 영상 시작 기준이에요.</p></div>'+
     '<div class="ths">'+FL.th.map(t=>'<div><div class="tp"><canvas data-k="th-'+t.k+'"></canvas></div><b>'+t.n+'</b><span>'+t.t.toFixed(2)+'초</span></div>').join('')+'</div>'+
@@ -741,9 +755,13 @@ async function buildVid(id){const rec=load().find(r=>r.id===id),md=await getMedi
   const m=rec.res.m,cnt=counts(m),L=rec.res.lead;
   const order={bad:0,mid:1,ok:2},worst=ITEMS.slice().sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo))[0];
   const items=ITEMS.map((it,i)=>{const x=m[it.key];return{no:String(i+1).padStart(2,'0'),name:it.name,frame:it.frame,hl:it.hl(L),at:it.at(L),tag:tagOf(it,x),
-    val:showVal(it,x),unit:showUnit(it,x),short:it.key==='wt'?x.a+'→'+x.b:null,txt:isTxt(it),c:x.c,vt:VT[x.c],ideal:it.ideal,tip:it.tip(x),scene:FRAME_NAME[it.frame]}});
+    val:showVal(it,x),unit:showUnit(it,x),short:it.key==='wt'?x.a+'→'+x.b:null,txt:isTxt(it),c:x.c,vt:VT[x.c],ideal:it.ideal,tip:it.tip(x),scene:FRAME_NAME[it.frame],bar:barData(it,x)}});
+  const sets=t=>{const q=String(t).split(' · ').pop();const mm=q.match(/(\d+)세트\s*×\s*(\d+)/);return mm?mm[1]+'×'+mm[2]:(q.match(/\d+(개|번)/)||[''])[0]};
+  const fixes=ITEMS.filter(it=>m[it.key].c!=='ok').sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo)).slice(0,2)
+    .map(it=>({name:it.name,c:m[it.key].c,drill:it.drill,drill2:it.drill2||it.drill,sets,goal:it.name+' 고치기',from:cmpVal(it,m[it.key]),ideal:it.ideal}));
+  const keeps=ITEMS.filter(it=>m[it.key].c==='ok').slice(0,3).map(it=>it.name);
   try{const blob=await mod.makeVideo({file:md.file,lm:md.lm,W:md.W,H:md.H,slow:rec.slow||1,sfps:SAMPLE_FPS,ix:rec.res.ix,date:fmt(rec.at)+' 분석',counts:cnt,items,
-      worst:m[worst.key].c==='ok'?null:{name:worst.name,drill:worst.drill[0]+' · '+worst.drill[1]},outro:OUTRO,
+      worst:m[worst.key].c==='ok'?null:{name:worst.name,drill:worst.drill[0]+' · '+worst.drill[1]},outro:OUTRO,fixes,keeps,rot:rec.res.rot||null,
       onProgress:p=>{$('vidB').style.transform='scaleX('+p+')';$('vidN').textContent=Math.round(p*100)+'%'}});
     const d=new Date(rec.at);vidFile=new File([blob],'inninglog_타격분석_'+(d.getMonth()+1)+'월'+d.getDate()+'일.mp4',{type:'video/mp4'});
     if(vidUrl)URL.revokeObjectURL(vidUrl);vidUrl=URL.createObjectURL(vidFile);
