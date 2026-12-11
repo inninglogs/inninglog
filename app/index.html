@@ -211,47 +211,96 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .nav button svg{width:22px;height:22px}
 .nav button[aria-current=page]{color:var(--dk);background:var(--lemon)}
 
+/* ===== 체중 그림 · 키 입력 ===== */
+.fix.warn{background:var(--bad);color:var(--dk)}
+.fix.warn p{color:#3A0A06}
+.it .cm{margin-top:2px;font-size:13px;font-weight:800;color:var(--ink)}
+.lw{margin:4px 0 0}
+.lwb{position:relative;height:10px;border-radius:5px;background:#FFFFFF1A;margin:18px 6px 0}
+.lwb .f{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3.5px solid var(--sub);background:var(--paper)}
+.lwb .d{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--lemon);box-shadow:0 0 0 4px var(--paper)}
+.lwb .ar{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:var(--sub)}
+.lwf{display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;font-weight:800;color:var(--mute)}
+.lwl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:13.5px;font-weight:700;color:var(--sub)}
+.lwl span{display:flex;align-items:center;gap:6px}
+.lwl i.o{display:inline-block;width:13px;height:13px;border-radius:50%;border:3px solid var(--sub)}
+.lwl i.p{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--lemon)}
+.lwn{margin-top:14px;font-size:17px;font-weight:800}
+.lwn b{font:800 26px var(--en);color:var(--lemon)}
+.lwn small{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.hf{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.hf label{display:block;font-size:13.5px;font-weight:800;color:var(--sub)}
+.hf div{display:flex;align-items:center;gap:8px;margin-top:8px}
+.hf input{width:110px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:9px 10px;font:800 16px var(--en)}
+.hf span{font-weight:800;color:var(--sub)}
+.hf .btn{margin-left:auto}
+
 /* ===== PDF 가로 슬라이드 (1920×1080) ===== */
 .deck{position:fixed;left:-30000px;top:0}
-.sl{position:relative;width:1920px;height:1080px;background:#ECECE8;color:var(--ink);font-family:var(--kr);overflow:hidden}
-.fr{position:absolute;inset:40px;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr);gap:12px}
-.c{background:#F5F4EF;position:relative;overflow:hidden;padding:32px 36px;display:flex;flex-direction:column}
-.c.ink{background:#0A0A0A;color:#F5F4EF}.c.lem{background:#E6FF3D}.c.pho{background:#000;padding:0;align-items:center;justify-content:center}
-.c.okc{background:#DDF3E3}.c.midc{background:#FFEDB0}.c.badc{background:#0A0A0A;color:#fff}
-.lb{font:700 22px/1.2 var(--kr);color:#8A8A85}
-.c.ink .lb,.c.badc .lb{color:#ffffff99}
-.dsp{font:800 112px/1.02 var(--kr);letter-spacing:-.05em}
-.ttl{font:800 76px/1.08 var(--kr);letter-spacing:-.045em}
-.stat{font:800 200px/.9 var(--en);letter-spacing:-.04em}
-.stat u{text-decoration:none;font:800 56px var(--kr);margin-left:8px;color:#55554F}
-.stat.txt{font:800 96px/1.05 var(--kr)}
-.c.ink .stat u,.c.badc .stat u{color:#ffffffa0}
-.b28{font:600 30px/1.45 var(--kr)}
-.b24{font:600 25px/1.5 var(--kr)}
-.h40{font:800 42px/1.2 var(--kr);letter-spacing:-.03em}
-.pg{position:absolute;right:56px;bottom:6px;font:700 20px var(--en);color:#8A8A85}
-.sl .gb{height:26px;border-radius:13px;margin:22px 0 40px}
-.sl .gb .ok{border-radius:13px;border-width:3px}
-.sl .gb .me{top:-12px;width:14px;height:50px;margin-left:-7px;border-radius:7px;box-shadow:0 0 0 5px #F5F4EF}
-.sl .gb span{top:36px;font-size:22px}
-.sl .pho canvas{max-width:100%;max-height:100%;display:block}
-.mini{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:12px;height:100%}
-.mini>div{padding:20px 22px;display:flex;flex-direction:column;background:#F5F4EF}
-.mini>div.bad{background:#0A0A0A;color:#fff}.mini>div.mid{background:#FFEDB0}
-.mini .n{font:800 26px/1.2 var(--kr)}
-.mini .v{margin-top:auto;font:800 64px/1 var(--en);letter-spacing:-.03em}
-.mini .v u{text-decoration:none;font:800 22px var(--kr);margin-left:4px;color:#55554F}
-.mini .v.txt{font:800 38px/1.1 var(--kr)}
-.mini>div.bad .v u{color:#ffffffa0}
-.mini .s{margin-top:8px;font:800 20px var(--kr)}
-.mini .ok .s{color:#15803D}.mini .mid .s{color:#9A6700}.mini .bad .s{color:#FF8A80}
-.sq{display:flex;gap:10px}
-.sq i{width:56px;height:56px;background:#0A0A0A}.sq i.l{background:#F5F4EF}
-.seqs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
-.seqs div{background:#fff;padding:16px 18px}
-.seqs div b{display:block;font:800 28px var(--kr)}
-.seqs div span{font:700 22px var(--en);color:#55554F}
-.seqs div.est{background:transparent;border:3px dashed #0A0A0A}
+.sl{position:relative;width:1920px;height:1080px;background:#0B0B0B;color:#F5F5F0;font-family:var(--kr);overflow:hidden;word-break:keep-all}
+.sl .lb{font:700 26px/1.3 var(--kr);color:#A9A9A2}
+.sl .pg{position:absolute;right:110px;bottom:40px;font:700 22px var(--en);color:#6F6F69}
+.sl .lg{position:absolute;right:110px;top:92px;width:33px;height:44px}
+.sl .ph{position:absolute;left:0;top:0;bottom:0;width:810px;background:#000;overflow:hidden}
+.sl .ph canvas{position:absolute;display:block}
+.sl .r{position:absolute;left:900px;right:110px;top:92px;bottom:96px;display:flex;flex-direction:column}
+.sl h2{margin:14px 0 0;font:800 92px/1.04 var(--kr);letter-spacing:-.05em}
+.sl .hrow{display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+.sl .vrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 44px;margin-top:30px}
+.sl .big{font:800 210px/.86 var(--en);letter-spacing:-.05em;white-space:nowrap}
+.sl .big u{text-decoration:none;font:800 60px var(--kr);margin-left:10px}
+.sl .big.txt{font:800 120px/1 var(--kr);letter-spacing:-.04em}
+.sl .ok-c{color:#9BE564}.sl .mid-c{color:#FFC53D}.sl .bad-c{color:#FF5A4E}
+.sl .idl{padding-bottom:6px}
+.sl .idl small{display:block;font:700 26px var(--kr);color:#A9A9A2}
+.sl .idl b{display:block;font:800 44px/1.2 var(--kr);color:#9BE564;margin-top:4px;white-space:nowrap}
+.sl .chp{flex:none;margin-bottom:10px;font:800 28px var(--kr);padding:10px 24px;border-radius:99px;color:#0B0B0B;white-space:nowrap}
+.sl .chp.ok{background:#9BE564}.sl .chp.mid{background:#FFC53D}.sl .chp.bad{background:#FF5A4E}
+.sl .acc{font:800 22px var(--kr);color:#4D9BFF;margin-top:10px}
+.sl .res{margin:6px 0 0;font:700 34px/1.5 var(--kr)}
+.sl .cards{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sl .cards>div{border-radius:24px;padding:28px 32px}
+.sl .why{background:#171717}
+.sl .why p{margin:10px 0 0;font:600 24px/1.5 var(--kr);color:#D9D9D2}
+.sl .drl{background:#9BE564;color:#0B0B0B}
+.sl .drl .lb{color:#2E4420}
+.sl .drl b{display:block;font:800 36px/1.25 var(--kr);margin-top:10px}
+.sl .drl p{margin:8px 0 0;font:600 24px/1.45 var(--kr);color:#1E2A14}
+.sl .src{position:absolute;left:900px;bottom:40px;right:300px;font:600 18px var(--kr);color:#6F6F69}
+.sl .gb{height:28px;border-radius:14px;margin:36px 0 56px}
+.sl .gb .ok{border-radius:14px;border-width:3px}
+.sl .gb .gap{top:11px;height:6px}
+.sl .gb .me{top:-13px;width:16px;height:54px;margin-left:-8px;border-radius:8px;box-shadow:0 0 0 6px #0B0B0B}
+.sl .gb span{top:42px;font-size:22px}
+.sl .seqs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 30px}
+.sl .seqs div{background:#171717;border-radius:20px;padding:18px 22px}
+.sl .seqs div b{display:block;font:800 30px var(--kr)}
+.sl .seqs div span{font:700 22px var(--en);color:#A9A9A2}
+.sl .seqs div.est{background:transparent;border:3px dashed #FFFFFF55}
+.sl .lw{margin:30px 0 22px}
+.sl .lwb{height:16px;border-radius:8px}
+.sl .lwb .f{width:30px;height:30px;margin:-15px 0 0 -15px;border-width:5px}
+.sl .lwb .d{width:34px;height:34px;margin:-17px 0 0 -17px;background:#9BE564;box-shadow:none}
+.sl .lwb .ar{height:4px;margin-top:-2px}
+.sl .lwf{font-size:22px;margin-top:14px}
+.sl .lwl{font-size:24px;gap:30px}
+.sl .lwl i.o{width:20px;height:20px;border-width:4px}.sl .lwl i.p{width:20px;height:20px}
+.sl .cvh{font:800 128px/1.06 var(--kr);letter-spacing:-.055em;margin-top:40px}
+.sl .c3{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sl .c3 div{background:#171717;border-radius:24px;padding:26px 30px}
+.sl .c3 b{display:block;font:800 120px/1 var(--en);margin-top:14px}
+.sl .ov{position:absolute;left:110px;right:110px;top:230px;bottom:96px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:16px}
+.sl .ov>div{background:#171717;border-radius:22px;padding:22px 24px;display:flex;flex-direction:column}
+.sl .ov>div.mid{background:#211C0E}.sl .ov>div.bad{background:#2A1211}
+.sl .ov .n{font:800 26px/1.25 var(--kr)}
+.sl .ov .n small{display:block;font:800 20px var(--en);color:#6F6F69}
+.sl .ov .v{margin-top:auto;font:800 64px/1 var(--en);letter-spacing:-.03em;white-space:nowrap}
+.sl .ov .v.txt{font:800 40px/1.1 var(--kr)}
+.sl .ov .v u{text-decoration:none;font:800 24px var(--kr);margin-left:4px}
+.sl .ov .s{margin-top:10px;font:800 22px var(--kr)}
+.sl .gp{position:absolute;right:0;top:0;bottom:0;width:810px;background:#9BE564;color:#0B0B0B;padding:92px 100px 96px;box-sizing:border-box;display:flex;flex-direction:column}
+.sl .rf{margin:28px 0 0;padding-left:34px;font:600 24px/1.5 var(--kr);color:#D9D9D2}
+.sl .rf li{margin-bottom:16px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
 </style>
@@ -343,7 +392,6 @@ const KEY='inninglog_app_history_v1',MAXD=20,MAXSAVE=10;
 const VIEWS=['start','run','res','item','hist','cmp'];
 const VT={ok:'좋아요',mid:'조금 아쉬워요',bad:'개선 필요'};
 const E=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
-const LOGO='<svg viewBox="20 8 60 80" width="48" height="64" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F4EF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#E6FF3D"/></svg>';
 let slow=1,cur=null,tsBase=0,curItem=0;
 
 function show(v){VIEWS.forEach(id=>$('v-'+id).hidden=id!==v);
@@ -459,6 +507,18 @@ function mini(it,x){const P=v=>Math.max(0,Math.min(100,(v-it.gmin)/(it.gmax-it.g
   return '<div class="mb"><i class="z" style="left:'+P(it.lo)+'%;width:'+(P(Math.min(it.hi,it.gmax))-P(it.lo))+'%"></i><i class="d" style="left:'+P(x.v)+'%"></i></div>'}
 const isTxt=it=>it.key==='seq';
 const chip=c=>'<span class="chip c-'+c+'">'+VT[c]+'</span>';
+/* ---------- 체중: 그림 + cm ---------- */
+const HKEY='inninglog_height_cm';
+const getH=()=>{const v=+localStorage.getItem(HKEY);return v>=120&&v<=220?v:0};
+// 몸통(어깨~골반) 길이 ≈ 키 × 0.29 로 어림
+const cmOf=x=>{const h=getH();return x&&x.tr!=null&&h?Math.round(x.tr*h*0.29):null};
+function shiftHTML(it,x,pdf){const Q=v=>Math.max(0,Math.min(100,v)),a=Q(x.a),b=Q(x.b),L=it.key==='load',cm=L?cmOf(x):null,h=getH();
+  let o='<div class="lw"><div class="lwb"><i class="ar" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(b-a)+'%"></i><i class="f" style="left:'+a+'%"></i><i class="d" style="left:'+b+'%"></i></div>'+
+    '<div class="lwf"><span>뒷발</span><span>두 발 가운데</span><span>앞발</span></div>'+
+    '<p class="lwl"><span><i class="o"></i>'+(L?'준비 자세':'가장 모은 순간')+' '+x.a+'%</span><span><i class="p"></i>'+(L?'가장 모은 순간':'임팩트')+' '+x.b+'%</span></p>';
+  if(!pdf)o+='<div class="lwn">골반이 '+(L?'뒤로':'앞으로')+' <b>'+x.v+'%p</b>'+(cm!=null?' · 약 <b>'+cm+'cm</b>':'')+(cm!=null?'<small>키 '+h+'cm로 몸통 길이를 어림해서 계산한 대략값이에요.</small>':'')+'</div>';
+  if(L&&!pdf&&x.tr!=null)o+='<form class="hf" id="hForm"><label for="hIn">'+(h?'키를 바꾸면 cm가 다시 계산돼요':'키를 넣으면 골반이 움직인 거리를 cm로 보여 드려요')+'</label><div><input id="hIn" type="number" inputmode="numeric" min="120" max="220" placeholder="예: 175" value="'+(h||'')+'"><span>cm</span><button class="btn sm" type="submit">적용</button></div></form>';
+  return o+'</div>'}
 
 /* ---------- 요약 (사각 타일) ---------- */
 function openResult(rec){cur=rec;const m=rec.res.m,cnt=counts(m);
@@ -468,12 +528,12 @@ function openResult(rec){cur=rec;const m=rec.res.m,cnt=counts(m);
     '<div class="cnt"><div class="ok">좋아요<b>'+cnt.ok+'</b></div><div class="mid">조금 아쉬워요<b>'+cnt.mid+'</b></div><div class="bad">개선 필요<b>'+cnt.bad+'</b></div></div></div>';
   h+='<div class="t shot"><canvas id="heroC" aria-label="임팩트 순간 자세"></canvas></div>';
   h+=wm.c==='ok'?'<div class="t fix"><div><small>지금처럼 유지해요</small><b>15가지 모두 좋아요</b><p>2주 뒤 같은 각도로 찍어서 비교해 봐요.</p></div></div>':
-    '<button type="button" class="t fix" data-i="'+ITEMS.indexOf(worst)+'" style="border:0;text-align:left;cursor:pointer"><div><small>먼저 고칠 것</small><b>'+worst.name+'</b><p>'+worst.drill[0]+'<br>'+worst.drill[1].split(' · ').pop()+'</p></div><span class="go">자세히 보기</span></button>';
+    '<button type="button" class="t fix warn" data-i=""'+ITEMS.indexOf(worst)+'" style="border:0;text-align:left;cursor:pointer"><div><small>먼저 고칠 것</small><b>'+worst.name+'</b><p>'+worst.drill[0]+'<br>'+worst.drill[1].split(' · ').pop()+'</p></div><span class="go">자세히 보기</span></button>';
   PHASES.forEach(ph=>{const its=ITEMS.filter(it=>it.phase===ph.id);h+='<div class="phl">'+ph.name+'</div>';
     its.forEach((it,j)=>{const x=m[it.key],i=ITEMS.indexOf(it),wide=its.length%2&&j===its.length-1;
       h+='<button type="button" class="t it '+x.c+(wide?' wide':'')+'" data-i="'+i+'"><span class="h"><span class="no">'+String(i+1).padStart(2,'0')+'</span>'+chip(x.c)+'</span>'+
         '<span class="nm">'+it.name+'</span>'+(it.acc&&x.acc?'<span class="acc">정확도 보통</span>':'')+
-        '<span class="vv'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+mini(it,x)+'<span class="rg"><b>이상적인 수치</b>'+it.ideal+'</span></button>'})});
+        '<span class="vv'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+(it.key==='load'&&cmOf(x)!=null?'<span class="cm">골반 약 '+cmOf(x)+'cm 뒤로</span>':'')+mini(it,x)+'<span class="rg"><b>이상적인 수치</b>'+it.ideal+'</span></button>'})});
   $('sumGrid').innerHTML=h;
   $('sumGrid').querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>openItem(+b.dataset.i)));
   paint($('heroC'),rec.frames.contact,rec.res.poses.contact);
@@ -482,7 +542,7 @@ function openResult(rec){cur=rec;const m=rec.res.m,cnt=counts(m);
 
 /* ---------- 항목 상세 ---------- */
 function itemHTML(rec,i){const it=ITEMS[i],x=rec.res.m[it.key];
-  const viz=it.timeline?seqHTML(rec)+'<p class="seqgap">'+(Math.abs(x.g1)<0.008?'골반과 어깨가 거의 동시에 돌았어요':(x.g1>0?'골반이 어깨보다 ':'어깨가 골반보다 ')+Math.abs(x.g1).toFixed(2)+'초 먼저 돌았어요')+'</p>':it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
+  const viz=it.timeline?seqHTML(rec)+'<p class="seqgap">'+(Math.abs(x.g1)<0.008?'골반과 어깨가 거의 동시에 돌았어요':(x.g1>0?'골반이 어깨보다 ':'어깨가 골반보다 ')+Math.abs(x.g1).toFixed(2)+'초 먼저 돌았어요')+'</p>':(it.key==='load'||it.key==='wt')?shiftHTML(it,x):it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
   const refs=it.refs.map(r=>'['+(Object.keys(REFS).indexOf(r)+1)+'] '+REFS[r]);
   return '<div class="t head"><span class="no">'+String(i+1).padStart(2,'0')+' / 15</span><div class="row"><b>'+it.name+'</b>'+chip(x.c)+'</div></div>'+
     '<div class="vals"><div class="t"><small>내 수치</small><span class="me'+(isTxt(it)?' txt':'')+'">'+showVal(it,x)+'<u>'+showUnit(it,x)+'</u></span></div><div class="t id"><small>이상적인 수치</small><b>'+it.ideal+'</b></div></div>'+
@@ -497,9 +557,11 @@ function itemHTML(rec,i){const it=ITEMS[i],x=rec.res.m[it.key];
 function openItem(i){curItem=(i+15)%15;$('detail').innerHTML=itemHTML(cur,curItem)+'<div class="pn2"><button class="btn ghost" type="button" id="prevB">← 이전 항목</button><button class="btn" type="button" id="nextB">다음 항목 →</button></div>';
   $('pnT').textContent=String(curItem+1).padStart(2,'0')+' / 15';
   paintItem($('itC'),cur,ITEMS[curItem]);
+  const hf=$('hForm');if(hf)hf.addEventListener('submit',e=>{e.preventDefault();const v=Math.round(+$('hIn').value);
+    if(v>=120&&v<=220){localStorage.setItem(HKEY,v);const y=scrollY;openItem(curItem);scrollTo(0,y)}else $('hIn').focus()});
   $('prevB').addEventListener('click',()=>openItem(curItem-1));$('nextB').addEventListener('click',()=>openItem(curItem+1));
   show('item')}
-$('backSum').addEventListener('click',()=>show('res'));
+$('backSum').addEventListener('click',()=>openResult(cur));
 $('prevI').addEventListener('click',()=>openItem(curItem-1));$('nextI').addEventListener('click',()=>openItem(curItem+1));
 $('goCmp').addEventListener('click',()=>{const l=load();renderCmp(l[1]&&l[1].id,cur&&cur.id);show('cmp')});
 $('outro').textContent=OUTRO;
@@ -507,51 +569,49 @@ $('outro').textContent=OUTRO;
 /* ---------- PDF: 가로 슬라이드 리포트 (1920×1080) ---------- */
 let libs=null;
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-const cell=(c,r,cls,inner,st)=>'<div class="c '+(cls||'')+'" style="grid-column:'+c+';grid-row:'+r+(st?';'+st:'')+'">'+inner+'</div>';
+const lgo=(col,dot,st)=>'<svg class="lg" viewBox="20 8 60 80" aria-hidden="true"'+(st?' style="'+st+'"':'')+'><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="'+col+'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="'+dot+'"/></svg>';
 function deckHTML(rec){const m=rec.res.m,cnt=counts(m),N=ITEMS.length+3;let s='';
   const pg=i=>'<span class="pg">'+String(i).padStart(2,'0')+' / '+N+'</span>';
+  const L1=lgo('#F5F5F0','#9BE564');
   // 표지
-  s+='<section class="sl"><div class="fr">'+
-    cell('1/9','1/7','ink','<span class="lb">이닝로그 · 타격 분석 리포트</span><div style="margin-top:auto" class="dsp">내 스윙,<br><span style="background:#E6FF3D;color:#0A0A0A;padding:0 .1em">15가지</span>로<br>측정했어요</div>')+
-    cell('9/13','1/5','pho','<canvas data-k="cover"></canvas>')+
-    cell('9/13','5/7','lem','<span class="lb" style="color:#0A0A0A">분석한 날</span><div class="h40" style="margin-top:auto">'+fmt(rec.at)+(rec.slow>1?' · 슬로모션':'')+'</div>')+
-    cell('1/5','7/9','okc','<span class="lb">좋아요</span><div class="stat" style="font-size:120px;margin-top:auto;color:#15803D">'+cnt.ok+'</div>')+
-    cell('5/9','7/9','midc','<span class="lb">조금 아쉬워요</span><div class="stat" style="font-size:120px;margin-top:auto;color:#9A6700">'+cnt.mid+'</div>')+
-    cell('9/13','7/9','badc','<span class="lb">개선 필요</span><div class="stat" style="font-size:120px;margin-top:auto;color:#FF8A80">'+cnt.bad+'</div>')+
-    '</div>'+pg(1)+'</section>';
+  s+='<section class="sl"><div class="ph" style="left:auto;right:0"><canvas data-k="cover"></canvas></div>'+
+    '<div class="r" style="left:110px;right:900px"><span class="lb">이닝로그 · 타격 분석 리포트</span>'+
+    '<div class="cvh">내 스윙,<br><span class="ok-c">15가지</span>로<br>측정했어요</div>'+
+    '<div class="lb" style="margin-top:30px;font-size:30px;color:#F5F5F0">'+fmt(rec.at)+' 분석'+(rec.slow>1?' · 슬로모션':'')+'</div>'+
+    '<div class="c3"><div><span class="lb">좋아요</span><b class="ok-c">'+cnt.ok+'</b></div><div><span class="lb">조금 아쉬워요</span><b class="mid-c">'+cnt.mid+'</b></div><div><span class="lb">개선 필요</span><b class="bad-c">'+cnt.bad+'</b></div></div></div>'+
+    lgo('#F5F5F0','#9BE564','left:110px;right:auto;top:auto;bottom:40px;width:24px;height:32px')+'</section>';
   // 한눈에 보기
-  s+='<section class="sl"><div class="fr">'+cell('1/13','1/2','ink','<div class="h40" style="margin:auto 0">한눈에 보는 15가지</div>','padding:20px 36px')+
-    '<div style="grid-column:1/13;grid-row:2/9"><div class="mini">'+ITEMS.map((it,i)=>{const x=m[it.key];
-      return '<div class="'+x.c+'"><span class="n">'+String(i+1).padStart(2,'0')+' '+it.name+'</span><span class="v'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span><span class="s">'+VT[x.c]+'</span></div>'}).join('')+'</div></div>'+
-    '</div>'+pg(2)+'</section>';
-  // 항목 15장
-  ITEMS.forEach((it,i)=>{const x=m[it.key],cls={ok:'okc',mid:'midc',bad:'badc'}[x.c];
-    const viz=it.timeline?'<div class="seqs">'+seqSteps(rec).map((e,j)=>'<div'+(e.est?' class="est"':'')+'><b>'+(j+1)+'. '+e.n+'</b><span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></div>').join('')+'</div>':it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
-    s+='<section class="sl"><div class="fr">'+
-      cell('1/5','1/9','pho','<canvas data-k="'+it.key+'"></canvas>')+
-      cell('5/10','1/3','ink','<span class="lb">'+String(i+1).padStart(2,'0')+' / 15 · '+PHASES.find(p=>p.id===it.phase).name+'</span><div class="ttl" style="margin-top:auto">'+it.name+'</div>')+
-      cell('10/13','1/3',cls,'<span class="lb">판정</span><div class="h40" style="margin-top:auto;font-size:56px">'+VT[x.c]+'</div>'+(it.acc&&x.acc?'<span class="lb" style="margin-top:8px">정확도 보통</span>':''))+
-      cell('5/10','3/6','','<span class="lb">내 수치 · 이상적인 범위 '+it.ideal+'</span><div class="stat'+(isTxt(it)?' txt':'')+'" style="margin-top:auto">'+showVal(it,x)+'<u>'+showUnit(it,x)+'</u></div>'+viz)+
-      cell('10/13','3/6','lem','<span class="lb" style="color:#0A0A0A">내 결과</span><div class="b28" style="margin-top:auto;font-weight:800">'+it.tip(x)+'</div>')+
-      cell('5/9','6/9','','<span class="lb">무엇을 측정했나요</span><div class="b24" style="margin-top:12px">'+it.how+'</div><span class="lb" style="margin-top:auto">왜 중요한가요</span><div class="b24" style="margin-top:8px">'+it.why+'</div>')+
-      cell('9/13','6/9','ink','<span class="lb">'+(x.c==='ok'?'유지 연습':'이렇게 연습해요')+'</span><div class="h40" style="margin-top:auto;color:#E6FF3D">'+it.drill[0]+'</div><div class="b24" style="margin-top:10px;color:#F5F4EFcc">'+it.drill[1]+'</div><span class="lb" style="margin-top:18px;font-size:18px">'+it.basis+(it.refs.length?' · 관련 연구 '+it.refs.map(r=>'['+(Object.keys(REFS).indexOf(r)+1)+']').join(' '):'')+'</span>')+
-      '</div>'+pg(i+3)+'</section>'});
+  s+='<section class="sl"><div class="r" style="left:110px"><span class="lb">한눈에 보기</span><h2 style="font-size:72px">15가지 측정 결과</h2></div>'+L1+
+    '<div class="ov">'+ITEMS.map((it,i)=>{const x=m[it.key];
+      return '<div class="'+x.c+'"><span class="n"><small>'+String(i+1).padStart(2,'0')+'</small>'+it.name+'</span><span class="v '+x.c+'-c'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span><span class="s '+x.c+'-c">'+VT[x.c]+'</span></div>'}).join('')+'</div>'+pg(2)+'</section>';
+  // 항목 15장: 사진(수치 표시) + 큰 숫자 + 막대 + 이유 · 연습
+  ITEMS.forEach((it,i)=>{const x=m[it.key];
+    const viz=it.timeline?'<div class="seqs">'+seqSteps(rec).map((e,j)=>'<div'+(e.est?' class="est"':'')+'><b>'+(j+1)+'. '+e.n+'</b><span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></div>').join('')+'</div>':
+      (it.key==='load'||it.key==='wt')?shiftHTML(it,x,true):it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
+    const cm=it.key==='load'?cmOf(x):null;
+    s+='<section class="sl"><div class="ph"><canvas data-k="'+it.key+'"></canvas></div>'+L1+
+      '<div class="r"><span class="lb">'+String(i+1).padStart(2,'0')+' / 15 · '+PHASES.find(p=>p.id===it.phase).name+'</span><div class="hrow"><h2>'+it.name+'</h2><span class="chp '+x.c+'">'+VT[x.c]+'</span></div>'+
+      '<div class="vrow"><div class="big '+x.c+'-c'+(isTxt(it)||it.key==='load'||it.key==='wt'?' txt':'')+'">'+showVal(it,x)+'<u>'+showUnit(it,x)+'</u></div>'+
+      '<div class="idl">'+(cm!=null?'<small>골반 이동</small><b style="color:#F5F5F0">약 '+cm+'cm</b><small style="margin-top:14px">':'<small>')+'이상적인 수치</small><b>'+it.ideal+'</b></div></div>'+
+      (it.acc&&x.acc?'<div class="acc">정확도 보통 · 슬로모션으로 찍으면 더 정확해요</div>':'')+viz+
+      '<p class="res">'+it.tip(x)+'</p>'+
+      '<div class="cards"><div class="why"><span class="lb">왜 중요한가요</span><p>'+it.why+'</p></div>'+
+      '<div class="drl"><span class="lb">'+(x.c==='ok'?'유지 연습':'이렇게 연습해요')+'</span><b>'+it.drill[0]+'</b><p>'+it.drill[1]+'</p></div></div></div>'+
+      '<span class="src">'+it.basis+(it.refs.length?' · 관련 연구 '+it.refs.map(r=>'['+(Object.keys(REFS).indexOf(r)+1)+']').join(' '):'')+'</span>'+pg(i+3)+'</section>'});
   // 근거 자료 + 맺음말
-  s+='<section class="sl"><div class="fr">'+
-    cell('1/8','1/9','','<span class="lb">근거 자료</span><ol class="b24" style="margin:24px 0 0;padding-left:32px;line-height:1.5">'+Object.values(REFS).map(r=>'<li style="margin-bottom:14px">'+r+'</li>').join('')+'</ol><div class="b24" style="margin-top:auto;color:#55554F">각 항목이 왜 중요한지는 위 연구를 참고했어요. 이상적인 범위 숫자는 코칭에서 흔히 쓰는 참고값이고, 영상 각도와 화질에 따라 수치가 달라질 수 있어요.</div>')+
-    cell('8/13','1/7','ink',LOGO+'<div class="h40" style="margin-top:auto;font-size:46px;line-height:1.45">'+OUTRO+'</div>')+
-    cell('8/13','7/9','lem','<div class="sq"><i></i><i class="l"></i><i></i></div><div class="h40" style="margin-top:auto">inninglog.co.kr</div>')+
-    '</div>'+pg(N)+'</section>';
+  s+='<section class="sl"><div class="r" style="left:110px;right:900px"><span class="lb">근거 자료</span><ol class="rf">'+Object.values(REFS).map(r=>'<li>'+r+'</li>').join('')+'</ol>'+
+    '<p class="lb" style="margin-top:auto;font-size:22px;line-height:1.55">각 항목이 왜 중요한지는 위 연구를 참고했어요. 이상적인 수치는 코칭에서 흔히 쓰는 참고값이고, 영상 각도와 화질에 따라 수치가 달라질 수 있어요.</p></div>'+
+    '<div class="gp">'+lgo('#0B0B0B','#0B0B0B','position:static;width:48px;height:64px')+'<div style="margin-top:auto;font:800 46px/1.5 var(--kr);letter-spacing:-.03em">'+OUTRO+'</div><div style="margin-top:48px;font:800 34px var(--en)">inninglog.co.kr</div></div>'+pg(N)+'</section>';
   return s}
 async function buildDeck(box){box.innerHTML=deckHTML(cur);
   await Promise.all([...box.querySelectorAll('canvas[data-k]')].map(cv=>cv.dataset.k==='cover'?paint(cv,cur.frames.contact,cur.res.poses.contact):paintItem(cv,cur,ITEMS.find(t=>t.key===cv.dataset.k))));
-  box.querySelectorAll('.pho canvas').forEach(cv=>{const p=cv.parentElement,r=Math.min(p.clientWidth/cv.width,p.clientHeight/cv.height);cv.style.width=Math.round(cv.width*r)+'px';cv.style.height=Math.round(cv.height*r)+'px'})}
+  box.querySelectorAll('.ph canvas').forEach(cv=>{const p=cv.parentElement,r=Math.max(p.clientWidth/cv.width,p.clientHeight/cv.height),w=Math.round(cv.width*r),h=Math.round(cv.height*r);cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=Math.round((p.clientWidth-w)/2)+'px';cv.style.top=Math.round((p.clientHeight-h)/2)+'px'})}
 async function makePdf(){
   if(!libs){await loadScript('./lib/html2canvas.min.js');await loadScript('./lib/jspdf.umd.min.js');libs=true}
   const box=document.createElement('div');box.className='deck';document.body.appendChild(box);await buildDeck(box);await document.fonts.ready;
   const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'landscape',unit:'px',format:[1920,1080],hotfixes:['px_scaling']});
   const sl=[...box.querySelectorAll('.sl')];
-  for(let i=0;i<sl.length;i++){const cv=await html2canvas(sl[i],{backgroundColor:'#ECECE8',scale:1,logging:false,width:1920,height:1080});
+  for(let i=0;i<sl.length;i++){const cv=await html2canvas(sl[i],{backgroundColor:'#0B0B0B',scale:1,logging:false,width:1920,height:1080});
     if(i)pdf.addPage([1920,1080],'landscape');pdf.addImage(cv.toDataURL('image/jpeg',.88),'JPEG',0,0,1920,1080)}
   box.remove();
   const d=new Date(cur.at);return new File([pdf.output('blob')],'inninglog_타격분석_'+(d.getMonth()+1)+'월'+d.getDate()+'일.pdf',{type:'application/pdf'})}

@@ -168,7 +168,7 @@ export function analyze(F0, W, H, opt = {}) {
   const m = {
     ready: { v: r1(ready), c: judge(r1(ready), 140, 165) },
     stance: { v: r10(stance), c: judge(r10(stance), 1.6, 2.4) },
-    load: { a: r1(wSet), b: r1(wLoad), v: r1(loadAmt), c: loadAmt >= 5 ? 'ok' : loadAmt >= 2 ? 'mid' : 'bad' },
+    load: { a: r1(wSet), b: r1(wLoad), v: r1(wSet) - r1(wLoad), tr: r2(loadAmt / 100 * Math.abs(pt(L.a, ldk)[0] - pt(L.ba, ldk)[0]) / T0), c: loadAmt >= 5 ? 'ok' : loadAmt >= 2 ? 'mid' : 'bad' },
     stride: { v: r1(stride), t: r2((ci - pl) * DT), c: judge(r1(stride), 20, 50) },
     shoulder: { v: Math.max(0, r1(shOpen)), c: judge(Math.max(0, r1(shOpen)), 0, 15) },
     xfactor: { v: r1(xf), c: judge(r1(xf), 10, 40), acc: slow < 4 },
@@ -176,7 +176,7 @@ export function analyze(F0, W, H, opt = {}) {
     seq: { g1: r2(g1), v: r2(g1), c: seqC, acc: slow < 4 },
     head: { v: r1(head), set: r1(headSet), c: judge(r1(head), 0, 20) },
     knee: { v: r1(knee), c: judge(r1(knee), 150, 175) },
-    wt: { a: r1(wLoad), b: r1(wHit), v: r1(wtAmt), c: wtAmt >= 10 ? 'ok' : wtAmt >= 5 ? 'mid' : 'bad' },
+    wt: { a: r1(wLoad), b: r1(wHit), v: r1(wHit) - r1(wLoad), c: wtAmt >= 10 ? 'ok' : wtAmt >= 5 ? 'mid' : 'bad' },
     height: { v: r1(drop), c: judge(r1(drop), -5, 12) },
     arm: { v: r1(arm), c: judge(r1(arm), 135, 170) },
     foot: { v: r1(foot), c: judge(r1(foot), 10, 45) },
