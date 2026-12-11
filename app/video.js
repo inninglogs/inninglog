@@ -53,8 +53,9 @@ export async function makeVideo(opt) {
   const seek = async k => { v.currentTime = Math.min(v.duration - 0.01, (k + 0.5) / sfps); await once(v, 'seeked', 3000); };
 
   // 영상 구간 · 자르기 상자
-  const st = Math.max(0, Math.min(ix.keys.load, ix.pl) - Math.round(0.5 * sfps * opt.slow)), en = Math.min(n - 1, ix.fi);
-  let rep = opt.slow >= 4 ? 1 : 2, step = 1; while ((en - st + 1) / step * rep > 240) { if (rep > 1) rep--; else step++; }
+  let st = Math.max(0, Math.min(ix.keys.setup, ix.keys.load - Math.round(1.2 * sfps * opt.slow))); const en = Math.min(n - 1, ix.fi);
+  if (ix.keys.load - st > 4 * sfps * opt.slow) st = ix.keys.load - Math.round(4 * sfps * opt.slow);
+  let slowRep = opt.slow >= 4 ? 1 : 4; while ((en - ix.keys.load + 3) * slowRep > 200 && slowRep > 1) slowRep--;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (let k = st; k <= en; k++) { const p = lm[k]; if (!p) continue; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } }
   if (x0 > x1) { x0 = 0; y0 = 0; x1 = opt.W; y1 = opt.H; }
@@ -95,7 +96,7 @@ export async function makeVideo(opt) {
   const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => { encErr = e; } });
   enc.configure({ codec: cfg.codec, width: OW, height: OH, bitrate: 6e6, framerate: FPS });
   let fno = 0;
-  const total = 45 + Math.ceil((en - st + 1) / step) * rep + 12 + opt.items.reduce((t, it) => t + (it.c === 'ok' ? 33 : 48), 0) + 90 + 60;
+  const total = 45 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + opt.items.reduce((t, it) => t + (it.c === 'ok' ? 36 : 54), 0) + 150 + 60;
   async function emit(times = 1) {
     for (let r = 0; r < times; r++) {
       if (encErr) throw encErr;
@@ -122,32 +123,11 @@ export async function makeVideo(opt) {
   }
   first.close();
 
-  // 2) 스윙 재생 (뼈대 + 장면 이름 + 타임라인)
-  const tl = { x: 80, y: PY + 210, w: 920 }, TP = k => tl.x + (k - st) / Math.max(1, en - st) * tl.w;
-  for (let k = st; k <= en; k += step) {
-    await seek(k); header(); drawFrame(v, crop, 0); skel(lm[k], crop);
-    chip(VA.x + 28, VA.y + 28, phaseOf(k), 'rgba(11,11,11,.78)', TX, 32);
-    if (rep > 1) { c.font = '800 30px ' + KR; const t = '느리게 ×½', w = c.measureText(t).width + 36; chip(VA.x + VA.w - 28 - w, VA.y + 28, t, GR, BG, 30); }
-    c.fillStyle = TX; c.font = '800 54px ' + KR; c.fillText('스윙 다시 보기', 44, PY + 90);
-    c.fillStyle = SUB; c.font = '700 30px ' + KR; c.fillText('준비부터 피니시까지, 관절 33곳을 따라가며 측정했어요', 44, PY + 140);
-    c.fillStyle = '#FFFFFF22'; rr(c, tl.x, tl.y - 5, tl.w, 10, 5); c.fill();
-    c.fillStyle = GR; rr(c, tl.x, tl.y - 5, Math.max(10, TP(k) - tl.x), 10, 5); c.fill();
-    [[ix.pl, '앞발 착지'], [ix.ci, '임팩트'], [ix.fi, '피니시']].forEach(([kk, t]) => { if (kk < st || kk > en) return; const x = TP(kk), on = k >= kk;
-      c.fillStyle = on ? GR : '#3A3A38'; c.beginPath(); c.arc(x, tl.y, 14, 0, 7); c.fill();
-      c.fillStyle = on ? TX : MU; c.font = '800 28px ' + KR; c.textAlign = 'center'; c.fillText(t, Math.min(OW - 80, Math.max(80, x)), t === '앞발 착지' && TP(ix.ci) - x < 170 ? tl.y - 34 : tl.y + 62); c.textAlign = 'left'; });
-    c.beginPath(); c.arc(TP(k), tl.y, 18, 0, 7); c.fillStyle = TX; c.fill();
-    await emit(rep);
-  }
-  for (let f = 0; f < 12; f++) { c.fillStyle = 'rgba(11,11,11,.18)'; c.fillRect(0, 0, OW, OH); await emit(); }
-
-  // 3) 항목별 장면 (항목 1개당 한 컷)
-  const stills = {};
-  for (const [k, kk] of Object.entries(ix.keys)) { await seek(kk); stills[k] = { bm: await createImageBitmap(v), p: lm[kk] }; }
-  for (const it of opt.items) {
-    const s = stills[it.frame]; if (!s) continue;
-    const P0 = s.p ? s.p : null, an = P0 ? it.at.map(j => P0[j]) : null;
+  // 멈춤 화면: 항목 하나 (확대 + 측정 부위 + 수치 표시 + 아래 설명)
+  async function pauseItem(it, bm, P0, scene) {
+    const an = P0 ? it.at.map(j => P0[j]) : null;
     const ax = an ? an.reduce((t, p) => t + p[0], 0) / an.length : crop.x + crop.w / 2, ay = an ? an.reduce((t, p) => t + p[1], 0) / an.length : crop.y + crop.h / 2;
-    const dur = it.c === 'ok' ? 33 : 48;
+    const dur = it.c === 'ok' ? 36 : 54;
     for (let f = 0; f < dur; f++) {
       const zf = 1 + 0.16 * (1 - Math.pow(1 - Math.min(1, f / 18), 3)), zw = crop.w / zf, zh = crop.h / zf;
       const z = { x: crop.x + (ax - crop.x) * (1 - 1 / zf), y: crop.y + (ay - crop.y) * (1 - 1 / zf), w: zw, h: zh };
@@ -165,7 +145,8 @@ export async function makeVideo(opt) {
         c.fillStyle = GR; rr(c, bx, by, bw, bh, 16); c.fill(); c.fillStyle = BG; c.textBaseline = 'middle'; c.fillText(it.tag, bx + 22, by + bh / 2 + 2); c.textBaseline = 'alphabetic';
         c.restore();
       }
-      chip(VA.x + 28, VA.y + 28, it.scene, 'rgba(11,11,11,.78)', TX, 30);
+      chip(VA.x + 28, VA.y + 28, scene, 'rgba(11,11,11,.78)', TX, 30);
+      { c.font = '800 30px ' + EN; const w0 = c.measureText('PAUSE').width + 36; chip(VA.x + VA.w - 28 - w0, VA.y + 28, 'PAUSE', TX, BG, 30); }
       // 아래 설명 칸
       c.fillStyle = MU; c.font = '800 30px Archivo'; c.fillText(it.no + ' / 15', 44, PY + 50);
       c.fillStyle = TX; c.font = '800 66px ' + KR; c.fillText(it.name, 44, PY + 132);
@@ -179,23 +160,54 @@ export async function makeVideo(opt) {
       await emit();
     }
   }
-  Object.values(stills).forEach(s => s.bm.close());
+
+  // 2) 스윙 재생: 보통 속도 → 느리게 → 장면마다 멈춤
+  const evMap = {};
+  for (const [key, kk] of Object.entries(ix.keys)) { const its = opt.items.filter(it => it.frame === key); if (!its.length) continue; (evMap[kk] = evMap[kk] || { k: kk, keys: [], its: [] }); evMap[kk].keys.push(key); evMap[kk].its.push(...its); }
+  const evs = Object.values(evMap).sort((a, b) => a.k - b.k);
+  const SC = { setup: '준비', load: '체중 모으기', plant: '앞발 착지', xf: '꼬임', contact: '임팩트', finish: '피니시' };
+  async function doEvent(e) { await seek(e.k); const bm = await createImageBitmap(v);
+    for (const it of e.its) await pauseItem(it, bm, lm[e.k], it.scene || SC[e.keys[0]]);
+    bm.close(); }
+  for (const e of evs.filter(e => e.k < st)) await doEvent(e);
+  const tl = { x: 80, y: PY + 210, w: 920 }, TP = k => tl.x + (k - st) / Math.max(1, en - st) * tl.w;
+  const slowFrom = ix.keys.load - 3;
+  for (let k = st; k <= en; k++) {
+    const r = k >= slowFrom ? slowRep : 1;
+    await seek(k); header(); drawFrame(v, crop, 0); skel(lm[k], crop);
+    chip(VA.x + 28, VA.y + 28, phaseOf(k), 'rgba(11,11,11,.78)', TX, 32);
+    if (r > 1) { c.font = '800 30px ' + EN; const t = 'SLOW ×' + r, w = c.measureText(t).width + 36; chip(VA.x + VA.w - 28 - w, VA.y + 28, t, GR, BG, 30); }
+    c.fillStyle = TX; c.font = '800 54px ' + KR; c.fillText('스윙 다시 보기', 44, PY + 90);
+    c.fillStyle = SUB; c.font = '700 30px ' + KR; c.fillText('중요한 순간마다 멈춰서 측정한 수치를 보여 드려요', 44, PY + 140);
+    c.fillStyle = '#FFFFFF22'; rr(c, tl.x, tl.y - 5, tl.w, 10, 5); c.fill();
+    c.fillStyle = GR; rr(c, tl.x, tl.y - 5, Math.max(10, TP(k) - tl.x), 10, 5); c.fill();
+    [[ix.pl, '앞발 착지'], [ix.ci, '임팩트'], [ix.fi, '피니시']].forEach(([kk, t]) => { if (kk < st || kk > en) return; const x = TP(kk), on = k >= kk;
+      c.fillStyle = on ? GR : '#3A3A38'; c.beginPath(); c.arc(x, tl.y, 14, 0, 7); c.fill();
+      c.fillStyle = on ? TX : MU; c.font = '800 28px ' + KR; c.textAlign = 'center'; c.fillText(t, Math.min(OW - 80, Math.max(80, x)), t === '앞발 착지' && TP(ix.ci) - x < 170 ? tl.y - 34 : tl.y + 62); c.textAlign = 'left'; });
+    c.beginPath(); c.arc(TP(k), tl.y, 18, 0, 7); c.fillStyle = TX; c.fill();
+    await emit(r);
+    const e = evMap[k]; if (e && k >= st) await doEvent(e);
+  }
+  for (let f = 0; f < 12; f++) { c.fillStyle = 'rgba(11,11,11,.18)'; c.fillRect(0, 0, OW, OH); await emit(); }
 
   // 4) 한눈에 보기
-  for (let f = 0; f < 90; f++) {
+  for (let f = 0; f < 150; f++) {
     header(); const a = Math.min(1, f / 8); c.globalAlpha = a;
-    c.fillStyle = TX; c.font = '800 70px ' + KR; c.fillText('15가지 한눈에 보기', 44, 260);
-    opt.items.forEach((it, i) => { const col = i % 3, row = Math.floor(i / 3), x = 40 + col * 340, y = 310 + row * 236;
-      c.fillStyle = it.c === 'bad' ? '#2A1211' : it.c === 'mid' ? '#211C0E' : PN; rr(c, x, y, 320, 220, 26); c.fill();
-      c.fillStyle = MU; c.font = '800 24px Archivo'; c.fillText(it.no, x + 26, y + 46);
-      c.fillStyle = TX; c.font = '800 32px ' + KR; c.fillText(it.name, x + 26, y + 92);
-      c.fillStyle = COL[it.c]; c.font = '800 ' + (it.txt ? 40 : 62) + 'px ' + (it.txt ? KR : EN); const t = it.short || it.val; c.fillText(t, x + 24, y + 172);
-      const w2 = c.measureText(t).width; c.font = '800 26px ' + KR; if (!it.txt) c.fillText(it.unit, x + 30 + w2, y + 172);
-      c.fillStyle = COL[it.c]; c.font = '800 24px ' + KR; c.fillText(it.vt, x + 26, y + 206); });
-    if (opt.worst) { c.fillStyle = COL.bad; rr(c, 40, 1520, 1000, 330, 32); c.fill(); c.fillStyle = BG;
-      c.font = '800 32px ' + KR; c.fillText('먼저 고칠 것', 84, 1590); c.font = '800 66px ' + KR; c.fillText(opt.worst.name, 84, 1680);
-      c.font = '700 34px ' + KR; wrap(c, opt.worst.drill, 900).slice(0, 2).forEach((l, i) => c.fillText(l, 84, 1750 + i * 48)); }
-    else { c.fillStyle = GR; rr(c, 40, 1520, 1000, 330, 32); c.fill(); c.fillStyle = BG; c.font = '800 66px ' + KR; c.fillText('15가지 모두 좋아요', 84, 1700); }
+    c.fillStyle = TX; c.font = '800 64px ' + KR; c.fillText('한눈에 보는 요약', 44, 240);
+    [['좋아요', opt.counts.ok, 'ok'], ['조금 아쉬워요', opt.counts.mid, 'mid'], ['개선 필요', opt.counts.bad, 'bad']].forEach(([t, nn, k], i) => { const x = 40 + i * 340;
+      c.fillStyle = PN; rr(c, x, 272, 320, 130, 24); c.fill(); c.fillStyle = SUB; c.font = '800 26px ' + KR; c.fillText(t, x + 24, 316);
+      c.fillStyle = COL[k]; c.font = '800 64px Archivo'; c.fillText(String(nn), x + 24, 384); });
+    opt.items.forEach((it, i) => { const col = i % 3, row = Math.floor(i / 3), x = 40 + col * 340, y = 424 + row * 210;
+      c.fillStyle = it.c === 'bad' ? '#2A1211' : it.c === 'mid' ? '#211C0E' : PN; rr(c, x, y, 320, 196, 24); c.fill();
+      c.fillStyle = MU; c.font = '800 24px Archivo'; c.fillText(it.no, x + 26, y + 42);
+      c.fillStyle = TX; c.font = '800 32px ' + KR; c.fillText(it.name, x + 26, y + 84);
+      c.fillStyle = COL[it.c]; c.font = '800 ' + (it.txt ? 40 : 62) + 'px ' + (it.txt ? KR : EN); const t = it.short || it.val; c.fillText(t, x + 24, y + 152);
+      const w2 = c.measureText(t).width; c.font = '800 26px ' + KR; if (!it.txt) c.fillText(it.unit, x + 30 + w2, y + 152);
+      c.fillStyle = COL[it.c]; c.font = '800 24px ' + KR; c.fillText(it.vt, x + 26, y + 184); });
+    if (opt.worst) { c.fillStyle = COL.bad; rr(c, 40, 1490, 1000, 370, 32); c.fill(); c.fillStyle = BG;
+      c.font = '800 32px ' + KR; c.fillText('먼저 고칠 것', 84, 1560); c.font = '800 66px ' + KR; c.fillText(opt.worst.name, 84, 1650);
+      c.font = '700 34px ' + KR; wrap(c, opt.worst.drill, 900).slice(0, 3).forEach((l, i) => c.fillText(l, 84, 1726 + i * 48)); }
+    else { c.fillStyle = GR; rr(c, 40, 1490, 1000, 370, 32); c.fill(); c.fillStyle = BG; c.font = '800 66px ' + KR; c.fillText('15가지 모두 좋아요', 84, 1700); }
     c.globalAlpha = 1; await emit();
   }
 
