@@ -1566,6 +1566,46 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 @keyframes sxStamp{0%{opacity:0;transform:scale(1.8) rotate(-8deg)}70%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.pnl .r.sx .sx-tr{stroke-dashoffset:0}.pnl .r.sx .sx-pl{opacity:1}.pnl.in .r.sx .sx-tr,.pnl.in .r.sx .sx-pl{animation:none}}
 </style>
+<style id="s4-swing">
+.sw-try{margin-top:18px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:#161616;color:#FFFFFF;border-radius:99px;padding:12px 20px;font:800 15px var(--kr);text-decoration:none;transition:background .2s,color .2s}
+.sw-try span{color:#9BE564}
+.sw-try:hover{background:#9BE564;color:#161616}.sw-try:hover span{color:#161616}
+.sw-try:focus-visible{outline:3px solid #9BE564;outline-offset:3px}
+.pnl .r.sw{gap:12px}
+.sw-body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;flex:1}
+.sw-v{position:relative;padding-top:34px;border-radius:14px;background:linear-gradient(180deg,#1F2A1A,#121212 70%);border:1px solid #FFFFFF14;overflow:hidden;display:flex;align-items:flex-end}
+.sw-ph{position:absolute;left:10px;top:10px;font:800 11px var(--kr);background:#FFD45C;color:#161616;border-radius:6px;padding:3px 8px}
+.sw-fig{width:100%;height:auto;display:block}
+.sw-fig .gd{stroke:#FFFFFF26;stroke-width:4}
+.sw-fig .sk line{stroke:#9BE564;stroke-width:7;stroke-linecap:round}
+.sw-fig .kn{fill:none;stroke:#FFD45C;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+.sw-fig .dt circle{fill:#FFFFFF}
+.sw-fig .h0{fill:none;stroke:#FFFFFFAA;stroke-width:4;stroke-dasharray:8 7}
+.sw-fig .h1{fill:#FF6B6B33;stroke:#FF6B6B;stroke-width:5}
+.sw-fig .ar{stroke:#FF6B6B;stroke-width:5;stroke-linecap:round}
+.sw-fig text{font:800 24px var(--kr)}.sw-fig .tw{fill:#BDBDBD}.sw-fig .tr{fill:#FF6B6B;font:800 30px var(--en)}.sw-fig .ty{fill:#FFD45C;font:800 28px var(--en)}
+.sw-rows{display:flex;flex-direction:column;gap:8px}
+.sw-r{border:1px solid #FFFFFF1f;border-radius:12px;padding:10px 12px}
+.sw-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sw-t b{font:800 14px var(--kr)}
+.sw-t i{font:800 11px var(--kr);font-style:normal;border-radius:99px;padding:2px 8px;background:#9BE56426;color:#9BE564}
+.sw-t i.bad{background:#FF6B6B26;color:#FF6B6B}.sw-t i.mid{background:#FFD45C26;color:#FFD45C}
+.sw-n{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px}
+.sw-n em{font:600 26px/1 var(--en);font-style:normal;letter-spacing:-.03em}.sw-n em small{font:700 13px var(--kr);color:#A3A3A3;margin-left:2px}
+.sw-n span{font:600 11px var(--kr);color:#A3A3A3;text-align:right}.sw-n span b{color:#9BE564}
+.sw-g{position:relative;height:8px;border-radius:4px;background:#2A2A2A;margin:10px 0 4px}
+.sw-g i{position:absolute;top:0;bottom:0;border-radius:4px}
+.sw-g .ok{background:#9BE56455;border:1px solid #9BE564AA}
+.sw-g .gap{top:3px;bottom:auto;height:2px;background:repeating-linear-gradient(90deg,#FF6B6B 0 5px,transparent 5px 8px)}
+.sw-g .me{top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#FFFFFF}
+.sw-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}
+.sw-seg span{text-align:center;font:700 11px var(--kr);border-radius:6px;padding:5px 0;background:#2A2A2A;color:#8A8A8A}
+.sw-seg .g{border:1px solid #9BE564AA;color:#9BE564}.sw-seg .me{background:#FFFFFF;color:#161616}
+.sw-dr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#9BE5641a;border:1px solid #9BE56455;border-radius:12px;padding:10px 14px}
+.sw-dr span{font:700 12px var(--kr);color:#9BE564}.sw-dr b{font:800 15px var(--kr)}.sw-dr small{font:600 12px var(--kr);color:#A3A3A3}
+@media (max-width:900px){.sw-body{grid-template-columns:1fr}.sw-fig{max-width:300px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.sw-try{transition:none}}
+</style>
 <style id="s4-compare">
 .pnl .r.cx .cx-p b,.pnl .r.cx .cx-p span,.pnl .r.cx .cx-sum em,.pnl .r.cx .cx-sum span{margin:0;width:auto;height:auto;background:none;transform:none;line-height:1.1}
 .pnl .r.cx{background:#121212;gap:14px}
@@ -1834,8 +1874,8 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <div class="head">
 <span class="k">(04)</span>
 <h2 id="s4-h">우리 팀 홈페이지에<br>생기는 것들</h2>
-<p>기능 10가지, 링크 하나. 프로 구단 홈페이지처럼 우리 팀의 모든 기록과 이야기가 한곳에 모여요.</p>
-<nav class="idx" aria-label="기능 바로가기"><a href="#f-home">01 Home</a><a href="#f-players">02 Players</a><a href="#f-ranking">03 Ranking</a><a href="#f-compare">04 Compare</a><a href="#f-spray">05 Spray</a><a href="#f-locker">06 Locker</a><a href="#f-goals">07 Goals</a><a href="#f-games">08 Games</a><a href="#f-rival">09 Rival</a><a href="#f-history">10 History</a></nav>
+<p>기능 11가지, 링크 하나. 프로 구단 홈페이지처럼 우리 팀의 모든 기록과 이야기가 한곳에 모여요.</p>
+<nav class="idx" aria-label="기능 바로가기"><a href="#f-home">01 Home</a><a href="#f-players">02 Players</a><a href="#f-ranking">03 Ranking</a><a href="#f-compare">04 Compare</a><a href="#f-spray">05 Spray</a><a href="#f-locker">06 Locker</a><a href="#f-goals">07 Goals</a><a href="#f-games">08 Games</a><a href="#f-rival">09 Rival</a><a href="#f-history">10 History</a><a href="#f-swing">11 Swing</a></nav>
 </div>
 <div class="stk">
 <article class="pnl" id="f-home" style="--i:0">
@@ -1928,6 +1968,30 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 </div>
 <div class="tcard" id="tcard" aria-live="polite"></div>
 </div>
+</div>
+</article>
+<article class="pnl new" id="f-swing" style="--i:10">
+<div class="l"><div class="top"><span>11</span><span class="tg">NEW</span></div>
+<p class="w" lang="en">Swing</p><h3>스윙 분석</h3><p class="d">폰으로 찍은 스윙 영상 하나면 돼요. 머리 이동, 앞무릎 각도, 체중 이동 같은 타격 자세 8가지를 이상적인 범위와 비교해요. 문제가 보이는 순간은 슬로 화면에서 멈춰 짚어 주고, 맞는 연습 방법까지 알려줘요.</p><ul><li>타격 자세 8가지</li><li>이상적인 범위와 비교</li><li>추천 연습</li></ul>
+<a class="sw-try" href="swing/" target="_blank" rel="noopener">내 스윙 1회 무료 체험<span aria-hidden="true">↗</span></a></div>
+<div class="r sw">
+<div class="ui-t"><b>한도겸 · 스윙 분석</b><span>2026.11.29</span></div>
+<div class="sw-body">
+<div class="sw-v"><span class="sw-ph">임팩트 · 슬로 ×4</span><svg class="sw-fig" viewBox="20 -40 440 640" role="img" aria-label="임팩트 순간 자세: 머리가 준비 자세보다 앞으로 나간 모습">
+<line class="gd" x1="20" y1="583" x2="420" y2="583"/>
+<g class="sk"><line x1="284" y1="107" x2="167" y2="159"/><line x1="284" y1="107" x2="291" y2="167"/><line x1="291" y1="167" x2="230" y2="218"/><line x1="167" y1="159" x2="205" y2="241"/><line x1="205" y1="241" x2="276" y2="189"/><line x1="284" y1="107" x2="288" y2="347"/><line x1="167" y1="159" x2="224" y2="376"/><line x1="288" y1="347" x2="224" y2="376"/><line x1="288" y1="347" x2="372" y2="431"/><line x1="224" y1="376" x2="217" y2="512"/><line x1="217" y1="512" x2="68" y2="565"/></g><polyline class="kn" points="288,347 372,431 387,558"/><g class="dt"><circle cx="284" cy="107" r="6"/><circle cx="167" cy="159" r="6"/><circle cx="291" cy="167" r="6"/><circle cx="205" cy="241" r="6"/><circle cx="230" cy="218" r="6"/><circle cx="276" cy="189" r="6"/><circle cx="288" cy="347" r="6"/><circle cx="224" cy="376" r="6"/><circle cx="372" cy="431" r="6"/><circle cx="217" cy="512" r="6"/><circle cx="387" cy="558" r="6"/><circle cx="68" cy="565" r="6"/></g>
+<circle class="h0" cx="192" cy="49" r="26"/><circle class="h1" cx="246" cy="103" r="26"/>
+<path class="ar" d="M208 65 L228 85"/>
+<text class="tw" x="56" y="13">준비 자세</text><text class="tr" x="280" y="95">+33%</text>
+<text class="ty" x="252" y="479">159°</text>
+</svg></div>
+<div class="sw-rows">
+<div class="sw-r"><div class="sw-t"><b>머리 이동</b><i class="bad">개선 필요</i></div><div class="sw-n"><em>33<small>%</small></em><span>이상적인 범위 <b>20% 이내</b></span></div><div class="sw-g"><i class="ok" style="left:0;width:40%"></i><i class="gap" style="left:40%;width:26%"></i><i class="me" style="left:66%"></i></div></div>
+<div class="sw-r"><div class="sw-t"><b>앞무릎</b><i>좋아요</i></div><div class="sw-n"><em>159<small>°</small></em><span>이상적인 범위 <b>150~175°</b></span></div><div class="sw-g"><i class="ok" style="left:50%;width:41.7%"></i><i class="me" style="left:65%"></i></div></div>
+<div class="sw-r"><div class="sw-t"><b>체중 옮기기</b><i>좋아요</i></div><div class="sw-n"><em>31 → 58<small>%</small></em><span>뒷발 0% · 앞발 100%</span></div></div>
+<div class="sw-r"><div class="sw-t"><b>회전 순서</b><i class="mid">조금 아쉬워요</i></div><div class="sw-seg"><span class="g">골반 먼저</span><span class="me">거의 동시</span><span>어깨 먼저</span></div></div>
+</div></div>
+<div class="sw-dr"><span>먼저 해볼 연습</span><b>공 자리 보기 티배팅</b><small>하루 30개</small></div>
 </div>
 </article>
 </div>
