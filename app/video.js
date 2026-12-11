@@ -131,7 +131,7 @@ export async function makeVideo(opt) {
     for (let f = 0; f < dur; f++) {
       const zf = 1 + 0.16 * (1 - Math.pow(1 - Math.min(1, f / 18), 3)), zw = crop.w / zf, zh = crop.h / zf;
       const z = { x: crop.x + (ax - crop.x) * (1 - 1 / zf), y: crop.y + (ay - crop.y) * (1 - 1 / zf), w: zw, h: zh };
-      header(); drawFrame(s.bm, z, 0.25);
+      header(); drawFrame(bm, z, 0.25);
       const P = skel(P0, z, 0.55);
       if (P) {
         c.save(); c.beginPath(); c.rect(VA.x, VA.y, VA.w, VA.h); c.clip();
