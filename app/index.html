@@ -8,7 +8,12 @@
 <meta name="theme-color" content="#0B0B0B">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="../favicon-180.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이닝로그">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
@@ -343,6 +348,17 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .sl .grc canvas{display:block}
 .sl .rf{margin:28px 0 0;padding-left:34px;font:600 24px/1.5 var(--kr);color:#D9D9D2}
 .sl .rf li{margin-bottom:16px}
+.inst{border:1px solid #FFFFFF40;background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:800 14px var(--kr);cursor:pointer;display:flex;align-items:center;gap:6px}
+.inst svg{width:16px;height:16px}
+.inst:focus-visible,.idlg button:focus-visible{outline:2px solid var(--lemon);outline-offset:2px}
+.idlg{border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:22px;max-width:min(420px,92vw)}
+.idlg::backdrop{background:#000000B3}
+.idlg h2{margin-bottom:12px}
+.idlg ol{margin:0;padding-left:20px;display:grid;gap:8px;font-weight:600}
+.idlg ol b{color:var(--lemon)}
+.idlg p{color:var(--sub);font-size:14px;margin:12px 0 0}
+.idlg .btn{margin-top:16px}
+.plink{display:block;text-align:center;margin-top:18px;color:var(--mute);font-size:13px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
 </style>
@@ -351,7 +367,9 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <div class="wrap">
 <header class="top">
 <a class="logo" href="../" aria-label="이닝로그 홈으로"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg></a>
+<button class="inst" type="button" id="instBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>앱 설치</button>
 </header>
+<dialog class="idlg" id="instDlg" aria-labelledby="instH"><h2 id="instH">홈 화면에 앱 추가하기</h2><div id="instTx"></div><button class="btn" type="button" id="instClose">확인</button></dialog>
 
 <main>
 <!-- 분석하기 -->
@@ -379,6 +397,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <label class="btn" id="pick" tabindex="0" role="button">스윙 영상 고르기<input type="file" id="file" accept="video/*" hidden></label>
 <p class="note">20초 이하 영상 · 분석은 30초~1분쯤 걸려요</p>
 <div class="err" id="err" hidden></div>
+<a class="plink" href="privacy.html">개인정보 처리방침</a>
 </section>
 
 <!-- 분석 중 -->
@@ -827,6 +846,19 @@ function renderCmp(bid,aid){const l=load();cancelAnimationFrame(anim);
       if(t-t0<D*6)anim=requestAnimationFrame(step);else draw()};
     anim=requestAnimationFrame(step)})}
 function bindSel(){$('selB').addEventListener('change',()=>renderCmp($('selB').value,$('selA').value));$('selA').addEventListener('change',()=>renderCmp($('selB').value,$('selA').value))}
+
+/* ---------- 홈 화면에 추가 ---------- */
+(()=>{const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if(standalone)return;const btn=$('instBtn'),dlg=$('instDlg'),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false});
+  addEventListener('appinstalled',()=>{btn.hidden=true;ev=null});
+  if(ios||/Android/.test(ua))btn.hidden=false;
+  btn.addEventListener('click',async()=>{if(ev){ev.prompt();const r=await ev.userChoice;if(r.outcome==='accepted')btn.hidden=true;ev=null;return}
+    $('instTx').innerHTML=ios?'<ol><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위쪽 화살표)을 눌러요.</li><li>목록을 내려서 <b>홈 화면에 추가</b>를 눌러요.</li><li>오른쪽 위 <b>추가</b>를 누르면 끝이에요.</li></ol><p>카카오톡이나 인스타그램 안에서 열었다면, 먼저 사파리로 열어 주세요.</p>'
+      :'<ol><li>크롬 오른쪽 위 <b>점 3개 메뉴</b>를 눌러요.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요.</li><li><b>설치</b>를 누르면 끝이에요.</li></ol><p>카카오톡이나 인스타그램 안에서 열었다면, 먼저 크롬으로 열어 주세요.</p>';
+    dlg.showModal()});
+  $('instClose').addEventListener('click',()=>dlg.close())})();
 </script>
 </body>
 </html>
