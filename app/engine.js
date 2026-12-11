@@ -188,7 +188,7 @@ export function analyze(F0, W, H, opt = {}) {
   return {
     ci, pl, si, fi, lead: lead3, side: lead, m, keys, slow, dt: DT,
     swing: r10((ci - si) * DT), tHit: r2(tHit),
-    seqT: { p: r2(tp.t - tHit), s: r2(ts.t - tHit) },
+    seqT: { pl: r2(pl * DT - tHit), p: r2(tp.t - tHit), s: r2(ts.t - tHit) },
     poses: Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, poseAt(v)])),
     headPlant, rot: { p: rotP.map(r1), s: rotS.map(r1) },
   };
