@@ -169,12 +169,24 @@ async function getLandmarker(){
   return landmarker}
 
 const once=(el,ev,ms)=>new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;el.removeEventListener(ev,f);r(true)}};el.addEventListener(ev,f);if(ms)setTimeout(()=>{if(!done){done=true;el.removeEventListener(ev,f);r(false)}},ms)});
+// 아이폰 사파리는 재생을 한 번 시작해야 영상 내용을 읽어요. 그래서 열 때 잠깐 재생했다가 멈춰요.
+const openVid=(v,src,ms=20000)=>new Promise(res=>{v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
+  const E=['loadedmetadata','loadeddata','canplay','error'];let fin=false,t=null;
+  const done=x=>{if(fin)return;fin=true;clearTimeout(t);E.forEach(e=>v.removeEventListener(e,h));try{v.pause()}catch(e){}res(x)};
+  const h=e=>{if(e.type==='error')return done({ok:false,code:v.error?v.error.code:0});
+    if(e.type==='loadedmetadata'&&v.readyState<2){const p=v.play();if(p&&p.then)p.then(()=>v.pause()).catch(()=>{});return}
+    if(v.videoWidth&&v.readyState>=2)done({ok:true})};
+  E.forEach(e=>v.addEventListener(e,h));t=setTimeout(()=>done({ok:!!(v.videoWidth&&v.readyState>=2),code:-1}),ms);v.src=src;v.load()});
+const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\//i.test(navigator.userAgent);
+function openMsg(r){if(inApp)return '카카오톡 · 인스타그램 안에서는 영상을 열 수 없을 때가 있어요. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 다시 해 주세요.';
+  if(r.code===4||r.code===3)return '이 브라우저에서 읽을 수 없는 영상 형식이에요. 아이폰은 사파리, 안드로이드는 크롬에서 다시 해 주세요. 그래도 안 되면 카메라 설정에서 HDR 영상을 끄고 찍어 주세요.';
+  return '영상을 여는 데 시간이 너무 오래 걸렸어요. 20초 이하 영상으로 다시 해 주세요. 그래도 안 되면 사파리(아이폰)나 크롬(안드로이드)에서 해 주세요.'}
+
 
 async function run(file){
   $('err').hidden=true;show('v-run');prog(0,'영상 여는 중');scrollTo(0,0);
-  const v=$('vid');v.src=URL.createObjectURL(file);
-  const ok=await once(v,'loadeddata',15000);
-  if(!ok||!v.videoWidth)return fail('이 영상은 열 수 없어요. 휴대폰 기본 카메라로 찍은 영상으로 다시 해 주세요.');
+  const v=$('vid'),or=await openVid(v,URL.createObjectURL(file));
+  if(!or.ok)return fail(openMsg(or));
   if(v.duration>MAXD+.5)return fail('영상이 '+Math.round(v.duration)+'초예요. 스윙 한 번만 나오게 20초 이하로 잘라서 올려 주세요.');
   const W=v.videoWidth,H=v.videoHeight,ov=$('ov');ov.width=W;ov.height=H;const ctx=ov.getContext('2d');
   $('runMsg').textContent='분석 도구를 준비하고 있어요. 처음 한 번은 조금 걸려요.';

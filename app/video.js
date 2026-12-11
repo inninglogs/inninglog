@@ -47,8 +47,12 @@ export async function makeVideo(opt) {
   const cfg = await pickCodec(); if (!cfg) throw new Error('codec');
   await Promise.all(['800 40px ' + KR, '800 40px Archivo', '700 40px "Chakra Petch"'].map(f => document.fonts.load(f).catch(() => null)));
   const cv = document.createElement('canvas'); cv.width = OW; cv.height = OH; const c = cv.getContext('2d');
-  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(opt.file);
-  if (!await once(v, 'loadeddata', 15000)) throw new Error('video');
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+  { const ok = await new Promise(res => { let fin = false; const E = ['loadedmetadata', 'loadeddata', 'canplay', 'error'];
+    const done = x => { if (fin) return; fin = true; clearTimeout(t); E.forEach(e => v.removeEventListener(e, h)); try { v.pause(); } catch (e) {} res(x); };
+    const h = e => { if (e.type === 'error') return done(false); if (e.type === 'loadedmetadata' && v.readyState < 2) { const p = v.play(); if (p && p.then) p.then(() => v.pause()).catch(() => {}); return; } if (v.videoWidth && v.readyState >= 2) done(true); };
+    E.forEach(e => v.addEventListener(e, h)); const t = setTimeout(() => done(!!(v.videoWidth && v.readyState >= 2)), 20000); v.src = URL.createObjectURL(opt.file); v.load(); });
+    if (!ok) throw new Error('video'); }
   const { lm, ix, sfps } = opt, n = lm.length;
   const seek = async k => { v.currentTime = Math.min(v.duration - 0.01, (k + 0.5) / sfps); await once(v, 'seeked', 3000); };
 
