@@ -59,7 +59,8 @@ export async function makeVideo(opt) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (let k = st; k <= en; k++) { const p = lm[k]; if (!p) continue; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } }
   if (x0 > x1) { x0 = 0; y0 = 0; x1 = opt.W; y1 = opt.H; }
-  const asp = VA.w / VA.h; let sh = (y1 - y0) * 1.25, sw = sh * asp; if (sw < (x1 - x0) * 1.2) { sw = (x1 - x0) * 1.2; sh = sw / asp; }
+  const asp = VA.w / VA.h; let sh = (y1 - y0) * 1.6, sw = sh * asp; if (sw < (x1 - x0) * 1.5) { sw = (x1 - x0) * 1.5; sh = sw / asp; }
+  if (sw > opt.W) { sw = opt.W; sh = sw / asp; } if (sh > opt.H * 1.1) { sh = opt.H * 1.1; sw = sh * asp; }
   const scx = (x0 + x1) / 2, scy = (y0 + y1) / 2 - (y1 - y0) * 0.02;
   const crop = { x: scx - sw / 2, y: scy - sh / 2, w: sw, h: sh };
 
@@ -161,7 +162,7 @@ export async function makeVideo(opt) {
     const ax = an ? an.reduce((t, p) => t + p[0], 0) / an.length : crop.x + crop.w / 2, ay = an ? an.reduce((t, p) => t + p[1], 0) / an.length : crop.y + crop.h / 2;
     const dur = it.c === 'ok' ? 66 : 90;
     for (let f = 0; f < dur; f++) {
-      const zf = 1 + 0.16 * (1 - Math.pow(1 - Math.min(1, f / 18), 3)), zw = crop.w / zf, zh = crop.h / zf;
+      const zf = 1 + 0.08 * (1 - Math.pow(1 - Math.min(1, f / 18), 3)), zw = crop.w / zf, zh = crop.h / zf;
       const z = { x: crop.x + (ax - crop.x) * (1 - 1 / zf), y: crop.y + (ay - crop.y) * (1 - 1 / zf), w: zw, h: zh };
       header(); drawFrame(bm, z, 0.25);
       const P = skel(P0, z, 0.55);
