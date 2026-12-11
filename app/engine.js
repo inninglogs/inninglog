@@ -1,0 +1,195 @@
+// 이닝로그 타격 분석 엔진 · 15가지 측정
+// F: 프레임 배열 {img:[[x,y]..33], vis:[..], w:[[x,y,z]..]} (영상 시간 기준 초당 30장)
+// opt.slow: 슬로모션 배속 (1 = 일반 영상, 4 = 1/4배속, 8 = 1/8배속)
+
+export const SAMPLE_FPS = 30;
+
+const PAIRS = [[1,4],[2,5],[3,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17,18],[19,20],[21,22],[23,24],[25,26],[27,28],[29,30],[31,32]];
+
+function swapPairs(f) {
+  const g = { img: f.img.slice(), vis: f.vis.slice(), w: f.w.slice() };
+  for (const [a, b] of PAIRS) for (const k of ['img', 'vis', 'w']) { const t = g[k][a]; g[k][a] = g[k][b]; g[k][b] = t; }
+  return g;
+}
+
+// 왼쪽·오른쪽이 바뀌어 잡힌 장면 바로잡기 (앞 장면과 이어지게)
+function fixSides(F) {
+  const J = [11, 12, 13, 14, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+  const cost = (a, b) => J.reduce((s, j) => s + Math.hypot(a.img[j][0] - b.img[j][0], a.img[j][1] - b.img[j][1]), 0);
+  for (let i = 1; i < F.length; i++) {
+    const p = F[i - 1], s = swapPairs(F[i]);
+    if (cost(s, p) < cost(F[i], p) * 0.8) F[i] = s;
+  }
+}
+
+const wrap = a => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };
+
+// 촘촘한 곡선 (Catmull-Rom) 으로 사진 사이를 메워요
+function spline(ys, step) {
+  const out = [], n = ys.length;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = ys[Math.max(0, i - 1)], p1 = ys[i], p2 = ys[i + 1], p3 = ys[Math.min(n - 1, i + 2)];
+    for (let k = 0; k < step; k++) {
+      const t = k / step, t2 = t * t, t3 = t2 * t;
+      out.push(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3));
+    }
+  }
+  out.push(ys[n - 1]);
+  return out;
+}
+
+export function analyze(F0, W, H, opt = {}) {
+  const slow = opt.slow || 1;
+  const DT = 1 / (SAMPLE_FPS * slow);          // 사진 한 장 사이 실제 시간(초)
+  const n = F0.length, got = F0.filter(Boolean).length;
+  if (n < 15) return { error: '영상이 너무 짧아요. 준비 자세부터 스윙이 끝날 때까지 담아 주세요.' };
+  if (got < n * 0.6) return { error: '몸이 잘 보이지 않는 장면이 많아요. 머리부터 발끝까지 다 나오게 옆에서 다시 찍어 주세요.' };
+  const F = F0.slice();
+  for (let i = 0; i < n; i++) if (!F[i]) { let j = i - 1; while (j >= 0 && !F[j]) j--; let k = i + 1; while (k < n && !F[k]) k++; F[i] = F[j >= 0 ? j : k]; }
+  fixSides(F);
+
+  const med = (get, k = 5) => { const h = k >> 1; return F.map((_, i) => { const w = []; for (let j = i - h; j <= i + h; j++) w.push(get(F[Math.max(0, Math.min(n - 1, j))])); w.sort((a, b) => a - b); return w[h]; }); };
+  const I = [...Array(33)].map((_, j) => [med(f => f.img[j][0]), med(f => f.img[j][1])]);
+  const Wd = [...Array(33)].map((_, j) => [0, 1, 2].map(d => med(f => f.w[j][d], 5)));
+  const pt = (j, k) => [I[j][0][k], I[j][1][k]], wp = (j, k) => [Wd[j][0][k], Wd[j][1][k], Wd[j][2][k]];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const clampK = k => Math.max(0, Math.min(n - 1, k));
+  const vis = F.reduce((s, f) => s + [0, 11, 12, 23, 24, 25, 26, 27, 28].reduce((a, j) => a + f.vis[j], 0) / 9, 0) / n;
+  if (vis < 0.45) return { error: '관절이 잘 보이지 않아요. 밝은 곳에서, 몸 전체가 나오게 옆에서 다시 찍어 주세요.' };
+  const torso = k => dist(mid(pt(11, k), pt(12, k)), mid(pt(23, k), pt(24, k)));
+  const ang3 = (a, b, c) => { const u = a.map((x, i) => x - b[i]), w = c.map((x, i) => x - b[i]); return Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / Math.hypot(...u) / Math.hypot(...w)))) * 180 / Math.PI; };
+  const medOf = arr => { const s = arr.slice().sort((a, b) => a - b); return s[s.length >> 1]; };
+
+  // ---- 임팩트: 손이 가장 빠른 순간 다음 장 ----
+  const hand = k => mid(pt(15, k), pt(16, k));
+  let sp = [0]; for (let k = 1; k < n; k++) sp.push(dist(hand(k), hand(k - 1)) / DT);
+  sp = sp.map((_, k) => { let s = 0, c = 0; for (let j = k - 2; j <= k + 2; j++) if (j >= 0 && j < n) { s += sp[j]; c++; } return s / c; });
+  let pk = 0; for (let k = 3; k < n - 1; k++) if (sp[k] > sp[pk]) pk = k;
+  const ci = Math.min(n - 1, pk + 1);
+  if (ci < 6) return { error: '스윙 전 준비 자세가 거의 없어요. 준비 자세부터 1~2초 더 담아 주세요.' };
+  let si = pk; while (si > 0 && sp[si] > sp[pk] * 0.25) si--;
+
+  // ---- 준비 구간 ----
+  const sEnd = Math.max(3, Math.min(12, Math.floor(ci / 3))), S = [...Array(sEnd)].map((_, i) => i);
+  const avg = f => S.reduce((a, k) => a + f(k), 0) / S.length;
+  const T0 = medOf(S.map(torso));
+
+  // ---- 앞발: 더 많이 움직인 발목 ----
+  const mv = j => Math.abs(pt(j, ci)[0] - avg(k => pt(j, k)[0]));
+  let lead = mv(27) >= mv(28) ? 'L' : 'R';
+  if (Math.max(mv(27), mv(28)) < T0 * 0.12) { const hv = hand(ci)[0] - hand(Math.max(0, ci - 3))[0]; lead = (pt(27, ci)[0] > pt(28, ci)[0]) === (hv > 0) ? 'L' : 'R'; }
+  const L = lead === 'L'
+    ? { a: 27, k: 25, h: 23, s: 11, e: 13, w: 15, ba: 28, bk: 26, bh: 24, bs: 12, be: 14, bw: 16, bheel: 30, btoe: 32 }
+    : { a: 28, k: 26, h: 24, s: 12, e: 14, w: 16, ba: 27, bk: 25, bh: 23, bs: 11, be: 13, bw: 15, bheel: 29, btoe: 31 };
+
+  // ---- 앞발 착지 ----
+  const asp = [0]; for (let k = 1; k < n; k++) asp.push(dist(pt(L.a, k), pt(L.a, k - 1)) / DT / T0);
+  let pl = si; for (let k = ci; k > sEnd; k--) { if (asp[k] > 0.6) { pl = Math.min(ci - 1, k + 1); break; } }
+  if (pl > ci - 1) pl = ci - 1;
+
+  // ---- 체중 (0 = 뒷발, 100 = 앞발) ----
+  const frac = (k, r) => { const b = pt(L.ba, r)[0], f = pt(L.a, r)[0], hc = mid(pt(23, k), pt(24, k))[0]; return (hc - b) / (f - b) * 100; };
+  const wSet = avg(k => frac(k, k)); let wLoad = wSet, ldk = 0;
+  for (let k = sEnd; k <= pl; k++) { const v = frac(k, Math.min(k, pl)); if (v < wLoad) { wLoad = v; ldk = k; } }
+  const wHit = frac(ci, pl);
+
+  // ---- 피니시 장면 ----
+  const fi = clampK(ci + Math.round(0.5 / DT));
+  const finShort = (fi - ci) * DT < 0.3;
+
+  // ---- 회전 각도 (골반 · 어깨) ----
+  const yawRaw = (a, b, k) => Math.atan2(wp(b, k)[2] - wp(a, k)[2], wp(b, k)[0] - wp(a, k)[0]) * 180 / Math.PI;
+  const P = [], Sh = [];
+  for (let k = 0; k < n; k++) {
+    let p = yawRaw(L.h, L.bh, k), s = yawRaw(L.s, L.bs, k);
+    if (k > 0) {
+      // 앞뒤가 뒤집혀 잡힌 장면은 거울 각도로 바로잡아요
+      const pp = P[k - 1], ps = Sh[k - 1];
+      const keep = Math.abs(wrap(p - pp)) + Math.abs(wrap(s - ps)), flip = Math.abs(wrap(-p - pp)) + Math.abs(wrap(-s - ps));
+      if (flip < keep * 0.7) { p = -p; s = -s; }
+      p = pp + wrap(p - pp); s = ps + wrap(s - ps);
+    }
+    P.push(p); Sh.push(s);
+  }
+  const sm3 = a => a.map((_, i) => (a[clampK(i - 1)] + a[i] + a[clampK(i + 1)]) / 3);
+  const Ps = sm3(P), Ss = sm3(Sh);
+  // 회전 방향 = 준비 → 임팩트 사이 골반이 돈 방향
+  const dirSign = Math.sign((Ps[ci] - avg(k => Ps[k])) + (Ss[ci] - avg(k => Ss[k]))) || 1;
+  const rotP = Ps.map(x => (x - avg(k => Ps[k])) * dirSign), rotS = Ss.map(x => (x - avg(k => Ss[k])) * dirSign);
+
+  // 회전 순서: 곡선으로 메워 가장 빨리 도는 순간 찾기
+  const STEP = slow >= 4 ? 4 : 20;          // 일반 영상은 사진 사이를 20칸으로 메워요
+  const w0 = clampK(pl - Math.round(0.15 / DT)), w1 = clampK(ci + Math.max(1, Math.round(0.05 / DT)));
+  const peakT = arr => {
+    const seg = arr.slice(w0, w1 + 1), sp2 = spline(seg, STEP), dt2 = DT / STEP;
+    let best = 1, bv = -1e9; for (let i = 1; i < sp2.length; i++) { const v = (sp2[i] - sp2[i - 1]) / dt2; if (v > bv) { bv = v; best = i; } }
+    return { t: (w0 + (best - 0.5) / STEP) * DT, v: bv };
+  };
+  const tp = peakT(rotP), ts = peakT(rotS);
+  const g1 = ts.t - tp.t;
+  const tHit = ci * DT;
+
+  // 꼬임: 착지 앞뒤에서 어깨가 골반보다 덜 돈 정도
+  let xf = 0, xfk = pl;
+  for (let k = Math.min(ldk, pl); k <= ci; k++) { const d = rotP[k] - rotS[k]; if (d > xf) { xf = d; xfk = k; } }
+
+  // ---- 1 준비 자세: 두 무릎 각도 ----
+  const kneeAt = (h, kk, a, k) => ang3(wp(h, k), wp(kk, k), wp(a, k));
+  const ready = avg(k => (kneeAt(23, 25, 27, k) + kneeAt(24, 26, 28, k)) / 2);
+  // 2 스탠스
+  const stance = avg(k => d3(wp(27, k), wp(28, k))) / avg(k => d3(wp(11, k), wp(12, k)));
+  // 4 보폭
+  const stride = dist(pt(L.a, pl), [avg(k => pt(L.a, k)[0]), avg(k => pt(L.a, k)[1])]) / T0 * 100;
+  // 5 앞어깨 열림: 준비 → 착지까지 어깨가 먼저 돈 각도
+  const shOpen = rotS[pl] - rotS[Math.min(ldk, pl)];
+  // 7 뒷팔꿈치: 착지 때 각도
+  const elbow = medOf([pl - 1, pl, pl + 1].map(clampK).map(k => ang3(wp(L.bs, k), wp(L.be, k), wp(L.bw, k))));
+  // 9 머리 이동
+  const headPlant = pt(0, pl), head = dist(pt(0, ci), headPlant) / T0 * 100;
+  const headSet = dist(pt(0, ci), [avg(k => pt(0, k)[0]), avg(k => pt(0, k)[1])]) / T0 * 100;
+  // 10 앞무릎
+  const knee = medOf([ci, ci + 1, ci + 2].map(clampK).map(k => kneeAt(L.h, L.k, L.a, k)));
+  // 12 몸 높이 변화: 골반 중심 (+ 낮아짐)
+  const hipY = k => mid(pt(23, k), pt(24, k))[1];
+  const drop = (hipY(ci) - avg(hipY)) / T0 * 100;
+  // 13 앞팔 펴짐
+  const arm = Math.max(...[ci - 1, ci, ci + 1, ci + 2].map(clampK).map(k => ang3(wp(L.s, k), wp(L.e, k), wp(L.w, k))));
+  // 14 뒷발 회전: 임팩트 직후 뒤꿈치가 들린 높이 (몸통 길이 대비)
+  const heelY = k => pt(L.bheel, k)[1];
+  const foot = Math.max(0, (avg(heelY) - Math.min(...[ci, ci + 1, ci + 2, ci + 3].map(clampK).map(heelY))) / T0 * 100);
+  // 15 피니시 균형: 머리가 두 발 사이 어디에 있나
+  const finish = (() => { const b = pt(L.ba, fi)[0], f = pt(L.a, fi)[0]; return (pt(0, fi)[0] - b) / (f - b) * 100; })();
+
+  const r1 = x => Math.round(x), r10 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
+  const judge = (v, lo, hi) => { if (v >= lo && v <= hi) return 'ok'; const g = v < lo ? lo - v : v - hi; return g <= (hi - lo) * 0.3 + 1e-9 ? 'mid' : 'bad'; };
+  const loadAmt = wSet - wLoad, wtAmt = wHit - wLoad;
+  const seqC = g1 >= 0.008 ? 'ok' : g1 > -0.008 ? 'mid' : 'bad';
+  const m = {
+    ready: { v: r1(ready), c: judge(r1(ready), 140, 165) },
+    stance: { v: r10(stance), c: judge(r10(stance), 1.6, 2.4) },
+    load: { a: r1(wSet), b: r1(wLoad), v: r1(loadAmt), c: loadAmt >= 5 ? 'ok' : loadAmt >= 2 ? 'mid' : 'bad' },
+    stride: { v: r1(stride), t: r2((ci - pl) * DT), c: judge(r1(stride), 20, 50) },
+    shoulder: { v: Math.max(0, r1(shOpen)), c: judge(Math.max(0, r1(shOpen)), 0, 15) },
+    xfactor: { v: r1(xf), c: judge(r1(xf), 10, 40), acc: slow < 4 },
+    elbow: { v: r1(elbow), c: judge(r1(elbow), 70, 110) },
+    seq: { g1: r2(g1), v: r2(g1), c: seqC, acc: slow < 4 },
+    head: { v: r1(head), set: r1(headSet), c: judge(r1(head), 0, 20) },
+    knee: { v: r1(knee), c: judge(r1(knee), 150, 175) },
+    wt: { a: r1(wLoad), b: r1(wHit), v: r1(wtAmt), c: wtAmt >= 10 ? 'ok' : wtAmt >= 5 ? 'mid' : 'bad' },
+    height: { v: r1(drop), c: judge(r1(drop), -5, 12) },
+    arm: { v: r1(arm), c: judge(r1(arm), 135, 170) },
+    foot: { v: r1(foot), c: judge(r1(foot), 10, 45) },
+    finish: { v: r1(finish), short: finShort, c: judge(r1(finish), 40, 105) },
+  };
+  const poseAt = k => [...Array(33)].map((_, j) => pt(j, clampK(k)));
+  const keys = { setup: Math.floor(sEnd / 2), load: ldk || Math.floor(sEnd / 2), plant: pl, xf: xfk, contact: ci, finish: fi };
+  const lead3 = { a: L.a, k: L.k, h: L.h, s: L.s, e: L.e, w: L.w, ba: L.ba, bs: L.bs, be: L.be, bw: L.bw, bheel: L.bheel, btoe: L.btoe };
+  return {
+    ci, pl, si, fi, lead: lead3, side: lead, m, keys, slow, dt: DT,
+    swing: r10((ci - si) * DT), tHit: r2(tHit),
+    seqT: { p: r2(tp.t - tHit), s: r2(ts.t - tHit) },
+    poses: Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, poseAt(v)])),
+    headPlant, rot: { p: rotP.map(r1), s: rotS.map(r1) },
+  };
+}
