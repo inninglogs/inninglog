@@ -852,7 +852,7 @@ function itemHTML(rec,i){const it=ITEMS[i],x=rec.res.m[it.key];
     (viz?'<div class="t">'+viz+'</div>':'')+
     (it.acc&&x.acc?'<div class="t accn"><b>정확도 보통</b>'+ACC_NOTE.replace('정확도 보통 · ','')+(it.key==='seq'?' 시간은 임팩트 기준이에요.':'')+'</div>':'')+
     '<div class="t sec res"><h3>내 결과</h3><p>'+it.tip(x)+'</p></div>'+
-    '<div class="t pic"><canvas id="itC"></canvas><p>'+FRAME_NAME[it.frame]+' 장면 · 노란 선이 측정한 부위예요'+(it.key==='head'?' · 흰 점선은 앞발 디딜 때 머리':'')+'</p></div>'+
+    '<div class="t pic"><canvas id="itC"></canvas><p>'+FRAME_NAME[it.frame]+' 장면 · 굵은 선이 측정한 부위예요'+(it.key==='head'?' · 흰 점선은 앞발 디딜 때 머리':'')+'</p></div>'+
     '<div class="t sec"><h3>무엇을 측정했나요</h3><p>'+it.how+'</p></div>'+
     '<div class="t sec"><h3>왜 중요한가요</h3><p>'+it.why+'</p></div>'+
     '<div class="t dr"><small>'+((x.c==='ok'||x.c==='ref')?'유지 연습':'이렇게 연습해요')+'</small><b>'+it.drill[0]+'</b><p>'+it.drill[1]+'</p></div>'+
