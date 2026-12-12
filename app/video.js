@@ -43,6 +43,14 @@ function brand(c, x, y, s = 1, col = TX, dot = GR) {
   c.fillText('inninglog', x + 40 * s, y + 21 * s); c.textBaseline = 'alphabetic';
 }
 
+// 로고 마크만 (가운데 기준)
+function mark(c, cx, cy, s = 1) {
+  c.save(); c.translate(cx, cy); c.scale(s, s); c.translate(-46, -46);
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = TX;
+  c.beginPath(); c.moveTo(30, 46); c.lineTo(34, 70); c.quadraticCurveTo(36, 78, 42, 70); c.lineTo(56, 24); c.quadraticCurveTo(59, 14, 62, 24); c.lineTo(58, 66); c.quadraticCurveTo(58, 78, 70, 70); c.stroke();
+  c.fillStyle = GR; c.beginPath(); c.arc(29, 32, 6, 0, 7); c.fill(); c.restore();
+}
+
 // opt: { file, lm, W, H, slow, sfps, ix:{si,pl,ci,fi,keys}, date, counts, items:[{no,name,frame,hl,at,tag,val,unit,c,vt,ideal,tip}], worst, outro, onProgress }
 export async function makeVideo(opt) {
   const cfg = await pickCodec(); if (!cfg) throw new Error('codec');
@@ -350,13 +358,16 @@ export async function makeVideo(opt) {
     }
   }
 
-  // 7) 맺음말
+  // 7) 맺음말: 이닝로그 로고 + SWING by inninglog + 주소
   for (let f = 0; f < 90; f++) {
-    c.fillStyle = BG; c.fillRect(0, 0, OW, OH); const a = Math.min(1, f / 10); c.globalAlpha = a;
-    brand(c, 100, 640, 2);
-    c.fillStyle = TX; c.font = '800 54px ' + KR; wrap(c, opt.outro, 880).forEach((l, i) => c.fillText(l, 100, 900 + i * 82));
-    c.fillStyle = GR; c.font = '700 50px ' + BR; c.fillText('inninglog.co.kr', 100, 1640);
-    c.globalAlpha = 1; await emit();
+    c.fillStyle = BG; c.fillRect(0, 0, OW, OH);
+    const e = 1 - Math.pow(1 - Math.min(1, f / 18), 3), a2 = Math.min(1, Math.max(0, (f - 10) / 14));
+    c.globalAlpha = e; mark(c, OW / 2, 650 - 20 * (1 - e), 5.6);
+    c.globalAlpha = a2; c.textAlign = 'center';
+    c.fillStyle = TX; c.font = '700 150px ' + BR; c.fillText('SWING', OW / 2, 1080);
+    c.fillStyle = SUB; c.font = '700 54px ' + BR; c.fillText('by inninglog', OW / 2, 1160);
+    c.fillStyle = GR; c.font = '700 44px ' + BR; c.fillText('www.inninglog.co.kr', OW / 2, 1640);
+    c.textAlign = 'left'; c.globalAlpha = 1; await emit();
   }
 
   await enc.flush(); enc.close(); muxer.finalize(); URL.revokeObjectURL(v.src);

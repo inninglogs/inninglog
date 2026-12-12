@@ -365,6 +365,8 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .idlg ol b{color:var(--lemon)}
 .idlg p{color:var(--sub);font-size:14px;margin:12px 0 0}
 .idlg .btn{margin-top:16px}
+.ddlg{width:min(420px,92vw)}.ddlg .dl{margin:0 0 4px;font-size:15px}.ddlg .btn.ghost{margin-top:10px;text-decoration:none}
+.ddlg .dx{display:block;margin:12px auto 0;padding:8px 14px;border:0;background:none;color:var(--sub);font:700 14px/1 var(--kr);cursor:pointer}.ddlg .dx:focus-visible{outline:2px solid var(--lemon);outline-offset:2px}
 .plink{display:block;text-align:center;margin-top:18px;color:var(--mute);font-size:13px}
 .c-ref{background:#FFFFFF1A;color:var(--sub)}
 .it.ref .vv{color:var(--sub)}
@@ -448,6 +450,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button class="inst" type="button" id="instBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>앱 설치</button>
 </header>
 <dialog class="idlg" id="instDlg" aria-labelledby="instH"><h2 id="instH">홈 화면에 앱 추가하기</h2><div id="instTx"></div><button class="btn" type="button" id="instClose">확인</button></dialog>
+<dialog class="idlg ddlg" id="doneDlg" aria-labelledby="doneH"><h2 id="doneH">공유했어요!</h2><p class="dl">이제 팀원들 스윙도 궁금하지 않나요?</p><button class="btn" type="button" id="dChal">팀원에게 분석 도전 보내기</button><a class="btn ghost" id="dTeam" href="../redfoxes/?from=app-done" target="_blank" rel="noopener">우리 팀 전용 홈페이지 구경하기</a><button class="dx" type="button" id="dClose">닫기</button></dialog>
 
 <main>
 <!-- 분석하기 -->
@@ -801,8 +804,8 @@ async function statCard(rec){const cv=$('scC');if(!cv)return;const c=cv.getConte
   c.textAlign='right';c.fillStyle='#9BE564';c.font='700 24px '+BR;c.fillText('inninglog.co.kr',W-56,H-58);c.textAlign='left'}
 function cardFile(){return new Promise(r=>$('scC').toBlob(b=>r(new File([b],'inninglog_타격능력치.png',{type:'image/png'})),'image/png'))}
 async function saveCard(){const f=await cardFile(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-$('scSave').addEventListener('click',saveCard);
-$('scShare').addEventListener('click',async()=>{const f=await cardFile();if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'내 타격 능력치'})}catch(e){}}else saveCard()});
+$('scSave').addEventListener('click',async()=>{await saveCard();done('save')});
+$('scShare').addEventListener('click',async()=>{const f=await cardFile();if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'내 타격 능력치'});done('share')}catch(e){}}else{await saveCard();done('save')}});
 
 /* ---------- 선수 카드 미리보기 (스윙 분석 결과만 사용) ---------- */
 const PC_AX=[['준비',['ready','stance']],['힘 모으기',['load','stride','sep']],['꼬임',['shoulder','xfactor','elbow']],['회전',['seq','head']],['임팩트',['knee','wt','height','arm']],['피니시',['foot','finish']]];
@@ -829,6 +832,15 @@ function playerCard(rec){const m=rec.res.m,cnt=counts(m),el=$('pcard');if(!el)re
     const t=document.createElement('canvas');t.width=Math.round(w);t.height=Math.round(h);t.getContext('2d').drawImage(c,x,y,w,h,0,0,t.width,t.height);
     c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0)})}
 
+/* ---------- 공유 · 저장이 끝난 뒤: 다음 행동 권하기 ---------- */
+function done(kind){const d=$('doneDlg');if(!d||d.open)return;$('doneH').textContent=kind==='save'?'저장했어요!':'공유했어요!';try{d.showModal()}catch(e){}}
+$('dClose').addEventListener('click',()=>$('doneDlg').close());
+$('dTeam').addEventListener('click',()=>$('doneDlg').close());
+$('dChal').addEventListener('click',async()=>{const url='https://inninglog.co.kr/app/?from=challenge',
+  text=(SC.total!=null?'내 타격 능력치 '+SC.total+'점 나왔어요! ':'')+'너도 스윙 찍어서 분석해 보고 점수 비교해 보자 ⚾';
+  if(navigator.share){try{await navigator.share({title:'이닝로그 스윙 분석 도전',text,url});$('doneDlg').close();return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+' '+url);alert('도전 메시지를 복사했어요. 카톡에 붙여 넣어 주세요.')}catch(e){prompt('아래 메시지를 복사해서 카톡으로 보내 주세요.',text+' '+url)}
+  $('doneDlg').close()});
 $('recBtn').addEventListener('click',async()=>{const url='https://inninglog.co.kr/redfoxes/?from=app-share',text='우리 팀도 이런 기록 홈페이지 만들어 보면 어때요? 경기 기록, 선수 카드, 순위까지 한곳에 모여요.';
   if(navigator.share){try{await navigator.share({title:'이닝로그 팀 홈페이지',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+' '+url);alert('추천 메시지를 복사했어요. 팀 단톡방에 붙여 넣어 주세요.')}catch(e){prompt('아래 메시지를 복사해서 팀 단톡방에 보내 주세요.',text+' '+url)}});
@@ -968,10 +980,10 @@ async function makePdf(){
   const d=new Date(cur.at);return new File([pdf.output('blob')],'inninglog_타격분석_'+(d.getMonth()+1)+'월'+d.getDate()+'일.pdf',{type:'application/pdf'})}
 function download(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent='만드는 중…';try{await fn()}catch(e){console.error(e);alert('PDF를 만들지 못했어요. 잠시 뒤 다시 해 주세요.')}finally{btn.disabled=false;btn.textContent=t}}
-$('pdfBtn').addEventListener('click',()=>busy($('pdfBtn'),async()=>download(await makePdf())));
+$('pdfBtn').addEventListener('click',()=>busy($('pdfBtn'),async()=>{download(await makePdf());done('save')}));
 $('shareBtn').addEventListener('click',()=>busy($('shareBtn'),async()=>{const f=await makePdf();
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'내 타격 분석 리포트',text:'이닝로그로 측정한 내 스윙 리포트예요.'})}catch(e){}}
-  else{download(f);alert('이 기기에서는 바로 공유가 안 돼요. 저장된 PDF를 메신저로 보내 주세요.')}}));
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'내 타격 분석 리포트',text:'이닝로그로 측정한 내 스윙 리포트예요.'});done('share')}catch(e){}}
+  else{download(f);alert('이 기기에서는 바로 공유가 안 돼요. 저장된 PDF를 메신저로 보내 주세요.');done('save')}}));
 
 /* ---------- 원본 영상 보관 (이 기기 안, 최근 3개) ---------- */
 const MKEEP=3;
@@ -1016,8 +1028,8 @@ async function buildVid(id){const rec=load().find(r=>r.id===id),md=await getMedi
     const d=new Date(rec.at);vidFile=new File([blob],'inninglog_타격분석_'+(d.getMonth()+1)+'월'+d.getDate()+'일.mp4',{type:'video/mp4'});
     if(vidUrl)URL.revokeObjectURL(vidUrl);vidUrl=URL.createObjectURL(vidFile);
     $('vidOut').innerHTML='<div class="vprev"><video src="'+vidUrl+'" controls playsinline></video></div><div class="tools"><button class="btn" type="button" id="vidSave">영상 저장</button><button class="btn lemon" type="button" id="vidShare">친구에게 공유</button></div>';
-    $('vidSave').addEventListener('click',()=>download(vidFile));
-    $('vidShare').addEventListener('click',async()=>{if(navigator.canShare&&navigator.canShare({files:[vidFile]})){try{await navigator.share({files:[vidFile],title:'내 타격 분석 영상'})}catch(e){}}else{download(vidFile);alert('이 기기에서는 바로 공유가 안 돼요. 저장된 영상을 메신저로 보내 주세요.')}});
+    $('vidSave').addEventListener('click',()=>{download(vidFile);done('save')});
+    $('vidShare').addEventListener('click',async()=>{if(navigator.canShare&&navigator.canShare({files:[vidFile]})){try{await navigator.share({files:[vidFile],title:'내 타격 분석 영상'});done('share')}catch(e){}}else{download(vidFile);alert('이 기기에서는 바로 공유가 안 돼요. 저장된 영상을 메신저로 보내 주세요.');done('save')}});
   }catch(e){console.error(e);alert('영상을 만들지 못했어요. 잠시 뒤 다시 해 주세요.')}
   finally{btn.disabled=false;$('vidProg').hidden=true}}
 $('goVid').addEventListener('click',()=>{renderVid(cur&&cur.id);show('vid')});
