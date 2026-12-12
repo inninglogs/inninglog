@@ -28,8 +28,10 @@ a{color:inherit}
 button{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 16px}
-.logo{display:block;width:34px;height:44px}
-.logo svg{width:100%;height:100%}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.logo svg{width:28px;height:37px;flex:none}
+.logo .wm{font:700 24px 'Chakra Petch',var(--en);letter-spacing:-.01em}
+.logo:focus-visible{outline:2px solid var(--lemon);outline-offset:4px;border-radius:6px}
 h1{margin:0;font:800 clamp(30px,8.4vw,40px)/1.16 var(--kr);letter-spacing:-.05em;overflow-wrap:break-word}
 h1 em{font-style:normal;color:var(--lemon)}
 h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
@@ -43,7 +45,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .guide li small{display:block;color:var(--sub);font-weight:500;font-size:14px}
 .kind{margin-top:10px}
 .kind h2{font-size:16px;margin-bottom:10px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:12px;padding:4px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:12px;padding:4px}
 .seg button{border:0;background:transparent;border-radius:9px;padding:10px 4px;font-weight:800;font-size:14px;color:var(--sub);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--lemon);color:var(--dk)}
 .kind p{margin:10px 2px 0;font-size:13.5px;color:var(--sub);font-weight:600}
@@ -425,7 +427,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <body>
 <div class="wrap">
 <header class="top">
-<a class="logo" href="../" aria-label="이닝로그 홈으로"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg></a>
+<a class="logo" href="../" aria-label="이닝로그 홈으로"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg><span class="wm">inninglog</span></a>
 <button class="inst" type="button" id="instBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>앱 설치</button>
 </header>
 <dialog class="idlg" id="instDlg" aria-labelledby="instH"><h2 id="instH">홈 화면에 앱 추가하기</h2><div id="instTx"></div><button class="btn" type="button" id="instClose">확인</button></dialog>
@@ -460,8 +462,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <h2>어떤 영상인가요?</h2>
 <div class="seg" role="group" aria-label="영상 종류">
 <button type="button" data-slow="1" aria-pressed="true">일반 영상</button>
-<button type="button" data-slow="4" aria-pressed="false">슬로모션 ¼</button>
-<button type="button" data-slow="8" aria-pressed="false">슬로모션 ⅛</button>
+<button type="button" data-slow="0" aria-pressed="false">슬로모션</button>
 </div>
 <p id="kindP">휴대폰 기본 촬영이면 일반 영상이에요. 회전 순서 · 꼬임 각도는 슬로모션일 때 더 정확해요.</p>
 </div>
@@ -555,7 +556,7 @@ function show(v){VIEWS.forEach(id=>$('v-'+id).hidden=id!==v);
   scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='hist')renderHist();if(g==='cmp')renderCmp();if(g==='vid')renderVid();show(g)}));
 document.querySelectorAll('#v-start .seg button').forEach(b=>b.addEventListener('click',()=>{slow=+b.dataset.slow;document.querySelectorAll('#v-start .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $('kindP').textContent=slow===1?'휴대폰 기본 촬영이면 일반 영상이에요. 회전 순서 · 꼬임 각도는 슬로모션일 때 더 정확해요.':'슬로모션 영상은 실제 시간으로 바꿔서 측정해요. 영상 속 스윙이 '+slow+'배 느리게 나오는 영상이면 맞아요.'}));
+  $('kindP').textContent=slow===1?'휴대폰 기본 촬영이면 일반 영상이에요. 회전 순서 · 꼬임 각도는 슬로모션일 때 더 정확해요.':'슬로모션 영상은 몇 배 느린지 자동으로 알아내서 실제 시간으로 바꿔 측정해요.'}));
 
 /* ---------- 저장 ---------- */
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
@@ -593,7 +594,7 @@ async function run(file){
   $('err').hidden=true;show('run');prog(0,'영상 여는 중');
   const v=$('vid'),or=await openVid(v,URL.createObjectURL(file));
   if(!or.ok)return fail(openMsg(or));
-  const maxD=MAXD*(slow>1?3:1);
+  const maxD=MAXD*(slow!==1?3:1);
   if(v.duration>maxD+.5)return fail('영상이 '+Math.round(v.duration)+'초예요. 스윙 한 번만 나오게 '+maxD+'초 이하로 잘라서 올려 주세요.');
   const W=v.videoWidth,H=v.videoHeight,ov=$('ov');ov.width=W;ov.height=H;const ctx=ov.getContext('2d');
   $('runMsg').textContent='분석 도구를 준비하고 있어요. 처음 한 번은 조금 걸려요.';
@@ -612,12 +613,16 @@ async function run(file){
     prog((i+1)/n,'관절 찾는 중 '+(i+1)+' / '+n)}
   tsBase+=Math.round((n+30)*1000/SAMPLE_FPS);
   $('runMsg').textContent='15가지 자세를 계산하고 있어요.';
-  let res;try{res=analyze(F,W,H,{slow})}catch(e){console.error(e);res={error:'계산 중 문제가 생겼어요. 다른 영상으로 다시 해 주세요.'}}
+  // 슬로모션은 배속을 자동으로 골라요: 손이 빠르게 움직인 구간이 일반 영상(약 3.5장)보다 몇 배 긴지로 1/2 · 1/4 · 1/8 중 선택
+  let res,useSlow=slow||1;
+  const tryA=f=>{try{return analyze(F,W,H,{slow:f})}catch(e){console.error(e);return{error:'계산 중 문제가 생겼어요. 다른 영상으로 다시 해 주세요.'}}};
+  if(slow===0){const est=handWidth(F)/3.5;useSlow=est<2.83?2:est<5.66?4:8}
+  res=tryA(useSlow);
   if(res.error)return fail(res.error);
   const frames={};
   for(const [k,fi] of Object.entries(res.keys)){v.currentTime=(fi+.5)/SAMPLE_FPS;await once(v,'seeked',3000);frames[k]=cropFrame(v,res.poses[k],W,H)}
   v.currentTime=(res.keys.contact+.5)/SAMPLE_FPS;await once(v,'seeked',3000);frames.wide=wideFrame(v,W,H);
-  const rec={id:Date.now(),at:Date.now(),slow,res:{m:res.m,lead:res.lead,poses:res.poses,headPlant:res.headPlant,seqT:res.seqT,swing:res.swing,rot:res.rot,ix:{si:res.si,pl:res.pl,ci:res.ci,fi:res.fi,keys:res.keys}},frames};
+  const rec={id:Date.now(),at:Date.now(),slow:useSlow,res:{m:res.m,lead:res.lead,poses:res.poses,headPlant:res.headPlant,seqT:res.seqT,swing:res.swing,rot:res.rot,ix:{si:res.si,pl:res.pl,ci:res.ci,fi:res.fi,keys:res.keys}},frames};
   const list=load();list.unshift(rec);list.length=Math.min(list.length,MAXSAVE);save(list);
   try{await putMedia(rec.id,{file,W,H,lm:F.map(f=>f?f.img.map(p=>[Math.round(p[0]),Math.round(p[1])]):null)})}catch(e){console.warn(e)}
   openResult(rec)}
@@ -710,7 +715,7 @@ function tileHTML(it,x,wide){const i=ITEMS.indexOf(it);
     '<span class="vv'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+(it.key==='load'&&cmOf(x)!=null?'<span class="cm">골반 약 '+cmOf(x)+'cm 뒤로</span>':'')+mini(it,x)+'<span class="rg"><b>이상적인 수치</b>'+it.ideal+'</span></button>'}
 function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);
   const order={bad:0,mid:1,ok:2,ref:3},worst=ITEMS.slice().sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo))[0],wm=m[worst.key];
-  let h='<div class="t wide hero"><span class="date">'+fmt(rec.at)+' 분석'+(rec.slow>1?' · 슬로모션':'')+'</span><h1>'+
+  let h='<div class="t wide hero"><span class="date">'+fmt(rec.at)+' 분석'+(rec.slow>1?' · 슬로모션 (약 1/'+rec.slow+' 속도로 판단)':'')+'</span><h1>'+
     (cnt.bad?'고칠 곳이<br><em>'+cnt.bad+'가지 보여요</em>':cnt.ok>=11?'좋은 점이<br><em>더 많은 스윙이에요</em>':'조금만 다듬으면<br><em>더 좋아져요</em>')+'</h1>'+
     '<div class="cnt"><div class="ok">좋아요<b>'+cnt.ok+'</b></div><div class="mid">조금 아쉬워요<b>'+cnt.mid+'</b></div><div class="bad">개선 필요<b>'+cnt.bad+'</b></div></div></div>';
   h+='<div class="t shot"><canvas id="heroC" aria-label="임팩트 순간 자세"></canvas></div>';
@@ -729,6 +734,12 @@ function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);
   paint($('heroC'),rec.frames.contact,rec.res.poses.contact);playerCard(rec);
   $('goCmp').hidden=load().length<2;
   resGo=pager(root);show('res');resGo(page,true)}
+
+// 손이 빠르게 움직인 시간(영상 속 사진 장수): 손 속도가 최고 속도의 절반을 넘은 구간
+function handWidth(F){const hp=F.map(f=>f?[(f.img[15][0]+f.img[16][0])/2,(f.img[15][1]+f.img[16][1])/2]:null);
+  const sp=hp.map((p,i)=>i&&p&&hp[i-1]?Math.hypot(p[0]-hp[i-1][0],p[1]-hp[i-1][1]):0),sm=sp.map((_,i)=>(sp[Math.max(0,i-1)]+sp[i]+sp[Math.min(sp.length-1,i+1)])/3);
+  let pk=0;sm.forEach((v,i)=>{if(v>sm[pk])pk=i});const th=sm[pk]/2;let a=pk,b=pk;while(a>0&&sm[a-1]>th)a--;while(b<sm.length-1&&sm[b+1]>th)b++;
+  const fr=(i,j)=>(sm[i]-th)/((sm[i]-sm[j])||1e-9);return (b-a)+(a>0?fr(a,a-1):0)+(b<sm.length-1?fr(b,b+1):0)}
 
 /* ---------- 선수 카드 미리보기 (스윙 분석 결과만 사용) ---------- */
 const PC_AX=[['준비',['ready','stance']],['힘 모으기',['load','stride']],['꼬임',['shoulder','xfactor','elbow']],['회전',['seq','head']],['임팩트',['knee','wt','height','arm']],['피니시',['foot','finish']]];
@@ -765,7 +776,7 @@ function pager(root){const pgs=[...root.querySelectorAll(':scope>.pg')],N=pgs.le
   pgs.forEach((p,i)=>{p.querySelectorAll(':scope>.pgtop,:scope>.pgnav').forEach(e=>e.remove());
     const dots=pgs.map((q,k)=>'<button type="button" class="'+(k===i?'on':'')+'" data-k="'+k+'" aria-label="'+(k+1)+'번째 화면: '+q.dataset.t+'"'+(k===i?' aria-current="step"':'')+'></button>').join('');
     p.insertAdjacentHTML('afterbegin','<div class="pgtop"><span class="lbl">'+(i+1)+' / '+N+' · '+p.dataset.t+'</span><span class="dots">'+dots+'</span></div>');
-    if(N>1)p.insertAdjacentHTML('beforeend','<div class="pgnav'+(i===0?' one':'')+'">'+(i>0?'<button type="button" class="btn ghost pv">← 이전</button>':'')+(i<N-1?'<button type="button" class="btn nx">다음 · '+pgs[i+1].dataset.t+' →</button>':'')+'</div>');
+    if(N>1)p.insertAdjacentHTML('beforeend','<div class="pgnav'+(i===0?' one':'')+'">'+(i>0?'<button type="button" class="btn ghost pv">← 이전</button>':'')+(i<N-1?'<button type="button" class="btn nx">다음</button>':'')+'</div>');
     p.querySelector(':scope>.pgtop .dots').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(+b.dataset.k)});
     const pv=p.querySelector(':scope>.pgnav .pv'),nx=p.querySelector(':scope>.pgnav .nx');if(pv)pv.addEventListener('click',()=>go(i-1));if(nx)nx.addEventListener('click',()=>go(i+1))});
   go(0,true);return go}
