@@ -413,6 +413,12 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .pg.bk{animation-name:pgback}
 @keyframes pgin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @keyframes pgback{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.splash{text-align:center;padding:9vh 0 2vh}
+.splash .sq{display:block;width:min(132px,36vw);height:auto;margin:0 auto;border-radius:30px;border:1px solid #FFFFFF1F;box-shadow:0 18px 40px #00000066}
+.splash .sw{margin:18px 0 0;font:700 30px 'Chakra Petch',var(--en);color:#F5F5F0}
+.splash .sk{margin:4px 0 0;font:600 15px var(--kr);color:#FFFFFF99}
+.splash h1{margin-top:7vh;font-size:clamp(26px,7vw,34px)}
+.lead2{margin-top:0;text-align:center}
 .intro{margin:20px auto 0;width:min(180px,46vw);border-radius:20px;overflow:hidden;border:4px solid #242424}
 .intro img{display:block;width:100%;height:auto}
 .feat{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px;counter-reset:f}
@@ -435,9 +441,16 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <main>
 <!-- 분석하기 -->
 <section id="v-start">
-<div class="pg" data-t="소개">
+<div class="pg" data-t="시작">
+<div class="splash">
+<img class="sq" src="icons/icon-512.png" width="512" height="512" alt="이닝로그 로고">
+<p class="sw">inninglog</p>
+<p class="sk">타격 분석</p>
 <h1>내 스윙,<br><em>15가지로 측정해요</em></h1>
-<p class="lead">준비 자세부터 피니시까지, 이상적인 범위와 비교해 드려요.</p>
+</div>
+</div>
+<div class="pg" data-t="분석 화면" hidden>
+<p class="lead lead2">준비 자세부터 피니시까지, 이상적인 범위와 비교해 드려요.</p>
 <figure class="intro"><img src="../sa-video.webp" width="540" height="960" alt="분석 영상 화면: 스윙 위에 관절 선과 골반 · 어깨 회전 숫자가 함께 나와요"></figure>
 </div>
 <div class="pg" data-t="할 수 있는 것" hidden>
@@ -567,7 +580,7 @@ const counts=m=>{const c={ok:0,mid:0,bad:0,ref:0};ITEMS.forEach(it=>c[m[it.key].
 /* ---------- 분석 ---------- */
 $('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)run(f);e.target.value=''});
-function fail(msg){show('start');goStart(2);const el=$('err');el.textContent=msg;el.hidden=false}
+function fail(msg){show('start');goStart(4);const el=$('err');el.textContent=msg;el.hidden=false}
 function prog(p,t){$('progB').style.transform='scaleX('+p+')';$('progN').textContent=Math.round(p*100)+'%';if(t)$('progT').textContent=t}
 let landmarker=null;
 async function getLandmarker(){if(landmarker)return landmarker;
