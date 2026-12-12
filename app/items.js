@@ -173,3 +173,34 @@ export const cmpVal = (it, m) => it.cmp ? it.cmp(m) : m.v + (it.suffix ? it.suff
 // 이상적인 범위에서 얼마나 떨어져 있나 (0 = 범위 안)
 export const offBy = (it, m) => m.v < it.lo ? it.lo - m.v : m.v > it.hi ? m.v - it.hi : 0;
 export { sgn };
+
+// ---------- 점수 (참고용) ----------
+// 판정과 맞춰요: 좋아요 85~100 · 조금 아쉬워요 70~84 · 개선 필요 40~69 · 참고는 점수 없음
+export const AREAS = [['준비', ['ready', 'stance']], ['힘 모으기', ['load', 'stride']], ['꼬임', ['shoulder', 'xfactor', 'elbow']], ['회전', ['seq', 'head']], ['임팩트', ['knee', 'wt', 'height', 'arm']], ['피니시', ['foot', 'finish']]];
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export function scoreOf(it, m) {
+  if (!m || m.c === 'ref') return null;
+  if (it.key === 'seq') { const g = m.g1 ?? 0; return m.c === 'ok' ? Math.round(88 + cl((g - 0.01) / 0.05) * 12) : m.c === 'mid' ? 76 : Math.round(66 - cl(-g / 0.12) * 26); }
+  const { lo, hi, gmin, gmax } = it, v = m.v;
+  if (typeof v !== 'number' || lo == null) return m.c === 'ok' ? 90 : m.c === 'mid' ? 77 : 55;
+  const L = Math.max(lo, gmin), H = Math.min(hi, gmax), span = hi - lo, e = 0.15 * (H - L);
+  if (m.c === 'ok') {
+    const a = lo > gmin ? L + e : L, b = hi < gmax ? H - e : H; let t;
+    if (lo <= gmin && hi >= gmax) t = 0; else if (lo <= gmin) t = (v - a) / ((b - a) || 1); else if (hi >= gmax) t = (b - v) / ((b - a) || 1); else t = Math.abs(v - (a + b) / 2) / (((b - a) / 2) || 1);
+    return Math.round(100 - 15 * cl(t));
+  }
+  if (m.c === 'mid') {
+    if (v >= lo && v <= hi) { const f = m.edge === 'lo' ? (L + e - v) / (e || 1) : (v - (H - e)) / (e || 1); return Math.round(84 - 6 * cl(f)); }
+    if (v < lo && lo > v && (it.key === 'load' || it.key === 'wt') && v < lo) return 72;
+    const g = (v < lo ? lo - v : v - hi) / ((0.3 * span) || 1); return Math.round(77 - 7 * cl(g));
+  }
+  const d = v < lo ? lo - v : v - hi, room = v < lo ? lo - gmin : gmax - hi, base = 0.3 * span;
+  if ((it.key === 'load' || it.key === 'wt') && v < lo) return Math.round(60 - cl(-v / 10) * 20);
+  return Math.round(69 - 29 * cl((d - base) / Math.max(room - base, span * 0.5, 1e-6)));
+}
+export function scores(m) {
+  const by = {}; ITEMS.forEach(it => { by[it.key] = scoreOf(it, m[it.key]); });
+  const avg = a => { const b = a.filter(x => x != null); return b.length ? Math.round(b.reduce((s, x) => s + x, 0) / b.length) : null; };
+  return { by, total: avg(Object.values(by)), areas: AREAS.map(([n, ks]) => ({ n, v: avg(ks.map(k => by[k])) })) };
+}
+export const band = s => s == null ? 'ref' : s >= 85 ? 'ok' : s >= 70 ? 'mid' : 'bad';

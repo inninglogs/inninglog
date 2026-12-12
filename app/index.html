@@ -426,6 +426,13 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .feat li:before{content:counter(f);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--lemon);color:var(--dk);font:800 14px var(--en)}
 .feat b{display:block;font-size:16px}
 .feat span{display:block;margin-top:2px;color:var(--sub);font-size:14px;font-weight:500}
+.tot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px;padding:12px 14px;border-radius:14px;background:#0B0B0B0D}
+.tot span{font:800 14px var(--kr);color:var(--mute);display:flex;flex-direction:column;gap:2px}.tot small{font:700 11px var(--kr)}
+.tot b{font:800 46px/1 var(--en)}.tot u{text-decoration:none;font-size:18px;margin-left:2px}
+.s-ok{color:var(--ok)}.s-mid{color:var(--mid)}.s-bad{color:var(--bad)}
+.it .no .sc{font-style:normal;margin-left:8px;font:800 12px var(--en)}
+.scard{margin-top:14px}.scard canvas{display:block;width:100%;height:auto;border-radius:18px}
+#resCard .tools{margin-top:12px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
 </style>
@@ -496,6 +503,13 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 
 <!-- 결과 요약 -->
 <section id="v-res" hidden>
+<div class="pg" id="resCard" data-t="능력치 카드">
+<h2 class="tt">내 타격<br><em>능력치 카드</em></h2>
+<p class="tl">15가지 항목을 점수로 바꿨어요. 이미지로 저장해서 자랑해 보세요.</p>
+<div class="scard"><canvas id="scC" width="1080" height="1350" aria-label="타격 능력치 카드"></canvas></div>
+<div class="tools"><button class="btn" type="button" id="scSave">이미지 저장</button><button class="btn lemon" type="button" id="scShare">공유하기</button></div>
+<p class="note">참고 점수예요. 찍은 방향에 따라 조금 달라질 수 있어요.</p>
+</div>
 <div class="pg" id="resEnd" data-t="저장 · 공유">
 <button class="btn ghost endb" type="button" id="goVid">분석 영상 만들기</button>
 <button class="btn ghost" type="button" id="goCmp" hidden style="margin-top:8px">지난 분석과 비교하기</button>
@@ -555,7 +569,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 import {FilesetResolver,PoseLandmarker} from '../swing/vision_bundle.mjs';
 import {analyze,SAMPLE_FPS} from './engine.js';
 import {drawMark} from './mark.js';
-import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy} from './items.js';
+import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy,scores,band} from './items.js';
 const $=id=>document.getElementById(id);
 const KEY='inninglog_app_history_v1',MAXD=20,MAXSAVE=10;
 const VIEWS=['start','run','res','item','hist','cmp','vid'];
@@ -712,17 +726,17 @@ function shiftHTML(it,x,pdf){const Q=v=>Math.max(0,Math.min(100,v)),a=Q(x.a),b=Q
 // 결과는 화면을 나눠서 '다음'으로 넘겨 봐요
 // 요약과 15가지 항목은 한 화면, 저장 · 공유는 다음 화면
 const RES_PAGES=[];
-let resGo=null;
+let resGo=null,SC={by:{},total:null,areas:[]};
 const pageOfItem=()=>0;
 function tileHTML(it,x,wide){const i=ITEMS.indexOf(it);
-  return '<button type="button" class="t it '+x.c+(wide?' wide':'')+'" data-i="'+i+'"><span class="h"><span class="no">'+String(i+1).padStart(2,'0')+'</span>'+chip(x.c)+'</span>'+
+  return '<button type="button" class="t it '+x.c+(wide?' wide':'')+'" data-i="'+i+'"><span class="h"><span class="no">'+String(i+1).padStart(2,'0')+(SC.by[it.key]!=null?'<i class="sc s-'+band(SC.by[it.key])+'">'+SC.by[it.key]+'점</i>':'')+'</span>'+chip(x.c)+'</span>'+
     '<span class="nm">'+it.name+'</span>'+(it.acc&&x.acc?'<span class="acc">정확도 보통</span>':'')+
     '<span class="vv'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+(it.key==='load'&&cmOf(x)!=null?'<span class="cm">골반 약 '+cmOf(x)+'cm 뒤로</span>':'')+mini(it,x)+'<span class="rg"><b>이상적인 수치</b>'+it.ideal+'</span></button>'}
-function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);
+function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);SC=scores(m);
   const order={bad:0,mid:1,ok:2,ref:3},worst=ITEMS.slice().sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo))[0],wm=m[worst.key];
   let h='<div class="t wide hero"><span class="date">'+fmt(rec.at)+' 분석'+(rec.slow>1?' · 슬로모션 (약 1/'+rec.slow+' 속도로 판단)':'')+'</span><h1>'+
     (cnt.bad?'고칠 곳이<br><em>'+cnt.bad+'가지 보여요</em>':cnt.ok>=11?'좋은 점이<br><em>더 많은 스윙이에요</em>':'조금만 다듬으면<br><em>더 좋아져요</em>')+'</h1>'+
-    '<div class="cnt"><div class="ok">좋아요<b>'+cnt.ok+'</b></div><div class="mid">조금 아쉬워요<b>'+cnt.mid+'</b></div><div class="bad">개선 필요<b>'+cnt.bad+'</b></div></div></div>';
+    (SC.total!=null?'<div class="tot"><span>종합 점수<small>참고</small></span><b class="s-'+band(SC.total)+'">'+SC.total+'<u>점</u></b></div>':'')+'<div class="cnt"><div class="ok">좋아요<b>'+cnt.ok+'</b></div><div class="mid">조금 아쉬워요<b>'+cnt.mid+'</b></div><div class="bad">개선 필요<b>'+cnt.bad+'</b></div></div></div>';
   h+='<div class="t shot"><canvas id="heroC" aria-label="임팩트 순간 자세"></canvas></div>';
   h+=(wm.c==='ok'||wm.c==='ref')?'<div class="t fix"><div><small>지금처럼 유지해요</small><b>'+(cnt.ref?'판정한 '+cnt.ok+'가지 모두 좋아요':'15가지 모두 좋아요')+'</b><p>2주 뒤 같은 각도로 찍어서 비교해 봐요.</p></div></div>':
     '<button type="button" class="t fix warn" data-i="'+ITEMS.indexOf(worst)+'" style="border:0;text-align:left;cursor:pointer"><div><small>먼저 고칠 것</small><b>'+worst.name+'</b><p>'+worst.drill[0]+'<br>'+worst.drill[1].split(' · ').pop()+'</p></div><span class="go">자세히 보기</span></button>';
@@ -734,9 +748,9 @@ function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);
     const multi=new Set(keys.map(k=>ITEMS.find(x=>x.key===k).phase)).size>1;
     keys.forEach(k=>{const it=ITEMS.find(x=>x.key===k);if(it.phase!==ph){flush();ph=it.phase;if(multi)g+='<div class="phl">'+PHASES.find(p=>p.id===ph).name+'</div>'}run.push(it)});flush();
     pg+='<div class="pg gen" data-t="'+t+'" hidden><div class="grid">'+g+'</div></div>'});
-  const root=$('v-res');root.querySelectorAll('.pg.gen').forEach(e=>e.remove());$('resEnd').insertAdjacentHTML('beforebegin',pg);
+  const root=$('v-res');root.querySelectorAll('.pg.gen').forEach(e=>e.remove());$('resCard').insertAdjacentHTML('beforebegin',pg);
   root.querySelectorAll('.pg.gen [data-i]').forEach(b=>b.addEventListener('click',()=>openItem(+b.dataset.i)));
-  paint($('heroC'),rec.frames.contact,rec.res.poses.contact);playerCard(rec);
+  paint($('heroC'),rec.frames.contact,rec.res.poses.contact);playerCard(rec);statCard(rec);
   $('goCmp').hidden=load().length<2;
   resGo=pager(root);show('res');resGo(page,true)}
 
@@ -745,6 +759,40 @@ function handWidth(F){const hp=F.map(f=>f?[(f.img[15][0]+f.img[16][0])/2,(f.img[
   const sp=hp.map((p,i)=>i&&p&&hp[i-1]?Math.hypot(p[0]-hp[i-1][0],p[1]-hp[i-1][1]):0),sm=sp.map((_,i)=>(sp[Math.max(0,i-1)]+sp[i]+sp[Math.min(sp.length-1,i+1)])/3);
   let pk=0;sm.forEach((v,i)=>{if(v>sm[pk])pk=i});const th=sm[pk]/2;let a=pk,b=pk;while(a>0&&sm[a-1]>th)a--;while(b<sm.length-1&&sm[b+1]>th)b++;
   const fr=(i,j)=>(sm[i]-th)/((sm[i]-sm[j])||1e-9);return (b-a)+(a>0?fr(a,a-1):0)+(b<sm.length-1?fr(b,b+1):0)}
+
+/* ---------- 타격 능력치 카드 (참고 점수) ---------- */
+const BAND_C={ok:'#9BE564',mid:'#FFC53D',bad:'#FF5A4E',ref:'#6F6F69'},TIER={gold:['#E9C66A','GOLD'],silver:['#C9CED6','SILVER'],bronze:['#CC8B5C','BRONZE']};
+async function statCard(rec){const cv=$('scC');if(!cv)return;const c=cv.getContext('2d'),W=1080,H=1350,sc=SC;
+  const KR='"Pretendard Variable",Pretendard,sans-serif',EN='Archivo,"Pretendard Variable",sans-serif',BR='"Chakra Petch",Archivo,sans-serif';
+  await Promise.all(['800 40px '+KR,'800 40px Archivo','700 40px "Chakra Petch"'].map(f=>document.fonts.load(f).catch(()=>null)));
+  const tier=sc.total>=90?'gold':sc.total>=80?'silver':'bronze',[tc,tn]=TIER[tier];
+  const rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+  c.fillStyle='#0B0B0B';c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1C1C1A');g.addColorStop(1,'#111110');c.fillStyle=g;rr(20,20,W-40,H-40,40);c.fill();
+  c.strokeStyle=tc;c.lineWidth=4;rr(22,22,W-44,H-44,38);c.stroke();
+  const logo=await loadImg('icons/icon-192.png');if(logo){c.save();rr(56,52,60,60,14);c.clip();c.drawImage(logo,56,52,60,60);c.restore()}
+  c.fillStyle='#F5F5F0';c.font='700 40px '+BR;c.fillText('SWING',132,98);
+  c.textAlign='right';c.fillStyle='#8A8A84';c.font='700 26px '+KR;c.fillText(fmt(rec.at),W-56,94);c.textAlign='left';
+  const ph={x:56,y:140,w:450,h:600};c.fillStyle='#000';rr(ph.x,ph.y,ph.w,ph.h,28);c.fill();
+  const t=document.createElement('canvas');await paint(t,rec.frames.contact,rec.res.poses.contact,{s:.8});
+  if(t.width){c.save();rr(ph.x,ph.y,ph.w,ph.h,28);c.clip();const k=Math.max(ph.w/t.width,ph.h/t.height),dw=t.width*k,dh=t.height*k;c.drawImage(t,ph.x+(ph.w-dw)/2,ph.y+(ph.h-dh)/2,dw,dh);c.restore()}
+  c.font='800 26px '+BR;const tw=c.measureText(tn).width+36;c.fillStyle=tc;rr(ph.x+20,ph.y+20,tw,48,24);c.fill();c.fillStyle='#0B0B0B';c.fillText(tn,ph.x+38,ph.y+54);
+  const rx=548;c.fillStyle='#A9A9A2';c.font='800 30px '+KR;c.fillText('종합 점수',rx,196);
+  const tot=sc.total==null?'-':String(sc.total);c.fillStyle=BAND_C[band(sc.total)];c.font='800 200px '+EN;c.fillText(tot,rx-8,384);
+  const nw=c.measureText(tot).width;c.font='800 52px '+KR;c.fillStyle='#A9A9A2';c.fillText('점',rx+nw+4,384);
+  sc.areas.forEach((a,i)=>{const x=rx+(i%2)*240,y=430+Math.floor(i/2)*104;c.fillStyle='#FFFFFF0D';rr(x,y,226,90,18);c.fill();
+    c.fillStyle='#A9A9A2';c.font='800 24px '+KR;c.fillText(a.n,x+20,y+36);c.fillStyle=BAND_C[band(a.v)];c.font='800 40px '+EN;c.fillText(a.v==null?'-':String(a.v),x+20,y+78)});
+  c.fillStyle='#FFFFFF14';c.fillRect(56,772,W-112,2);
+  ITEMS.forEach((it,i)=>{const col=i<8?0:1,row=i<8?i:i-8,x=56+col*500,y=800+row*58,w=468,v=sc.by[it.key],b=band(v);
+    c.fillStyle='#E6E6E0';c.font='800 25px '+KR;c.fillText(it.name,x,y+26);
+    c.textAlign='right';c.fillStyle=BAND_C[b];c.font=(v==null?'800 22px '+KR:'800 28px '+EN);c.fillText(v==null?'참고':String(v),x+w,y+28);c.textAlign='left';
+    c.fillStyle='#FFFFFF14';rr(x,y+38,w,9,5);c.fill();if(v!=null){c.fillStyle=BAND_C[b];rr(x,y+38,Math.max(10,w*v/100),9,5);c.fill()}});
+  c.fillStyle='#6F6F69';c.font='700 22px '+KR;c.fillText('참고 점수 · 찍은 방향에 따라 달라질 수 있어요',56,H-58);
+  c.textAlign='right';c.fillStyle='#9BE564';c.font='700 24px '+BR;c.fillText('inninglog.co.kr',W-56,H-58);c.textAlign='left'}
+function cardFile(){return new Promise(r=>$('scC').toBlob(b=>r(new File([b],'inninglog_타격능력치.png',{type:'image/png'})),'image/png'))}
+async function saveCard(){const f=await cardFile(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+$('scSave').addEventListener('click',saveCard);
+$('scShare').addEventListener('click',async()=>{const f=await cardFile();if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'내 타격 능력치'})}catch(e){}}else saveCard()});
 
 /* ---------- 선수 카드 미리보기 (스윙 분석 결과만 사용) ---------- */
 const PC_AX=[['준비',['ready','stance']],['힘 모으기',['load','stride']],['꼬임',['shoulder','xfactor','elbow']],['회전',['seq','head']],['임팩트',['knee','wt','height','arm']],['피니시',['foot','finish']]];
