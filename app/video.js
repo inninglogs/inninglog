@@ -362,10 +362,13 @@ export async function makeVideo(opt) {
   for (let f = 0; f < 90; f++) {
     c.fillStyle = BG; c.fillRect(0, 0, OW, OH);
     const e = 1 - Math.pow(1 - Math.min(1, f / 18), 3), a2 = Math.min(1, Math.max(0, (f - 10) / 14));
-    c.globalAlpha = e; mark(c, OW / 2, 650 - 20 * (1 - e), 5.6);
+    c.globalAlpha = e; mark(c, OW / 2, 690 - 20 * (1 - e), 4.4);
     c.globalAlpha = a2; c.textAlign = 'center';
-    c.fillStyle = TX; c.font = '700 150px ' + BR; c.fillText('SWING', OW / 2, 1080);
-    c.fillStyle = SUB; c.font = '700 54px ' + BR; c.fillText('by inninglog', OW / 2, 1160);
+    c.fillStyle = TX; c.font = '700 104px ' + BR; c.fillText('SWING', OW / 2, 1000);
+    c.fillStyle = SUB; c.font = '700 40px ' + KR; c.fillText('리그가 바뀌어도 이어지는 팀 기록', OW / 2, 1100);
+    c.fillStyle = TX; c.font = '800 48px ' + KR; c.fillText('우리 팀 전용 홈페이지', OW / 2, 1166);
+    { c.textAlign = 'left'; c.font = '700 36px ' + BR; const bw = c.measureText('by ').width; c.font = '700 52px ' + BR; const iw = c.measureText('inninglog').width, x0 = OW / 2 - (bw + iw) / 2;
+      c.fillStyle = SUB; c.font = '700 36px ' + BR; c.fillText('by ', x0, 1262); c.fillStyle = TX; c.font = '700 52px ' + BR; c.fillText('inninglog', x0 + bw, 1262); c.textAlign = 'center'; }
     c.fillStyle = GR; c.font = '700 44px ' + BR; c.fillText('www.inninglog.co.kr', OW / 2, 1640);
     c.textAlign = 'left'; c.globalAlpha = 1; await emit();
   }
