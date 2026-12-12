@@ -150,8 +150,8 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .seq li{position:relative;text-align:center;font-size:13px;font-weight:800}
 .seq i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 6px;border-radius:50%;background:var(--lemon);color:var(--dk);font:800 14px var(--en);font-style:normal;box-shadow:0 0 0 4px var(--paper)}
 .seq li.est i{background:var(--paper);color:var(--ink);border:2px dashed var(--ink)}
-.seq span{display:block;font:700 11.5px var(--en);color:var(--mute)}
-.seqgap{margin:10px 0 0;text-align:center;font-weight:800;font-size:14px}
+.seq span{display:block;font:700 11px var(--kr);color:var(--mute)}
+.seqgap{margin:10px 0 0;text-align:center;font-weight:800;font-size:14px}.seqgap small{display:block;font-weight:600;font-size:12px;color:var(--mute);margin-top:4px}
 .accn{background:#4D9BFF1F;color:#BFD9FF;font-size:13.5px;font-weight:600}
 .accn b{display:block;color:var(--after);font-weight:800}
 .pic{padding:0;background:#000}
@@ -291,8 +291,8 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .sl .seqs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0 14px}
 .sl .r:has(.seqs) .res{font-size:30px}.sl .r:has(.seqs) .why p{font-size:20px;margin-top:6px}.sl .r:has(.seqs) .cards>div{padding:20px 24px}
 .sl .seqs div{background:#171717;border-radius:20px;padding:12px 20px}
-.sl .seqs div b{display:block;font:800 30px var(--kr)}
-.sl .seqs div span{font:700 22px var(--en);color:#A9A9A2}
+.sl .seqs div b{display:block;font:800 26px var(--kr);white-space:nowrap}
+.sl .seqs div span{font:700 20px var(--kr);color:#A9A9A2}
 .sl .seqs div.est{background:transparent;border:3px dashed #FFFFFF55}
 .sl .lw{margin:30px 0 22px}
 .sl .lwb{height:16px;border-radius:8px}
@@ -579,7 +579,7 @@ function align(src,dst){const hc=p=>[(p[23][0]+p[24][0])/2,(p[23][1]+p[24][1])/2
   const ts=Math.hypot(...[0,1].map(i=>sc(src)[i]-hc(src)[i])),td=Math.hypot(...[0,1].map(i=>sc(dst)[i]-hc(dst)[i])),r=td/ts,a=hc(src),b=hc(dst);
   return src.map(p=>[b[0]+(p[0]-a[0])*r,b[1]+(p[1]-a[1])*r])}
 const FRAME_NAME={setup:'준비 자세',load:'체중을 가장 많이 모은 순간',plant:'앞발 착지',xf:'꼬임이 가장 큰 순간',contact:'임팩트',finish:'피니시'};
-const tagOf=(it,x)=>it.key==='seq'?(Math.abs(x.g1)<0.008?'거의 동시':(x.g1>0?'골반 ':'어깨 ')+Math.abs(x.g1).toFixed(2)+'초 먼저'):showVal(it,x)+showUnit(it,x);
+const tagOf=(it,x)=>it.key==='seq'?cmpVal(it,x):showVal(it,x)+showUnit(it,x);
 const paintItem=(cv,rec,it)=>{const L=rec.res.lead;return paint(cv,rec.frames[it.frame],rec.res.poses[it.frame],{hl:it.hl(L),head:it.head,headFrom:it.key==='head'?rec.res.headPlant:null,tag:tagOf(it,rec.res.m[it.key]),at:it.at(L)})};
 
 /* ---------- 막대 · 순서 ---------- */
@@ -588,12 +588,15 @@ function gauge(v,lo,hi,mn,mx,was){const P=x=>Math.max(0,Math.min(100,(x-mn)/(mx-
   const hiL=hi>=mx?'':'<span style="left:'+P(hi)+'%">'+hi+'</span>';
   const me=was!=null?'<b class="slide" style="--from:'+P(was)+'%;--to:'+P(v)+'%"><i class="me"></i></b>':'<i class="me" style="left:'+P(v)+'%"></i>';
   return '<div class="gb" aria-hidden="true"><i class="ok" style="left:'+P(lo)+'%;width:'+(P(Math.min(hi,mx))-P(lo))+'%"></i>'+gap+(was!=null?'<i class="was" style="left:'+P(was)+'%"></i>':'')+me+'<span style="left:'+P(lo)+'%">'+lo+'</span>'+hiL+'</div>'}
-// 회전 순서 4단계: 앞발 착지 → 골반 → 어깨 → 손 (손은 일반 영상에서 점선)
-function seqSteps(rec){const t=rec.res.seqT||{};
-  const ev=[{n:'앞발 착지',t:t.pl},{n:'골반',t:t.p},{n:'어깨',t:t.s}].filter(e=>e.t!=null).sort((a,b)=>a.t-b.t);
+// 회전 순서: 실제로 움직이기 시작한 순서 (예전 기록은 앞발 · 골반 · 어깨 · 손 4단계)
+function seqSteps(rec){const o=rec.res.m.seq&&rec.res.m.seq.ord;
+  if(o&&o.length)return o.map(e=>({k:e.k,n:e.k==='pl'?'앞발 착지':e.k==='b'?'뒷발 들림':e.n+' 출발',t:e.t}));
+  const t=rec.res.seqT||{};const ev=[{n:'앞발 착지',t:t.pl},{n:'골반',t:t.p},{n:'어깨',t:t.s}].filter(e=>e.t!=null).sort((a,b)=>a.t-b.t);
   ev.push({n:'손',t:0,est:true});return ev}
-const fmtT=v=>v==null?'':(v>0?'+':'')+v.toFixed(2)+'초';
-function seqHTML(rec){return '<ol class="seq" aria-label="힘이 이어진 순서">'+seqSteps(rec).map((e,i)=>'<li'+(e.est?' class="est"':'')+'><i>'+(i+1)+'</i>'+e.n+'<span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></li>').join('')+'</ol>'}
+const fmtT=v=>v==null?'':Math.abs(v)<0.005?'임팩트 순간':Math.abs(v).toFixed(2)+'초 '+(v<0?'전':'후');
+function seqLine(x){const u=x.up==='h'?'손':'어깨',g=Math.abs(x.g1).toFixed(2);
+  return Math.abs(x.g1)<0.01?'골반과 상체가 거의 같이 출발했어요':x.g1>0?'골반이 '+u+'보다 '+g+'초 먼저 출발했어요':u+(x.up==='h'?'이':'가')+' 골반보다 '+g+'초 먼저 출발했어요'}
+function seqHTML(rec){const st=seqSteps(rec);return '<ol class="seq" style="grid-template-columns:repeat('+st.length+',minmax(0,1fr))" aria-label="움직이기 시작한 순서">'+st.map((e,i)=>'<li'+(e.est?' class="est"':'')+'><i>'+(i+1)+'</i>'+e.n+'<span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></li>').join('')+'</ol>'}
 function mini(it,x){const P=v=>Math.max(0,Math.min(100,(v-it.gmin)/(it.gmax-it.gmin)*100));
   if(it.key==='seq'){const rc=x.raw||x.c,on=rc==='ok'?4:rc==='mid'?2:1;return '<div class="steps">'+[0,1,2,3].map(i=>'<i class="'+(i<on?'on':'')+'"></i>').join('')+'</div>'}
   if(it.key==='load'||it.key==='wt'){const Q=v=>Math.max(0,Math.min(100,v)),a=Q(x.a),b=Q(x.b);
@@ -640,12 +643,12 @@ function openResult(rec){cur=rec;const m=rec.res.m,cnt=counts(m);
 
 /* ---------- 항목 상세 ---------- */
 function itemHTML(rec,i){const it=ITEMS[i],x=rec.res.m[it.key];
-  const viz=it.timeline?seqHTML(rec)+'<p class="seqgap">'+(Math.abs(x.g1)<0.008?'골반과 어깨가 거의 동시에 돌았어요':(x.g1>0?'골반이 어깨보다 ':'어깨가 골반보다 ')+Math.abs(x.g1).toFixed(2)+'초 먼저 돌았어요')+'</p>':(it.key==='load'||it.key==='wt')?shiftHTML(it,x):it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
+  const viz=it.timeline?seqHTML(rec)+'<p class="seqgap">'+seqLine(x)+'<small>시간은 임팩트(공 맞는 순간) 기준이에요</small></p>':(it.key==='load'||it.key==='wt')?shiftHTML(it,x):it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
   const refs=it.refs.map(r=>'['+(Object.keys(REFS).indexOf(r)+1)+'] '+REFS[r]);
   return '<div class="t head"><span class="no">'+String(i+1).padStart(2,'0')+' / 15</span><div class="row"><b>'+it.name+'</b>'+chip(x.c)+'</div></div>'+
     '<div class="vals"><div class="t"><small>내 수치</small><span class="me'+(isTxt(it)?' txt':'')+'">'+showVal(it,x)+'<u>'+showUnit(it,x)+'</u></span></div><div class="t id"><small>이상적인 수치</small><b>'+it.ideal+'</b></div></div>'+
     (viz?'<div class="t">'+viz+'</div>':'')+
-    (it.acc&&x.acc?'<div class="t accn"><b>정확도 보통</b>'+ACC_NOTE.replace('정확도 보통 · ','')+(it.key==='seq'?' 손 순서는 일반 영상에서 정확히 측정하기 어려워 점선으로 표시했어요.':'')+'</div>':'')+
+    (it.acc&&x.acc?'<div class="t accn"><b>정확도 보통</b>'+ACC_NOTE.replace('정확도 보통 · ','')+(it.key==='seq'?' 시간은 임팩트 기준이에요.':'')+'</div>':'')+
     '<div class="t sec res"><h3>내 결과</h3><p>'+it.tip(x)+'</p></div>'+
     '<div class="t pic"><canvas id="itC"></canvas><p>'+FRAME_NAME[it.frame]+' 장면 · 노란 선이 측정한 부위예요'+(it.key==='head'?' · 흰 점선은 앞발 디딜 때 머리':'')+'</p></div>'+
     '<div class="t sec"><h3>무엇을 측정했나요</h3><p>'+it.how+'</p></div>'+
@@ -687,7 +690,7 @@ function deckHTML(rec){const m=rec.res.m,cnt=counts(m),FL=flowData(rec),N=ITEMS.
     '<div class="grc"><canvas data-k="flow" width="1640" height="252"></canvas></div>'+pg(3)+'</section>';
   // 항목 15장: 사진(수치 표시) + 큰 숫자 + 막대 + 이유 · 연습
   ITEMS.forEach((it,i)=>{const x=m[it.key];
-    const viz=it.timeline?'<div class="seqs">'+seqSteps(rec).map((e,j)=>'<div'+(e.est?' class="est"':'')+'><b>'+(j+1)+'. '+e.n+'</b><span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></div>').join('')+'</div>':
+    const viz=it.timeline?'<div class="seqs" style="grid-template-columns:repeat('+seqSteps(rec).length+',minmax(0,1fr))">'+seqSteps(rec).map((e,j)=>'<div'+(e.est?' class="est"':'')+'><b>'+(j+1)+'. '+e.n+'</b><span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></div>').join('')+'</div>':
       (it.key==='load'||it.key==='wt')?shiftHTML(it,x,true):it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
     const cm=it.key==='load'?cmOf(x):null;
     s+='<section class="sl"><div class="ph"><canvas data-k="'+it.key+'"></canvas></div>'+L1+

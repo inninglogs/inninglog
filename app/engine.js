@@ -127,8 +127,29 @@ export function analyze(F0, W, H, opt = {}) {
     return { t: (w0 + (best - 0.5) / STEP) * DT, v: bv };
   };
   const tp = peakT(rotP), ts = peakT(rotS);
-  const g1 = ts.t - tp.t;
   const tHit = ci * DT;
+
+  // 출발 순서: 가장 많이 감긴(뒤로 간) 순간부터, 임팩트까지 움직일 양의 15%를 넘은 순간 = 출발
+  const onset = (arr, k0, k1, minAmt) => {
+    k0 = clampK(k0); k1 = clampK(k1); if (k1 - k0 < 2) return null;
+    let kb = k0; for (let k = k0; k < k1; k++) if (arr[k] < arr[kb]) kb = k;
+    const tot = arr[k1] - arr[kb]; if (tot < minAmt || k1 - kb < 1) return null;
+    const thr = arr[kb] + tot * 0.15, sp = spline(arr.slice(kb, k1 + 1), STEP);
+    for (let i = 1; i < sp.length; i++) if (sp[i] >= thr) { const f = (thr - sp[i - 1]) / ((sp[i] - sp[i - 1]) || 1e-9); return (kb + (i - 1 + f) / STEP) * DT; }
+    return null;
+  };
+  const k0 = Math.min(ldk || pl, pl) - 2;
+  const fwd = Math.sign(pt(L.a, pl)[0] - pt(L.ba, pl)[0]) || 1;
+  const handX = sm3([...Array(n)].map((_, k) => (pt(L.w, k)[0] + pt(L.bw, k)[0]) / 2 * fwd / T0 * 100));
+  const heelBase = avg(k => pt(L.bheel, k)[1]), heelR = sm3([...Array(n)].map((_, k) => (heelBase - pt(L.bheel, k)[1]) / T0 * 100));
+  let hk = ci; for (let k = ci; k <= clampK(ci + 3); k++) if (heelR[k] > heelR[hk]) hk = k;
+  const on = { pl: pl * DT, p: onset(rotP, k0, ci, 10), s: onset(rotS, k0, ci, 10), h: onset(handX, k0, ci, 10), b: onset(heelR, k0, hk, 2) };
+  const up = [on.s, on.h].filter(v => v != null);
+  // 골반이 상체(어깨 · 손)보다 얼마나 먼저 출발했나. 잴 수 없으면 가장 빠른 회전 순간 차이로 대신해요
+  const g1 = on.p != null && up.length ? Math.min(...up) - on.p : ts.t - tp.t;
+  const firstUp = on.h != null && (on.s == null || on.h < on.s) ? 'h' : 's';
+  const NM = { pl: '앞발 착지', p: '골반', b: '뒷발', s: '어깨', h: '손' };
+  const ord = Object.keys(NM).filter(k => on[k] != null).map(k => ({ k, n: NM[k], t: Math.round((on[k] - tHit) * 100) / 100 })).sort((a, b) => a.t - b.t || 0);
 
   // 꼬임: 착지 앞뒤에서 어깨가 골반보다 덜 돈 정도
   let xf = 0, xfk = pl;
@@ -170,7 +191,7 @@ export function analyze(F0, W, H, opt = {}) {
     if (hi < gmax && v > hi - e) return { v, c: 'mid', edge: 'hi' };
     return { v, c }; };
   const loadAmt = wSet - wLoad, wtAmt = wHit - wLoad;
-  const seqC = g1 >= 0.008 ? 'ok' : g1 > -0.008 ? 'mid' : 'bad';
+  const seqC = g1 >= 0.01 ? 'ok' : g1 > -0.01 ? 'mid' : 'bad';
   const ldV = r1(wSet) - r1(wLoad), wtV = r1(wHit) - r1(wLoad);
   const m = {
     ready: J(r1(ready), 140, 165, 110, 180),
@@ -180,8 +201,8 @@ export function analyze(F0, W, H, opt = {}) {
     shoulder: J(Math.max(0, r1(shOpen)), 0, 15, 0, 45),
     xfactor: { acc: slow < 4, ...J(r1(xf), 10, 40, 0, 60) },
     elbow: J(r1(elbow), 70, 110, 40, 180),
-    // 일반 영상(초당 30장)은 사진 사이가 0.033초라 회전 순서를 가리기 어려워요 → '참고'로만 보여 줘요
-    seq: { g1: r2(g1), v: r2(g1), raw: seqC, c: slow < 4 ? 'ref' : seqC, acc: slow < 4 },
+    // 일반 영상에서 골반과 상체의 출발 차이가 사진 한 장(0.033초)보다 작으면 '참고'로만 보여 줘요
+    seq: { g1: r2(g1), v: r2(g1), up: firstUp, ord, raw: seqC, c: slow < 4 && Math.abs(g1) < DT ? 'ref' : seqC, acc: slow < 4 },
     head: { set: r1(headSet), ...J(r1(head), 0, 20, 0, 50) },
     knee: J(r1(knee), 150, 175, 120, 180),
     wt: { a: r1(wLoad), b: r1(wHit), ...(wtV >= 10 ? J(wtV, 10, 100, 0, 80) : { v: wtV, c: wtV >= 5 ? 'mid' : 'bad' }) },
@@ -196,7 +217,7 @@ export function analyze(F0, W, H, opt = {}) {
   return {
     ci, pl, si, fi, lead: lead3, side: lead, m, keys, slow, dt: DT,
     swing: r10((ci - si) * DT), tHit: r2(tHit),
-    seqT: { pl: r2(pl * DT - tHit), p: r2(tp.t - tHit), s: r2(ts.t - tHit) },
+    seqT: { pl: r2(pl * DT - tHit), p: r2(tp.t - tHit), s: r2(ts.t - tHit) }, // (예전 기록 호환) 가장 빨리 돈 순간
     poses: Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, poseAt(v)])),
     headPlant, rot: { p: rotP.map(r1), s: rotS.map(r1) },
   };
