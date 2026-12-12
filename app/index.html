@@ -367,18 +367,36 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .sl .chp.ref,.sl .ov .hd .s.ref{background:#8A8A84}
 .sl .ov .ref .mb .d{background:#8A8A84}
 .sl .ref-c{color:#B3B3AC}
-.team{margin-top:28px;border-radius:20px;overflow:hidden;background:var(--paper);border:1.5px solid #9BE56555}
-.tshot{display:block;aspect-ratio:16/8;overflow:hidden;background:#000}
-.tshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.tbody{padding:18px 18px 20px}
-.team h2{font-size:20px;line-height:1.35}
-.team p{margin:8px 0 0;color:var(--sub);font-size:14.5px;font-weight:600}
+.tt{margin:4px 2px 0;font-size:26px;line-height:1.3;letter-spacing:-.04em}
+.tt em{font-style:normal;color:var(--lemon)}
+.tl{margin:8px 2px 0;color:var(--sub);font-weight:600;font-size:14.5px}
+.team{margin-top:18px}
+.team p{margin:0 2px;color:var(--sub);font-size:14.5px;font-weight:600}
 .tbtn{margin-top:16px}
 .tmore{display:block;text-align:center;margin-top:12px;color:var(--sub);font-size:14px;font-weight:700}
-.tshot:focus-visible,.tmore:focus-visible,.tbtn:focus-visible{outline:2px solid var(--lemon);outline-offset:2px}
+.tmore:focus-visible,.tbtn:focus-visible{outline:2px solid var(--lemon);outline-offset:2px}
+.pcard{margin:18px auto 0;max-width:340px;border-radius:24px;padding:6px;background:var(--pc-frame)}
+.pcard.gold{--pc-frame:linear-gradient(150deg,#F3D27A,#B8892E 45%,#F7E3A6 70%,#9C7125)}
+.pcard.silver{--pc-frame:linear-gradient(150deg,#F2F2EE,#9EA3A8 45%,#E4E6E8 70%,#7D8287)}
+.pcard.bronze{--pc-frame:linear-gradient(150deg,#E9B184,#9A5A31 45%,#E7B993 70%,#7A4424)}
+.pc-in{border-radius:19px;overflow:hidden;background:repeating-linear-gradient(90deg,#FFFFFF08 0 1px,transparent 1px 14px),linear-gradient(170deg,#1D3A63,#0E1E36 70%);color:#F5F5F0}
+.pc-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+.pc-top .sz{display:flex;align-items:center;gap:8px;font:800 15px var(--en)}
+.pc-top .sz svg{width:20px;height:26px}
+.pc-top .tier{padding:4px 12px;border-radius:99px;font:800 12px var(--en);color:#111}
+.gold .tier{background:#E9C66A}.silver .tier{background:#D9DCDF}.bronze .tier{background:#D99A6C}
+.pc-ph{position:relative;margin:0 14px;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#000}
+.pc-ph canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc-rd{display:block;width:100%;height:auto;margin-top:6px}
+.pc-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px}
+.pc-bt div{background:#FFFFFF12;border-radius:12px;padding:10px 12px}
+.pc-bt small{display:block;color:#B9C6D8;font-size:12px;font-weight:700}
+.pc-bt b{display:block;font-size:14.5px;line-height:1.35;margin-top:2px}
+.pc-ft{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid #FFFFFF1F;font-size:12px;font-weight:700;color:#B9C6D8}
+.pc-ft b{font:800 13px var(--en);color:#F5F5F0}
 .pgtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px}
-.pgtop .lbl{font-size:14px;font-weight:800;color:var(--sub)}
-.dots{display:flex;gap:4px}
+.pgtop .lbl{font-size:14px;font-weight:800;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:4px;flex:none}
 .dots button{border:0;padding:0;width:8px;height:8px;border-radius:99px;background:#FFFFFF33;cursor:pointer;transition:width .2s,background-color .2s}
 .dots button.on{width:22px;background:var(--lemon)}
 .dots button:focus-visible,.pgnav .btn:focus-visible{outline:2px solid var(--lemon);outline-offset:3px}
@@ -461,15 +479,16 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button class="btn ghost" type="button" id="goCmp" hidden style="margin-top:8px">지난 분석과 비교하기</button>
 <p class="outro" id="outro"></p>
 <div class="tools"><button class="btn" type="button" id="pdfBtn">PDF로 저장</button><button class="btn lemon" type="button" id="shareBtn">친구에게 공유</button></div>
-<aside class="team" aria-labelledby="teamH">
-<a class="tshot" href="../redfoxes/?from=app" target="_blank" rel="noopener" aria-label="샘플 팀 홈페이지 보기"><img src="../rf-shot.webp" width="1440" height="900" alt="샘플 팀 홈페이지 레드폭스 첫 화면" loading="lazy"></a>
-<div class="tbody">
-<h2 id="teamH">이 기록, 우리 팀 홈페이지에도<br>쌓을 수 있어요</h2>
-<p>경기 기록, 선수 카드, 순위까지. 우리 팀만의 기록 홈페이지를 이닝로그가 만들어 드려요.</p>
-<a class="btn tbtn" href="../redfoxes/?from=app" target="_blank" rel="noopener">샘플 홈페이지 보기</a>
-<a class="tmore" href="../?from=app#s4" target="_blank" rel="noopener">이닝로그 알아보기</a>
 </div>
-</aside>
+<div class="pg" id="resTeam" data-t="우리 팀 홈페이지">
+<h2 class="tt">우리 팀 홈페이지에선<br><em>선수마다 카드가 생겨요</em></h2>
+<p class="tl">방금 분석한 내 스윙으로 만든 카드 미리보기예요.</p>
+<div class="pcard" id="pcard"></div>
+<div class="team">
+<p>팀 홈페이지에서는 타율 · 홈런 같은 경기 기록이 더해져 카드가 완성돼요. 카드를 뒤집으면 커리어 기록이 나오고, 이미지로 저장해 단톡방에 자랑할 수 있어요.</p>
+<a class="btn tbtn" href="../redfoxes/?from=app" target="_blank" rel="noopener">샘플 홈페이지 보기</a>
+<a class="tmore" href="../?from=app#s5" target="_blank" rel="noopener">이닝로그 알아보기</a>
+</div>
 </div>
 </section>
 
@@ -697,9 +716,34 @@ function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);
     pg+='<div class="pg gen" data-t="'+t+'" hidden><div class="grid">'+g+'</div></div>'});
   const root=$('v-res');root.querySelectorAll('.pg.gen').forEach(e=>e.remove());$('resEnd').insertAdjacentHTML('beforebegin',pg);
   root.querySelectorAll('.pg.gen [data-i]').forEach(b=>b.addEventListener('click',()=>openItem(+b.dataset.i)));
-  paint($('heroC'),rec.frames.contact,rec.res.poses.contact);
+  paint($('heroC'),rec.frames.contact,rec.res.poses.contact);playerCard(rec);
   $('goCmp').hidden=load().length<2;
   resGo=pager(root);show('res');resGo(page,true)}
+
+/* ---------- 선수 카드 미리보기 (스윙 분석 결과만 사용) ---------- */
+const PC_AX=[['준비',['ready','stance']],['힘 모으기',['load','stride']],['꼬임',['shoulder','xfactor','elbow']],['회전',['seq','head']],['임팩트',['knee','wt','height','arm']],['피니시',['foot','finish']]];
+function playerCard(rec){const m=rec.res.m,cnt=counts(m),el=$('pcard');if(!el)return;
+  const tier=cnt.ok>=12?'gold':cnt.ok>=8?'silver':'bronze',SC={ok:1,mid:.6,bad:.25};
+  const val=PC_AX.map(([n,ks])=>{const v=ks.map(k=>m[k].c).filter(c=>c in SC).map(c=>SC[c]);return{n,v:v.length?v.reduce((a,b)=>a+b,0)/v.length:.6}});
+  const W=320,H=220,cx=W/2,cy=H/2+4,R=74,P=(i,r)=>[cx+r*Math.sin(i*Math.PI/3),cy-r*Math.cos(i*Math.PI/3)];
+  const ring=f=>val.map((_,i)=>P(i,R*f).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const shape=val.map((a,i)=>P(i,R*a.v).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const lab=val.map((a,i)=>{const [x,y]=P(i,R+24);return '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle">'+a.n+'</text>'}).join('');
+  const svg='<svg class="pc-rd" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><g fill="none" stroke="#FFFFFF2E" stroke-width="1"><polygon points="'+ring(1)+'"/><polygon points="'+ring(.66)+'"/><polygon points="'+ring(.33)+'"/></g>'+
+    '<polygon points="'+shape+'" fill="#9BE56559" stroke="#9BE564" stroke-width="3" stroke-linejoin="round"/><g fill="#D6E0EC" font-size="13" font-weight="700" font-family="Pretendard Variable,Pretendard,sans-serif">'+lab+'</g></svg>';
+  const good=ITEMS.filter(it=>m[it.key].c==='ok').slice(0,2).map(it=>it.name),fix=ITEMS.filter(it=>m[it.key].c==='bad'||m[it.key].c==='mid').sort((a,b)=>(m[a.key].c==='bad'?0:1)-(m[b.key].c==='bad'?0:1)).slice(0,2).map(it=>it.name);
+  el.className='pcard '+tier;
+  el.innerHTML='<div class="pc-in"><div class="pc-top"><span class="sz"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg>'+new Date(rec.at).getFullYear()+' SWING</span><span class="tier">'+tier.toUpperCase()+'</span></div>'+
+    '<div class="pc-ph"><canvas id="pcC" aria-label="내 임팩트 순간 자세"></canvas></div>'+svg+
+    '<div class="pc-bt"><div><small>강점</small><b>'+(good.join(' · ')||'—')+'</b></div><div><small>연습 중</small><b>'+(fix.join(' · ')||'지금처럼 유지')+'</b></div></div>'+
+    '<div class="pc-ft"><span>좋아요 <b>'+cnt.ok+'</b> · 아쉬워요 <b>'+cnt.mid+'</b> · 개선 <b>'+cnt.bad+'</b></span><span>미리보기</span></div></div>';
+  const c=$('pcC'),fr=rec.frames.wide||rec.frames.contact;
+  paint(c,fr,rec.res.poses.contact,{s:fr===rec.frames.wide?.26:1}).then(()=>{if(!c.width)return;
+    const pose=rec.res.poses.contact,k=c.width/fr.crop[2],xs=pose.map(p=>(p[0]-fr.crop[0])*k),ys=pose.map(p=>(p[1]-fr.crop[1])*k);
+    const bh=(Math.max(...ys)-Math.min(...ys))*1.35,bw=bh*4/3,cxp=(Math.min(...xs)+Math.max(...xs))/2,cyp=(Math.min(...ys)+Math.max(...ys))/2;
+    const w=Math.min(c.width,bw),h=w*3/4,x=Math.max(0,Math.min(c.width-w,cxp-w/2)),y=Math.max(0,Math.min(c.height-h,cyp-h/2));
+    const t=document.createElement('canvas');t.width=Math.round(w);t.height=Math.round(h);t.getContext('2d').drawImage(c,x,y,w,h,0,0,t.width,t.height);
+    c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0)})}
 
 /* ---------- 화면 넘기기 ---------- */
 function pager(root){const pgs=[...root.querySelectorAll(':scope>.pg')],N=pgs.length;let at=0;
