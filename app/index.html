@@ -367,6 +367,15 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .sl .chp.ref,.sl .ov .hd .s.ref{background:#8A8A84}
 .sl .ov .ref .mb .d{background:#8A8A84}
 .sl .ref-c{color:#B3B3AC}
+.team{margin-top:28px;border-radius:20px;overflow:hidden;background:var(--paper);border:1.5px solid #9BE56555}
+.tshot{display:block;aspect-ratio:16/8;overflow:hidden;background:#000}
+.tshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.tbody{padding:18px 18px 20px}
+.team h2{font-size:20px;line-height:1.35}
+.team p{margin:8px 0 0;color:var(--sub);font-size:14.5px;font-weight:600}
+.tbtn{margin-top:16px}
+.tmore{display:block;text-align:center;margin-top:12px;color:var(--sub);font-size:14px;font-weight:700}
+.tshot:focus-visible,.tmore:focus-visible,.tbtn:focus-visible{outline:2px solid var(--lemon);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
 </style>
@@ -423,6 +432,15 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button class="btn ghost" type="button" id="goCmp" hidden style="margin-top:8px">지난 분석과 비교하기</button>
 <p class="outro" id="outro"></p>
 <div class="tools"><button class="btn" type="button" id="pdfBtn">PDF로 저장</button><button class="btn lemon" type="button" id="shareBtn">친구에게 공유</button></div>
+<aside class="team" aria-labelledby="teamH">
+<a class="tshot" href="../redfoxes/?from=app" target="_blank" rel="noopener" aria-label="샘플 팀 홈페이지 보기"><img src="../rf-shot.webp" width="1440" height="900" alt="샘플 팀 홈페이지 레드폭스 첫 화면" loading="lazy"></a>
+<div class="tbody">
+<h2 id="teamH">이 기록, 우리 팀 홈페이지에도<br>쌓을 수 있어요</h2>
+<p>경기 기록, 선수 카드, 순위까지. 우리 팀만의 기록 홈페이지를 이닝로그가 만들어 드려요.</p>
+<a class="btn tbtn" href="../redfoxes/?from=app" target="_blank" rel="noopener">샘플 홈페이지 보기</a>
+<a class="tmore" href="../?from=app#s4" target="_blank" rel="noopener">이닝로그 알아보기</a>
+</div>
+</aside>
 </section>
 
 <!-- 항목 상세 -->
