@@ -1,4 +1,4 @@
-// 15가지 항목 설명 · 기준 · 연습
+// 16가지 항목 설명 · 기준 · 연습
 // lo/hi: 이상적인 범위, gmin/gmax: 막대 양 끝, frame: 그림에 쓸 장면, hl: 강조할 관절
 export const PHASES = [
   { id: 'ready', name: '준비' },
@@ -46,6 +46,16 @@ export const ITEMS = [
     tip: (m) => (m.c === 'ok' ? '보폭이 알맞아요. ' : m.v < 20 ? '보폭이 작은 편이에요. ' : '보폭이 큰 편이에요. ') + '앞발 착지 → 임팩트 ' + m.t + '초.',
     drill: ['착지 자리 테이프 표시', '바닥에 표시하고 그 안에 딛으며 티배팅 · 20개'],
     drill2: ['작게 딛고 치기', '앞발을 크게 내딛지 말고 살짝만 딛으며 티배팅 · 20개'],
+  },
+  {
+    key: 'sep', part: '손 ~ 앞발 사이 늘어남', at: L => [L.bw, L.a], refs: [], name: '상/하체 분리', phase: 'load', unit: '%', lo: 40, hi: 200, gmin: 0, gmax: 160, ideal: '40% 이상',
+    frame: 'plant', hl: L => [[L.bw, L.a]], basis: '범위는 코칭 참고값',
+    show: m => m.na ? '-' : String(m.v),
+    how: '준비 자세와 앞발 착지 순간을 비교해, 손과 앞발 사이가 얼마나 벌어졌는지 몸통 길이와 비교해 측정했어요. 앞발은 앞으로, 손은 뒤로 갈수록 커져요.',
+    why: '앞발이 나갈 때 손이 뒤에 남아야 몸이 고무줄처럼 늘어나 힘이 모여요. 손이 앞발을 따라 나가면 힘이 미리 풀려요.',
+    tip: (m) => m.na ? '예전 분석이라 이 항목은 측정하지 않았어요. 다시 분석하면 볼 수 있어요.' : (m.c === 'ok' ? '앞발이 나가는 동안 손이 뒤에 잘 남아 있어요. ' : '앞발이 나갈 때 손도 같이 앞으로 따라갔어요. ') + (m.hb >= 0 ? '손은 뒤로 ' + m.hb + '% 움직였어요.' : '손이 앞으로 ' + Math.abs(m.hb) + '% 움직였어요.'),
+    drill: ['손 남기고 딛기', '앞발을 딛는 동안 손은 뒤쪽 어깨 위에 그대로 두고 멈춤 · 3세트 × 10번'],
+    drill2: ['고무줄 스트라이드 티배팅', '앞발이 나갈 때 손을 살짝 뒤로 당기며 티배팅 · 20개'],
   },
   {
     key: 'shoulder', part: '앞발 딛기 전 어깨 회전', at: L => [11, 12], refs: ['W95'], name: '앞어깨 열림', phase: 'load', unit: '°', lo: 0, hi: 15, gmin: 0, gmax: 45, ideal: '15° 이내',
@@ -175,8 +185,8 @@ export const offBy = (it, m) => m.v < it.lo ? it.lo - m.v : m.v > it.hi ? m.v - 
 export { sgn };
 
 // ---------- 점수 (참고용) ----------
-// 판정과 맞춰요: 좋아요 85~100 · 조금 아쉬워요 70~84 · 개선 필요 40~69 · 참고는 점수 없음
-export const AREAS = [['준비', ['ready', 'stance']], ['힘 모으기', ['load', 'stride']], ['꼬임', ['shoulder', 'xfactor', 'elbow']], ['회전', ['seq', 'head']], ['임팩트', ['knee', 'wt', 'height', 'arm']], ['피니시', ['foot', 'finish']]];
+// 판정과 맞춰요 (예전 기록에 없는 항목은 점수 없음): 좋아요 85~100 · 조금 아쉬워요 70~84 · 개선 필요 40~69 · 참고는 점수 없음
+export const AREAS = [['준비', ['ready', 'stance']], ['힘 모으기', ['load', 'stride', 'sep']], ['꼬임', ['shoulder', 'xfactor', 'elbow']], ['회전', ['seq', 'head']], ['임팩트', ['knee', 'wt', 'height', 'arm']], ['피니시', ['foot', 'finish']]];
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 // 회전 순서에서 순서보다 먼저 움직인 부위 (기준: 앞발 → 골반 → 어깨 → 손, 뒷발은 제외)
 // 뒤에 와야 할 부위보다 사진 한 장 간격(thr초) 넘게 먼저 출발했으면 true
@@ -186,7 +196,7 @@ export function seqBad(ord, thr = 1 / 30) {
 }
 export function scoreOf(it, m) {
   if (it.key === 'seq' && m && m.c === 'ref') { if (!m.ord || !m.ord.length) return null; const n = seqBad(m.ord).filter(Boolean).length; return Math.max(45, 90 - 10 * n); }
-  if (!m || m.c === 'ref') return null;
+  if (!m || m.c === 'ref' || m.na) return null;
   if (it.key === 'seq') { const g = m.g1 ?? 0; return m.c === 'ok' ? Math.round(88 + cl((g - 0.01) / 0.05) * 12) : m.c === 'mid' ? 76 : Math.round(66 - cl(-g / 0.12) * 26); }
   const { lo, hi, gmin, gmax } = it, v = m.v;
   if (typeof v !== 'number' || lo == null) return m.c === 'ok' ? 90 : m.c === 'mid' ? 77 : 55;

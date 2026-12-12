@@ -1,4 +1,4 @@
-// 이닝로그 타격 분석 엔진 · 15가지 측정
+// 이닝로그 타격 분석 엔진 · 16가지 측정
 // F: 프레임 배열 {img:[[x,y]..33], vis:[..], w:[[x,y,z]..]} (영상 시간 기준 초당 30장)
 // opt.slow: 슬로모션 배속 (1 = 일반 영상, 4 = 1/4배속, 8 = 1/8배속)
 
@@ -162,6 +162,17 @@ export function analyze(F0, W, H, opt = {}) {
   const stance = avg(k => d3(wp(27, k), wp(28, k))) / avg(k => d3(wp(11, k), wp(12, k)));
   // 4 보폭
   const stride = dist(pt(L.a, pl), [avg(k => pt(L.a, k)[0]), avg(k => pt(L.a, k)[1])]) / T0 * 100;
+  // 4-2 상/하체 분리: 앞발은 앞으로, 손은 뒤로. 준비 자세 → 앞발 착지까지 손과 앞발 사이가 벌어진 만큼 (몸통 길이 대비)
+  const handMx = k => (pt(L.w, k)[0] + pt(L.bw, k)[0]) / 2;
+  const sepAt = k => (pt(L.a, k)[0] - handMx(k)) * fwd / T0 * 100;
+  // 착지 앞뒤 한 장면에 흔들리지 않게: 힘 모으기 ~ 착지 사이 가장 많이 늘어난 순간 (앞뒤 3장 평균)
+  const sep3 = k => (sepAt(clampK(k - 1)) + sepAt(k) + sepAt(clampK(k + 1))) / 3;
+  let sk = pl; for (let k = clampK(Math.min(ldk || pl, pl)); k <= clampK(pl + 1); k++) if (sep3(k) > sep3(sk)) sk = k;
+  // 기준: 힘 모으기 직전 0.5초 안에서 손과 앞발이 가장 가까웠던 순간 (준비 자세 평균은 영상 시작이 들쭉날쭉해서 안 써요)
+  const lk = clampK(ldk || pl); let bk = lk; for (let k = clampK(lk - Math.round(0.5 / DT)); k <= lk; k++) if (sep3(k) < sep3(bk)) bk = k;
+  const hm3 = k => (handMx(clampK(k - 1)) + handMx(k) + handMx(clampK(k + 1))) / 3;
+  const sep = sep3(sk) - sep3(bk);
+  const handBack = (hm3(bk) - hm3(sk)) * fwd / T0 * 100;
   // 5 앞어깨 열림: 준비 → 착지까지 어깨가 먼저 돈 각도
   const shOpen = rotS[pl] - rotS[Math.min(ldk, pl)];
   // 7 뒷팔꿈치: 착지 때 각도
@@ -198,6 +209,7 @@ export function analyze(F0, W, H, opt = {}) {
     stance: J(r10(stance), 1.6, 2.4, 1, 3),
     load: { a: r1(wSet), b: r1(wLoad), tr: r2(loadAmt / 100 * Math.abs(pt(L.a, ldk)[0] - pt(L.ba, ldk)[0]) / T0), ...(ldV >= 5 ? J(ldV, 5, 100, 0, 50) : { v: ldV, c: ldV >= 2 ? 'mid' : 'bad' }) },
     stride: { t: r2((ci - pl) * DT), ...J(r1(stride), 20, 50, 0, 80) },
+    sep: { hb: r1(handBack), ...J(r1(sep), 40, 200, 0, 160) },
     shoulder: J(Math.max(0, r1(shOpen)), 0, 15, 0, 45),
     xfactor: { acc: slow < 4, ...J(r1(xf), 10, 40, 0, 60) },
     elbow: J(r1(elbow), 70, 110, 40, 180),

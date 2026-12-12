@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>타격 분석 · inninglog</title>
-<meta name="description" content="스윙 영상 하나로 타격 자세 15가지를 측정해요. 연습 전후 변화도 숫자로 비교해요. 영상은 서버로 올라가지 않아요.">
+<meta name="description" content="스윙 영상 하나로 타격 자세 16가지를 측정해요. 연습 전후 변화도 숫자로 비교해요. 영상은 서버로 올라가지 않아요.">
 <meta name="theme-color" content="#0B0B0B">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
@@ -311,7 +311,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .sl .c3{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .sl .c3 div{background:#171717;border-radius:24px;padding:26px 30px}
 .sl .c3 b{display:block;font:800 120px/1 var(--en);margin-top:14px}
-.sl .ov{position:absolute;left:110px;right:110px;top:220px;bottom:96px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:16px}
+.sl .ov{position:absolute;left:110px;right:110px;top:220px;bottom:96px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr);gap:14px}
 .sl .ov>div{background:#171717;border-radius:22px;padding:18px 22px;display:flex;flex-direction:column}
 .sl .ov>div.mid{background:#211C0E}.sl .ov>div.bad{background:#2A1211}
 .sl .ov .hd{display:flex;justify-content:space-between;align-items:center;font:800 20px var(--en);color:#6F6F69}
@@ -456,7 +456,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <div class="splash">
 <img class="sq" src="icons/icon-512.png" width="512" height="512" alt="이닝로그 로고">
 <p class="sw">SWING</p>
-<h1>내 스윙,<br><em>15가지로 측정해요</em></h1>
+<h1>내 스윙,<br><em>16가지로 측정해요</em></h1>
 </div>
 </div>
 <div class="pg" data-t="분석 화면" hidden>
@@ -465,7 +465,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 </div>
 <div class="pg" data-t="할 수 있는 것" hidden>
 <ol class="feat">
-<li><b>15가지 자세를 숫자로</b><span>이상적인 수치와 비교해 좋아요 · 조금 아쉬워요 · 개선 필요로 알려줘요.</span></li>
+<li><b>16가지 자세를 숫자로</b><span>이상적인 수치와 비교해 좋아요 · 조금 아쉬워요 · 개선 필요로 알려줘요.</span></li>
 <li><b>먼저 고칠 것과 연습 방법</b><span>고칠 2가지와 추천 연습, 오늘 할 연습 순서까지.</span></li>
 <li><b>PDF 리포트와 분석 영상</b><span>저장하고 친구나 팀 단톡방에 바로 보낼 수 있어요.</span></li>
 </ol>
@@ -509,7 +509,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <section id="v-res" hidden>
 <div class="pg" id="resCard" data-t="능력치 카드">
 <h2 class="tt">내 타격<br><em>능력치 카드</em></h2>
-<p class="tl">15가지 항목을 점수로 바꿨어요. 이미지로 저장해서 자랑해 보세요.</p>
+<p class="tl">16가지 항목을 점수로 바꿨어요. 이미지로 저장해서 자랑해 보세요.</p>
 <div class="scard"><canvas id="scC" width="1080" height="1350" aria-label="타격 능력치 카드"></canvas></div>
 <div class="tools"><button class="btn" type="button" id="scSave">이미지 저장</button><button class="btn lemon" type="button" id="scShare">공유하기</button></div>
 <p class="note">참고 점수예요. 찍은 방향에 따라 조금 달라질 수 있어요.</p>
@@ -590,7 +590,9 @@ document.querySelectorAll('#v-start .seg button').forEach(b=>b.addEventListener(
   $('kindP').textContent=slow===1?'휴대폰 기본 촬영이면 일반 영상이에요. 회전 순서 · 꼬임 각도는 슬로모션일 때 더 정확해요.':'슬로모션 영상은 몇 배 느린지 자동으로 알아내서 실제 시간으로 바꿔 측정해요.'}));
 
 /* ---------- 저장 ---------- */
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const load=()=>{let a;try{a=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){a=[]}
+  // 예전 기록에는 상/하체 분리가 없어서 '참고'로 채워요
+  a.forEach(r=>{const m=r&&r.res&&r.res.m;if(m&&!m.sep)m.sep={v:0,c:'ref',na:1,hb:0}});return a};
 function save(list){while(list.length){try{localStorage.setItem(KEY,JSON.stringify(list));return true}catch(e){list.pop()}}localStorage.removeItem(KEY);return false}
 const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const counts=m=>{const c={ok:0,mid:0,bad:0,ref:0};ITEMS.forEach(it=>c[m[it.key].c]++);return c};
@@ -643,7 +645,7 @@ async function run(file){
     ctx.clearRect(0,0,W,H);if(F[i])drawSkel(ctx,F[i].img,W/1080);
     prog((i+1)/n,'관절 찾는 중 '+(i+1)+' / '+n)}
   tsBase+=Math.round((n+30)*1000/SAMPLE_FPS);
-  $('runMsg').textContent='15가지 자세를 계산하고 있어요.';
+  $('runMsg').textContent='16가지 자세를 계산하고 있어요.';
   // 슬로모션은 배속을 자동으로 골라요: 손이 빠르게 움직인 구간이 일반 영상(약 3.5장)보다 몇 배 긴지로 1/2 · 1/4 · 1/8 중 선택
   let res,useSlow=slow||1;
   const tryA=f=>{try{return analyze(F,W,H,{slow:f})}catch(e){console.error(e);return{error:'계산 중 문제가 생겼어요. 다른 영상으로 다시 해 주세요.'}}};
@@ -730,7 +732,7 @@ function shiftHTML(it,x,pdf){const Q=v=>Math.max(0,Math.min(100,v)),a=Q(x.a),b=Q
 
 /* ---------- 요약 (사각 타일) ---------- */
 // 결과는 화면을 나눠서 '다음'으로 넘겨 봐요
-// 요약과 15가지 항목은 한 화면, 저장 · 공유는 다음 화면
+// 요약과 16가지 항목은 한 화면, 저장 · 공유는 다음 화면
 const RES_PAGES=[];
 let resGo=null,SC={by:{},total:null,areas:[]};
 const pageOfItem=()=>0;
@@ -744,7 +746,7 @@ function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);SC=score
     (cnt.bad?'고칠 곳이<br><em>'+cnt.bad+'가지 보여요</em>':cnt.ok>=11?'좋은 점이<br><em>더 많은 스윙이에요</em>':'조금만 다듬으면<br><em>더 좋아져요</em>')+'</h1>'+
     (SC.total!=null?'<div class="tot"><span>종합 점수<small>참고</small></span><b class="s-'+band(SC.total)+'">'+SC.total+'<u>점</u></b></div>':'')+'<div class="cnt"><div class="ok">좋아요<b>'+cnt.ok+'</b></div><div class="mid">조금 아쉬워요<b>'+cnt.mid+'</b></div><div class="bad">개선 필요<b>'+cnt.bad+'</b></div></div></div>';
   h+='<div class="t shot"><canvas id="heroC" aria-label="임팩트 순간 자세"></canvas></div>';
-  h+=(wm.c==='ok'||wm.c==='ref')?'<div class="t fix"><div><small>지금처럼 유지해요</small><b>'+(cnt.ref?'판정한 '+cnt.ok+'가지 모두 좋아요':'15가지 모두 좋아요')+'</b><p>2주 뒤 같은 각도로 찍어서 비교해 봐요.</p></div></div>':
+  h+=(wm.c==='ok'||wm.c==='ref')?'<div class="t fix"><div><small>지금처럼 유지해요</small><b>'+(cnt.ref?'판정한 '+cnt.ok+'가지 모두 좋아요':'16가지 모두 좋아요')+'</b><p>2주 뒤 같은 각도로 찍어서 비교해 봐요.</p></div></div>':
     '<button type="button" class="t fix warn" data-i="'+ITEMS.indexOf(worst)+'" style="border:0;text-align:left;cursor:pointer"><div><small>먼저 고칠 것</small><b>'+worst.name+'</b><p>'+worst.drill[0]+'<br>'+worst.drill[1].split(' · ').pop()+'</p></div><span class="go">자세히 보기</span></button>';
   PHASES.forEach(ph=>{const its=ITEMS.filter(it=>it.phase===ph.id);h+='<div class="phl">'+ph.name+'</div>';
     its.forEach((it,j)=>{h+=tileHTML(it,m[it.key],its.length%2&&j===its.length-1)})});
@@ -803,7 +805,7 @@ $('scSave').addEventListener('click',saveCard);
 $('scShare').addEventListener('click',async()=>{const f=await cardFile();if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'내 타격 능력치'})}catch(e){}}else saveCard()});
 
 /* ---------- 선수 카드 미리보기 (스윙 분석 결과만 사용) ---------- */
-const PC_AX=[['준비',['ready','stance']],['힘 모으기',['load','stride']],['꼬임',['shoulder','xfactor','elbow']],['회전',['seq','head']],['임팩트',['knee','wt','height','arm']],['피니시',['foot','finish']]];
+const PC_AX=[['준비',['ready','stance']],['힘 모으기',['load','stride','sep']],['꼬임',['shoulder','xfactor','elbow']],['회전',['seq','head']],['임팩트',['knee','wt','height','arm']],['피니시',['foot','finish']]];
 function playerCard(rec){const m=rec.res.m,cnt=counts(m),el=$('pcard');if(!el)return;
   const tier=cnt.ok>=12?'gold':cnt.ok>=8?'silver':'bronze',SC={ok:1,mid:.6,bad:.25};
   const val=PC_AX.map(([n,ks])=>{const v=ks.map(k=>m[k].c).filter(c=>c in SC).map(c=>SC[c]);return{n,v:v.length?v.reduce((a,b)=>a+b,0)/v.length:.6}});
@@ -847,7 +849,7 @@ const goStart=pager($('v-start'));
 function itemHTML(rec,i){const it=ITEMS[i],x=rec.res.m[it.key];
   const viz=it.timeline?seqHTML(rec)+'<p class="seqgap">'+seqLine(x)+'<small>시간은 임팩트(공 맞는 순간) 기준이에요</small></p>':(it.key==='load'||it.key==='wt')?shiftHTML(it,x):it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
   const refs=it.refs.map(r=>'['+(Object.keys(REFS).indexOf(r)+1)+'] '+REFS[r]);
-  return '<div class="t head"><span class="no">'+String(i+1).padStart(2,'0')+' / 15</span><div class="row"><b>'+it.name+'</b>'+chip(x.c)+'</div></div>'+
+  return '<div class="t head"><span class="no">'+String(i+1).padStart(2,'0')+' / '+ITEMS.length+'</span><div class="row"><b>'+it.name+'</b>'+chip(x.c)+'</div></div>'+
     '<div class="vals"><div class="t"><small>내 수치</small><span class="me'+(isTxt(it)?' txt':'')+'">'+showVal(it,x)+'<u>'+showUnit(it,x)+'</u></span></div><div class="t id"><small>이상적인 수치</small><b>'+it.ideal+'</b></div></div>'+
     (viz?'<div class="t">'+viz+'</div>':'')+
     (it.acc&&x.acc?'<div class="t accn"><b>정확도 보통</b>'+ACC_NOTE.replace('정확도 보통 · ','')+(it.key==='seq'?' 시간은 임팩트 기준이에요.':'')+'</div>':'')+
@@ -857,8 +859,8 @@ function itemHTML(rec,i){const it=ITEMS[i],x=rec.res.m[it.key];
     '<div class="t sec"><h3>왜 중요한가요</h3><p>'+it.why+'</p></div>'+
     '<div class="t dr"><small>'+((x.c==='ok'||x.c==='ref')?'유지 연습':'이렇게 연습해요')+'</small><b>'+it.drill[0]+'</b><p>'+it.drill[1]+'</p></div>'+
     '<div class="t basis">'+it.basis+(refs.length?' · 관련 연구<ol class="refs">'+refs.map(r=>'<li>'+r+'</li>').join('')+'</ol>':'')+'</div>'}
-function openItem(i){curItem=(i+15)%15;$('detail').innerHTML=itemHTML(cur,curItem)+'<div class="pn2"><button class="btn ghost" type="button" id="prevB">← 이전 항목</button><button class="btn" type="button" id="nextB">다음 항목 →</button></div>';
-  $('pnT').textContent=String(curItem+1).padStart(2,'0')+' / 15';
+function openItem(i){const N=ITEMS.length;curItem=(i+N)%N;$('detail').innerHTML=itemHTML(cur,curItem)+'<div class="pn2"><button class="btn ghost" type="button" id="prevB">← 이전 항목</button><button class="btn" type="button" id="nextB">다음 항목 →</button></div>';
+  $('pnT').textContent=String(curItem+1).padStart(2,'0')+' / '+ITEMS.length;
   paintItem($('itC'),cur,ITEMS[curItem]);
   const hf=$('hForm');if(hf)hf.addEventListener('submit',e=>{e.preventDefault();const v=Math.round(+$('hIn').value);
     if(v>=120&&v<=220){localStorage.setItem(HKEY,v);const y=scrollY;openItem(curItem);scrollTo(0,y)}else $('hIn').focus()});
@@ -878,11 +880,11 @@ function deckHTML(rec){const m=rec.res.m,cnt=counts(m),FL=flowData(rec),N=ITEMS.
   const L1=brand('#F5F5F0','#9BE564');
   // 표지: 사진 전체 배경
   s+='<section class="sl"><canvas class="cvbg" data-k="cover" width="1920" height="1080"></canvas>'+brand('#F5F5F0','#9BE564','left:110px;right:auto')+
-    '<div class="cvt"><span class="tg">타격 자세 분석 리포트</span><h1>상세 리포트<br><span class="ok-c">내 스윙, 15가지로 보기</span></h1></div>'+
+    '<div class="cvt"><span class="tg">타격 자세 분석 리포트</span><h1>상세 리포트<br><span class="ok-c">내 스윙, 16가지로 보기</span></h1></div>'+
     '<div class="cst"><div><span>분석일</span><b style="font-size:40px">'+ymd(rec.at)+'</b></div><div><span>스윙 시간</span><b>'+(rec.res.swing??'-')+'<u>초</u></b></div>'+
     '<div><span>좋아요</span><b class="ok-c">'+cnt.ok+'</b></div><div><span>조금 아쉬워요</span><b class="mid-c">'+cnt.mid+'</b></div><div><span>개선 필요</span><b class="bad-c">'+cnt.bad+'</b></div></div></section>';
   // 한눈에 보기
-  s+='<section class="sl"><div class="r" style="left:110px"><span class="lb">한눈에 보기</span><h2 style="font-size:72px">15가지 측정 결과</h2></div>'+L1+
+  s+='<section class="sl"><div class="r" style="left:110px"><span class="lb">한눈에 보기</span><h2 style="font-size:72px">16가지 측정 결과</h2></div>'+L1+
     '<div class="ov">'+ITEMS.map((it,i)=>{const x=m[it.key];
       return '<div class="'+x.c+'"><span class="hd"><small>'+String(i+1).padStart(2,'0')+'</small><span class="s '+x.c+'">'+VT[x.c]+'</span></span><span class="n">'+it.name+'</span><span class="v '+x.c+'-c'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+mini(it,x)+'<span class="id2"><b>이상적인 수치</b>'+it.ideal+'</span></div>'}).join('')+'</div>'+pg(2)+'</section>';
   // 스윙 흐름 (순간별 장면 + 골반 · 어깨 회전 그래프)
@@ -890,13 +892,13 @@ function deckHTML(rec){const m=rec.res.m,cnt=counts(m),FL=flowData(rec),N=ITEMS.
     '<div class="ths">'+FL.th.map(t=>'<div><div class="tp"><canvas data-k="th-'+t.k+'"></canvas></div><b>'+t.n+'</b><span>'+t.t.toFixed(2)+'초</span></div>').join('')+'</div>'+
     '<div class="fst"><div><span>앞발 착지 → 임팩트</span><b>'+m.stride.t+'<u>초</u></b></div><div><span>임팩트 때 골반 회전</span><b style="color:#4D9BFF">'+FL.hp+'<u>°</u></b></div><div><span>임팩트 때 어깨 회전</span><b style="color:#FFC53D">'+FL.hs+'<u>°</u></b></div></div>'+
     '<div class="grc"><canvas data-k="flow" width="1640" height="252"></canvas></div>'+pg(3)+'</section>';
-  // 항목 15장: 사진(수치 표시) + 큰 숫자 + 막대 + 이유 · 연습
+  // 항목 16장: 사진(수치 표시) + 큰 숫자 + 막대 + 이유 · 연습
   ITEMS.forEach((it,i)=>{const x=m[it.key];
     const viz=it.timeline?'<div class="seqs" style="grid-template-columns:repeat('+seqSteps(rec).length+',minmax(0,1fr))">'+seqSteps(rec).map((e,j)=>'<div'+(e.est?' class="est"':e.bad?' class="bad"':'')+'><b>'+(j+1)+'. '+e.n+'</b><span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></div>').join('')+'</div>':
       (it.key==='load'||it.key==='wt')?shiftHTML(it,x,true):it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
     const cm=it.key==='load'?cmOf(x):null;
     s+='<section class="sl"><div class="ph"><canvas data-k="'+it.key+'"></canvas></div>'+L1+
-      '<div class="r"><span class="lb">'+String(i+1).padStart(2,'0')+' / 15 · '+PHASES.find(p=>p.id===it.phase).name+'</span><div class="hrow"><h2>'+it.name+'</h2><span class="chp '+x.c+'">'+VT[x.c]+'</span></div>'+
+      '<div class="r"><span class="lb">'+String(i+1).padStart(2,'0')+' / '+ITEMS.length+' · '+PHASES.find(p=>p.id===it.phase).name+'</span><div class="hrow"><h2>'+it.name+'</h2><span class="chp '+x.c+'">'+VT[x.c]+'</span></div>'+
       '<div class="vrow"><div class="big '+x.c+'-c'+(isTxt(it)||it.key==='load'||it.key==='wt'?' txt':'')+'">'+showVal(it,x)+'<u>'+showUnit(it,x)+'</u></div>'+
       '<div class="idl">'+(cm!=null?'<small>골반 이동</small><b style="color:#F5F5F0">약 '+cm+'cm</b><small style="margin-top:14px">':'<small>')+'이상적인 수치</small><b>'+it.ideal+'</b></div></div>'+
       (it.acc&&x.acc&&x.c!=='ref'?'<div class="acc">정확도 보통 · 슬로모션으로 찍으면 더 정확해요</div>':'')+viz+
@@ -1038,8 +1040,8 @@ function renderCmp(bid,aid){const l=load();cancelAnimationFrame(anim);
   let h='<div class="pick"><label class="b"><i style="background:var(--before)"></i>연습 전<select id="selB">'+opts(bid)+'</select></label><label class="a"><i style="background:var(--after)"></i>연습 후<select id="selA">'+opts(aid)+'</select></label></div>';
   if(bid==aid){$('cmpBody').innerHTML=h+'<div class="empty">서로 다른 두 분석을 골라 주세요.</div>';bindSel();return}
   const res=ITEMS.map(it=>{const b=B.res.m[it.key],a=A.res.m[it.key],ob=offBy(it,b),oa=offBy(it,a),tol=(it.hi-it.lo)*.05;
-    const mv=oa<ob-tol?'up':oa>ob+tol?'down':'same';return{it,b,a,mv}});
-  const up=res.filter(r=>r.mv==='up').length,down=res.filter(r=>r.mv==='down').length,same=15-up-down;
+    const mv=(a.na||b.na)?'same':oa<ob-tol?'up':oa>ob+tol?'down':'same';return{it,b,a,mv}});
+  const up=res.filter(r=>r.mv==='up').length,down=res.filter(r=>r.mv==='down').length,same=res.length-up-down;
   h+='<div class="csum"><div class="up">좋아졌어요<b>'+up+'</b></div><div>그대로<b>'+same+'</b></div><div class="down">나빠졌어요<b>'+down+'</b></div></div>';
   h+='<div class="motion"><div class="seg sc" role="group" aria-label="장면">'+SCENES.map(([k,n])=>'<button type="button" data-sc="'+k+'" aria-pressed="'+(k==='contact')+'">'+n+'</button>').join('')+'</div>'+
     '<div class="mstage"><canvas id="cvM"></canvas></div><p class="mleg"><span><i></i>연습 전</span><span><i class="sol"></i>연습 후</span></p>'+

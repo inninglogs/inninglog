@@ -161,7 +161,7 @@ export async function makeVideo(opt) {
     header(); drawFrame(first, crop, 0.62);
     const a = Math.min(1, f / 10); c.globalAlpha = a;
     c.fillStyle = TX; c.font = '800 112px ' + KR; c.fillText('내 스윙,', 100, 760);
-    c.fillStyle = GR; c.fillText('15가지', 100, 890); const w = c.measureText('15가지').width; c.fillStyle = TX; c.fillText('로', 100 + w, 890);
+    c.fillStyle = GR; c.fillText(opt.items.length + '가지', 100, 890); const w = c.measureText(opt.items.length + '가지').width; c.fillStyle = TX; c.fillText('로', 100 + w, 890);
     c.fillText('측정했어요', 100, 1020);
     const bx = [['좋아요', opt.counts.ok, 'ok'], ['조금 아쉬워요', opt.counts.mid, 'mid'], ['개선 필요', opt.counts.bad, 'bad']];
     bx.forEach(([t, nn, k], i) => { const x = 40 + i * 340; c.fillStyle = PN; rr(c, x, PY + 40, 320, 250, 30); c.fill();
@@ -222,7 +222,7 @@ export async function makeVideo(opt) {
       chip(VA.x + 28, VA.y + 28, scene, 'rgba(11,11,11,.78)', TX, 30);
       { c.font = '800 30px ' + EN; const w0 = c.measureText('PAUSE').width + 36; chip(VA.x + VA.w - 28 - w0, VA.y + 28, 'PAUSE', TX, BG, 30); }
       // 아래 설명 칸
-      c.fillStyle = MU; c.font = '800 30px Archivo'; c.fillText(it.no + ' / 15', 44, PY + 50);
+      c.fillStyle = MU; c.font = '800 30px Archivo'; c.fillText(it.no + ' / ' + opt.items.length, 44, PY + 50);
       c.fillStyle = TX; c.font = '800 66px ' + KR; c.fillText(it.name, 44, PY + 132);
       chip(OW - 44 - (c.font = '800 32px ' + KR, c.measureText(it.vt).width + 38), PY + 76, it.vt, COL[it.c], BG, 32);
       c.fillStyle = COL[it.c]; c.font = '800 ' + (it.txt ? 92 : 150) + 'px ' + (it.txt ? KR : EN); c.fillText(it.val, 40, PY + (it.txt ? 268 : 290));
@@ -283,9 +283,9 @@ export async function makeVideo(opt) {
     [['좋아요', opt.counts.ok, 'ok'], ['조금 아쉬워요', opt.counts.mid, 'mid'], ['개선 필요', opt.counts.bad, 'bad']].forEach(([t, nn, k], i) => { const x = 40 + i * 340;
       c.fillStyle = PN; rr(c, x, 266, 320, 120, 24); c.fill(); c.fillStyle = SUB; c.font = '800 26px ' + KR; c.fillText(t, x + 24, 308);
       c.fillStyle = COL[k]; c.font = '800 58px Archivo'; c.fillText(String(nn), x + 24, 368); });
-    opt.items.forEach((it, i) => { const col = i % 3, row = Math.floor(i / 3), x = 40 + col * 340, y = 406 + row * 296, w = 320;
-      c.fillStyle = it.c === 'bad' ? '#2A1211' : it.c === 'mid' ? '#211C0E' : PN; rr(c, x, y, w, 282, 24); c.fill();
-      if (it.c !== 'ok') { c.strokeStyle = it.c === 'bad' ? '#FF5A4E66' : '#FFC53D55'; c.lineWidth = 2; rr(c, x + 1, y + 1, w - 2, 280, 23); c.stroke(); }
+    opt.items.forEach((it, i) => { const col = i % 4, row = Math.floor(i / 4), x = 40 + col * 255, y = 406 + row * 372, w = 237;
+      c.fillStyle = it.c === 'bad' ? '#2A1211' : it.c === 'mid' ? '#211C0E' : PN; rr(c, x, y, w, 356, 24); c.fill();
+      if (it.c !== 'ok') { c.strokeStyle = it.c === 'bad' ? '#FF5A4E66' : '#FFC53D55'; c.lineWidth = 2; rr(c, x + 1, y + 1, w - 2, 354, 23); c.stroke(); }
       c.fillStyle = MU; c.font = '800 22px Archivo'; c.fillText(it.no, x + 22, y + 40);
       c.font = '800 20px ' + KR; const cw = c.measureText(it.vt).width + 22; c.fillStyle = it.c === 'ok' ? '#9BE5641F' : COL[it.c]; rr(c, x + w - 18 - cw, y + 16, cw, 34, 17); c.fill();
       c.fillStyle = it.c === 'ok' ? GR : BG; c.fillText(it.vt, x + w - 18 - cw + 11, y + 40);
@@ -304,7 +304,7 @@ export async function makeVideo(opt) {
     header(); c.globalAlpha = Math.min(1, f / 10);
     c.fillStyle = TX; c.font = '800 104px ' + KR; c.fillText('이번 스윙,', 44, 330);
     c.fillStyle = GR; c.fillText(fx.length ? '이것만 고쳐요' : '지금처럼 유지해요', 44, 460);
-    c.fillStyle = SUB; c.font = '700 36px ' + KR; c.fillText((opt.counts.ok >= 8 ? '좋은 점이 더 많아요 · ' : '') + (fx.length ? fx.length + '가지만 연습하면 돼요' : (opt.counts.ref ? '판정한 ' + opt.counts.ok + '가지 모두 좋아요' : '15가지 모두 좋아요')), 44, 540);
+    c.fillStyle = SUB; c.font = '700 36px ' + KR; c.fillText((opt.counts.ok >= 8 ? '좋은 점이 더 많아요 · ' : '') + (fx.length ? fx.length + '가지만 연습하면 돼요' : (opt.counts.ref ? '판정한 ' + opt.counts.ok + '가지 모두 좋아요' : opt.items.length + '가지 모두 좋아요')), 44, 540);
     let y = 600;
     fx.forEach((it, i) => { const h = 250; c.fillStyle = PN; rr(c, 40, y, 1000, h, 30); c.fill(); c.strokeStyle = '#FFFFFF14'; c.lineWidth = 2; rr(c, 41, y + 1, 998, h - 2, 29); c.stroke();
       chip(84, y + 36, '개선 ' + (i + 1), it.c === 'bad' ? '#FF5A4E33' : '#FFC53D33', COL[it.c], 28);
