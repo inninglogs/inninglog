@@ -960,7 +960,7 @@ async function buildVid(id){const rec=load().find(r=>r.id===id),md=await getMedi
     .map(it=>({name:it.name,c:m[it.key].c,drill:it.drill,drill2:it.drill2||it.drill,sets,goal:it.name+' 고치기',from:cmpVal(it,m[it.key]),ideal:it.ideal}));
   const keeps=ITEMS.filter(it=>m[it.key].c==='ok').slice(0,3).map(it=>it.name);
   try{const blob=await mod.makeVideo({file:md.file,lm:md.lm,W:md.W,H:md.H,slow:rec.slow||1,sfps:SAMPLE_FPS,ix:rec.res.ix,date:fmt(rec.at)+' 분석',counts:cnt,items,
-      worst:(m[worst.key].c==='ok'||m[worst.key].c==='ref')?null:{name:worst.name,drill:worst.drill[0]+' · '+worst.drill[1]},outro:OUTRO,fixes,keeps,rot:rec.res.rot||null,
+      worst:(m[worst.key].c==='ok'||m[worst.key].c==='ref')?null:{name:worst.name,drill:worst.drill[0]+' · '+worst.drill[1]},outro:OUTRO,fixes,keeps,rot:rec.res.rot||null,stance:m.stance?m.stance.v:null,
       onProgress:p=>{$('vidB').style.transform='scaleX('+p+')';$('vidN').textContent=Math.round(p*100)+'%'}});
     const d=new Date(rec.at);vidFile=new File([blob],'inninglog_타격분석_'+(d.getMonth()+1)+'월'+d.getDate()+'일.mp4',{type:'video/mp4'});
     if(vidUrl)URL.revokeObjectURL(vidUrl);vidUrl=URL.createObjectURL(vidFile);

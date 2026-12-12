@@ -68,6 +68,17 @@ export async function makeVideo(opt) {
   const scx = (x0 + x1) / 2, scy = (y0 + y1) / 2 - (y1 - y0) * 0.02;
   const crop = { x: scx - sw / 2, y: scy - sh / 2, w: sw, h: sh };
 
+  // 관절 위치 부드럽게 (앞뒤 프레임 가중 평균, 손·팔꿈치는 덜 섞어서 빠른 동작 유지)
+  const W5 = [1, 2, 3, 2, 1], W3 = [0, 1, 4, 1, 0], FAST = new Set([13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
+  const S = lm.map((p, k) => p ? p.map((_, j) => { const w = FAST.has(j) ? W3 : W5; let x = 0, y = 0, t = 0;
+    for (let d = -2; d <= 2; d++) { const q = lm[k + d]; if (!q || !w[d + 2]) continue; x += q[j][0] * w[d + 2]; y += q[j][1] * w[d + 2]; t += w[d + 2]; } return [x / t, y / t]; }) : null);
+  const ANG = [[11, 13, 15, '#9BE564'], [12, 14, 16, '#9BE564'], [23, 25, 27, '#C79BFF'], [24, 26, 28, '#C79BFF']];
+  const angOf = (p, [a, b, cc]) => { const u = [p[a][0] - p[b][0], p[a][1] - p[b][1]], w = [p[cc][0] - p[b][0], p[cc][1] - p[b][1]];
+    return Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1]) / (Math.hypot(...u) * Math.hypot(...w) || 1)))) * 180 / Math.PI; };
+  const AV = ANG.map(g => { const raw = S.map(p => p ? angOf(p, g) : null); return raw.map((v0, k) => { if (v0 == null) return null; let t = 0, m = 0; for (let d = -1; d <= 1; d++) { const q = raw[k + d]; if (q != null) { t += q * (d ? 1 : 2); m += d ? 1 : 2; } } return t / m; }); });
+  const lerpP = (a, b, t) => !a ? b : !b || !t ? a : a.map((q, j) => [q[0] + (b[j][0] - q[0]) * t, q[1] + (b[j][1] - q[1]) * t]);
+  const poseAt = (k, t = 0) => lerpP(S[k], S[k + 1], t);
+
   // 화면 그리기 도구
   const toV = (p, z) => { const k = VA.w / z.w; return [VA.x + (p[0] - z.x) * k, VA.y + (p[1] - z.y) * k]; };
   function drawFrame(src, z, dim) {
@@ -83,6 +94,37 @@ export async function makeVideo(opt) {
     c.fillStyle = '#fff'; [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(j => { c.beginPath(); c.arc(P[j][0], P[j][1], 8, 0, 7); c.fill(); });
     c.restore(); return P;
   }
+  // 각도 부채꼴 + 숫자, 스탠스 선
+  function measures(k, t, z, grow = 1) {
+    const p = poseAt(k, t); if (!p) return; const P = p.map(q => toV(q, z));
+    c.save(); c.beginPath(); c.rect(VA.x, VA.y, VA.w, VA.h); c.clip();
+    const st0 = ix.keys.load, fade = Math.max(0, Math.min(1, (st0 - k - t) / Math.max(2, 0.25 * sfps * opt.slow)));
+    if (opt.stance != null && fade > 0) {
+      const A = P[27], B = P[28], gy = Math.max(A[1], B[1]) + 34; c.globalAlpha = fade;
+      c.strokeStyle = '#7FD3FF'; c.lineWidth = 5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(A[0], gy); c.lineTo(B[0], gy); c.stroke();
+      [A[0], B[0]].forEach(x => { c.beginPath(); c.moveTo(x, gy - 14); c.lineTo(x, gy + 14); c.stroke(); });
+      c.font = '800 28px ' + KR; const tx = '스탠스 ' + opt.stance + '배', tw = c.measureText(tx).width + 28, mx = (A[0] + B[0]) / 2;
+      const ly = Math.min(VA.y + VA.h - 52, gy + 18);
+      c.fillStyle = 'rgba(11,11,11,.72)'; rr(c, mx - tw / 2, ly, tw, 44, 22); c.fill(); c.fillStyle = '#7FD3FF'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tx, mx, ly + 23);
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
+    }
+    const R = 50, labels = [];
+    ANG.forEach((g, gi) => {
+      const [a, b, cc, col] = g, v0 = AV[gi][k], v1 = AV[gi][k + 1] ?? v0; if (v0 == null) return; const val = v0 + ((v1 ?? v0) - v0) * t;
+      const O = P[b], a1 = Math.atan2(P[a][1] - O[1], P[a][0] - O[0]), a2 = Math.atan2(P[cc][1] - O[1], P[cc][0] - O[0]);
+      let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      const e = a1 + d * grow;
+      c.globalAlpha = 0.3; c.fillStyle = col; c.beginPath(); c.moveTo(O[0], O[1]); c.arc(O[0], O[1], R, a1, e, d < 0); c.closePath(); c.fill();
+      c.globalAlpha = 1; c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.arc(O[0], O[1], R, a1, e, d < 0); c.stroke();
+      const m = a1 + d / 2; labels.push([O[0] - Math.cos(m) * (R + 40), O[1] - Math.sin(m) * (R + 26), Math.round(val) + '°', col, grow]);
+    });
+    labels.forEach(([x, y, tx, col, gr]) => { c.globalAlpha = gr; c.font = '800 30px ' + EN; const tw = c.measureText(tx).width + 26;
+      const bx = Math.max(VA.x + 10, Math.min(VA.x + VA.w - tw - 10, x - tw / 2)), by = Math.max(VA.y + 96, Math.min(VA.y + VA.h - 54, y - 22));
+      c.fillStyle = 'rgba(11,11,11,.72)'; rr(c, bx, by, tw, 44, 22); c.fill(); c.fillStyle = col; c.textBaseline = 'middle'; c.fillText(tx, bx + 13, by + 23); c.textBaseline = 'alphabetic'; });
+    c.restore();
+  }
+  function frameMix(a, b, t, z) { drawFrame(a, z, 0); if (b && t > 0) { c.save(); rr(c, VA.x, VA.y, VA.w, VA.h, 36); c.clip(); c.globalAlpha = t; c.drawImage(b, z.x, z.y, z.w, z.h, VA.x, VA.y, VA.w, VA.h); c.restore(); } }
   function chip(x, y, text, bg, fg, size = 30) {
     c.font = '800 ' + size + 'px ' + KR; const w = c.measureText(text).width + size * 1.2, h = size * 1.75;
     c.fillStyle = bg; rr(c, x, y, w, h, h / 2); c.fill(); c.fillStyle = fg; c.textBaseline = 'middle'; c.fillText(text, x + size * 0.6, y + h / 2 + 1); c.textBaseline = 'alphabetic'; return w;
@@ -141,7 +183,8 @@ export async function makeVideo(opt) {
   const hmax = Math.max(1e-6, ...hs);
   const fstep = Math.max(1, Math.ceil(n / 600)), G = { x: 70, y: PY + 250, w: 940, h: 220 };
   for (let k = 0; k < n; k += fstep) {
-    await seek(k); header(); drawFrame(v, crop, 0); skel(lm[k], crop);
+    await seek(k); header(); drawFrame(v, crop, 0); const gi0 = Math.min(1, (k / fstep + 1) / 12);
+    measures(k, 0, crop, 1 - Math.pow(1 - gi0, 3)); skel(poseAt(k), crop);
     chip(VA.x + 28, VA.y + 28, k < ix.pl - 2 ? '준비 · 힘 모으기' : k <= ix.ci + 1 ? '스윙' : '팔로스루', 'rgba(11,11,11,.78)', TX, 32);
     { c.font = '800 30px ' + EN; const t = '1×', w = c.measureText(t).width + 36; chip(VA.x + VA.w - 28 - w, VA.y + 28, t, TX, BG, 30); }
     const bx = [['골반 회전', rp(k), '°', '#4D9BFF'], ['어깨 회전', rs(k), '°', '#FFC53D'], ['머리 이동', headM(k), '%', '#FF5A4E']];
@@ -204,14 +247,19 @@ export async function makeVideo(opt) {
   const evs = Object.values(evMap).sort((a, b) => a.k - b.k);
   const SC = { setup: '준비', load: '체중 모으기', plant: '앞발 착지', xf: '꼬임', contact: '임팩트', finish: '피니시' };
   async function doEvent(e) { await seek(e.k); const bm = await createImageBitmap(v);
-    for (const it of e.its) await pauseItem(it, bm, lm[e.k], it.scene || SC[e.keys[0]]);
+    for (const it of e.its) await pauseItem(it, bm, S[e.k], it.scene || SC[e.keys[0]]);
     bm.close(); }
   for (const e of evs.filter(e => e.k < st)) await doEvent(e);
   const tl = { x: 80, y: PY + 210, w: 920 }, TP = k => tl.x + (k - st) / Math.max(1, en - st) * tl.w;
   const slowFrom = ix.keys.load - 3;
+  let bmA = null, bmB = null, bmK = -1;
   for (let k = st; k <= en; k++) {
     const r = k >= slowFrom ? slowRep : 1;
-    await seek(k); header(); drawFrame(v, crop, 0); skel(lm[k], crop);
+    if (bmK === k - 1 && bmB) { bmA && bmA.close(); bmA = bmB; bmB = null; } else { bmA && bmA.close(); bmB && bmB.close(); bmB = null; await seek(k); bmA = await createImageBitmap(v); }
+    if (r > 1 && k < en) { await seek(k + 1); bmB = await createImageBitmap(v); }
+    bmK = k;
+    for (let s2 = 0; s2 < r; s2++) { const t = r > 1 && bmB ? s2 / r : 0;
+    header(); frameMix(bmA, bmB, t, crop); measures(k, t, crop); skel(poseAt(k, t), crop);
     chip(VA.x + 28, VA.y + 28, phaseOf(k), 'rgba(11,11,11,.78)', TX, 32);
     if (r > 1) { c.font = '800 30px ' + EN; const t = 'SLOW ×' + r, w = c.measureText(t).width + 36; chip(VA.x + VA.w - 28 - w, VA.y + 28, t, GR, BG, 30); }
     c.fillStyle = TX; c.font = '800 54px ' + KR; c.fillText('스윙 다시 보기', 44, PY + 90);
@@ -221,10 +269,11 @@ export async function makeVideo(opt) {
     [[ix.pl, '앞발 착지'], [ix.ci, '임팩트'], [ix.fi, '피니시']].forEach(([kk, t]) => { if (kk < st || kk > en) return; const x = TP(kk), on = k >= kk;
       c.fillStyle = on ? GR : '#3A3A38'; c.beginPath(); c.arc(x, tl.y, 14, 0, 7); c.fill();
       c.fillStyle = on ? TX : MU; c.font = '800 28px ' + KR; c.textAlign = 'center'; c.fillText(t, Math.min(OW - 80, Math.max(80, x)), t === '앞발 착지' && TP(ix.ci) - x < 170 ? tl.y - 34 : tl.y + 62); c.textAlign = 'left'; });
-    c.beginPath(); c.arc(TP(k), tl.y, 18, 0, 7); c.fillStyle = TX; c.fill();
-    await emit(r);
+    c.beginPath(); c.arc(TP(k + t), tl.y, 18, 0, 7); c.fillStyle = TX; c.fill();
+    await emit(); }
     const e = evMap[k]; if (e && k >= st) await doEvent(e);
   }
+  bmA && bmA.close(); bmB && bmB.close();
   for (let f = 0; f < 12; f++) { c.fillStyle = 'rgba(11,11,11,.18)'; c.fillRect(0, 0, OW, OH); await emit(); }
 
   // 4) 한눈에 보는 요약 (앱 요약 화면과 같은 타일)
