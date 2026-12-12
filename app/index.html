@@ -671,9 +671,10 @@ function shiftHTML(it,x,pdf){const Q=v=>Math.max(0,Math.min(100,v)),a=Q(x.a),b=Q
 
 /* ---------- 요약 (사각 타일) ---------- */
 // 결과는 화면을 나눠서 '다음'으로 넘겨 봐요
-const RES_PAGES=[['준비',['ready','stance']],['힘 모으기 · 딛기',['load','stride','shoulder','xfactor','elbow']],['회전 · 임팩트',['seq','head','knee','wt']],['임팩트 · 마무리',['height','arm','foot','finish']]];
+// 요약과 15가지 항목은 한 화면, 저장 · 공유는 다음 화면
+const RES_PAGES=[];
 let resGo=null;
-const pageOfItem=i=>{const k=ITEMS[i].key;return 1+RES_PAGES.findIndex(g=>g[1].includes(k))};
+const pageOfItem=()=>0;
 function tileHTML(it,x,wide){const i=ITEMS.indexOf(it);
   return '<button type="button" class="t it '+x.c+(wide?' wide':'')+'" data-i="'+i+'"><span class="h"><span class="no">'+String(i+1).padStart(2,'0')+'</span>'+chip(x.c)+'</span>'+
     '<span class="nm">'+it.name+'</span>'+(it.acc&&x.acc?'<span class="acc">정확도 보통</span>':'')+
@@ -686,7 +687,9 @@ function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);
   h+='<div class="t shot"><canvas id="heroC" aria-label="임팩트 순간 자세"></canvas></div>';
   h+=(wm.c==='ok'||wm.c==='ref')?'<div class="t fix"><div><small>지금처럼 유지해요</small><b>'+(cnt.ref?'판정한 '+cnt.ok+'가지 모두 좋아요':'15가지 모두 좋아요')+'</b><p>2주 뒤 같은 각도로 찍어서 비교해 봐요.</p></div></div>':
     '<button type="button" class="t fix warn" data-i="'+ITEMS.indexOf(worst)+'" style="border:0;text-align:left;cursor:pointer"><div><small>먼저 고칠 것</small><b>'+worst.name+'</b><p>'+worst.drill[0]+'<br>'+worst.drill[1].split(' · ').pop()+'</p></div><span class="go">자세히 보기</span></button>';
-  let pg='<div class="pg gen" data-t="요약"><div class="grid" id="sumGrid">'+h+'</div></div>';
+  PHASES.forEach(ph=>{const its=ITEMS.filter(it=>it.phase===ph.id);h+='<div class="phl">'+ph.name+'</div>';
+    its.forEach((it,j)=>{h+=tileHTML(it,m[it.key],its.length%2&&j===its.length-1)})});
+  let pg='<div class="pg gen" data-t="결과"><div class="grid" id="sumGrid">'+h+'</div></div>';
   RES_PAGES.forEach(([t,keys])=>{let g='',ph=null,run=[];
     const flush=()=>{run.forEach((it,j)=>{g+=tileHTML(it,m[it.key],run.length%2&&j===run.length-1)});run=[]};
     const multi=new Set(keys.map(k=>ITEMS.find(x=>x.key===k).phase)).size>1;
@@ -731,7 +734,7 @@ function openItem(i){curItem=(i+15)%15;$('detail').innerHTML=itemHTML(cur,curIte
     if(v>=120&&v<=220){localStorage.setItem(HKEY,v);const y=scrollY;openItem(curItem);scrollTo(0,y)}else $('hIn').focus()});
   $('prevB').addEventListener('click',()=>openItem(curItem-1));$('nextB').addEventListener('click',()=>openItem(curItem+1));
   show('item')}
-$('backSum').addEventListener('click',()=>openResult(cur,pageOfItem(curItem)));
+$('backSum').addEventListener('click',()=>{openResult(cur,pageOfItem(curItem));const t=document.querySelector('#sumGrid [data-i="'+curItem+'"].it');if(t)t.scrollIntoView({block:'center'})});
 $('prevI').addEventListener('click',()=>openItem(curItem-1));$('nextI').addEventListener('click',()=>openItem(curItem+1));
 $('goCmp').addEventListener('click',()=>{const l=load();renderCmp(l[1]&&l[1].id,cur&&cur.id);show('cmp')});
 $('outro').textContent=OUTRO;
