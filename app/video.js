@@ -1,5 +1,6 @@
 // 분석 결과를 세로 영상(1080×1920, MP4)으로 만든다. WebCodecs + mp4-muxer, 서버 전송 없음.
 import { Muxer, ArrayBufferTarget } from './lib/mp4-muxer.mjs';
+import { drawMark } from './mark.js';
 
 const FPS = 30, OW = 1080, OH = 1920;
 const BG = '#0B0B0B', PN = '#171717', TX = '#F5F5F0', SUB = '#A9A9A2', MU = '#6F6F69', GR = '#9BE564', HL = '#FFD45C';
@@ -87,11 +88,11 @@ export async function makeVideo(opt) {
     if (dim) { c.fillStyle = 'rgba(0,0,0,' + dim + ')'; c.fillRect(VA.x, VA.y, VA.w, VA.h); }
     c.restore();
   }
-  function skel(p, z, a = 1) {
+  function skel(p, z, a = 1, thin = false) {
     if (!p) return; const P = p.map(q => toV(q, z)); c.save(); c.beginPath(); c.rect(VA.x, VA.y, VA.w, VA.h); c.clip(); c.globalAlpha = a;
-    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = GR;
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = thin ? 5 : 8; c.strokeStyle = GR;
     E.forEach(([i, j]) => { c.beginPath(); c.moveTo(...P[i]); c.lineTo(...P[j]); c.stroke(); });
-    c.fillStyle = '#fff'; [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(j => { c.beginPath(); c.arc(P[j][0], P[j][1], 8, 0, 7); c.fill(); });
+    if (!thin) c.fillStyle = '#fff', [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(j => { c.beginPath(); c.arc(P[j][0], P[j][1], 8, 0, 7); c.fill(); });
     c.restore(); return P;
   }
   // 각도 부채꼴 + 숫자, 스탠스 선
@@ -212,17 +213,10 @@ export async function makeVideo(opt) {
       const zf = 1 + 0.08 * (1 - Math.pow(1 - Math.min(1, f / 18), 3)), zw = crop.w / zf, zh = crop.h / zf;
       const z = { x: crop.x + (ax - crop.x) * (1 - 1 / zf), y: crop.y + (ay - crop.y) * (1 - 1 / zf), w: zw, h: zh };
       header(); drawFrame(bm, z, 0.25);
-      const P = skel(P0, z, 0.55);
+      const P = skel(P0, z, 0.5, true);
       if (P) {
-        c.save(); c.beginPath(); c.rect(VA.x, VA.y, VA.w, VA.h); c.clip();
-        c.strokeStyle = HL; c.lineWidth = 13; c.lineCap = 'round'; c.lineJoin = 'round';
-        it.hl.forEach(ch => { c.beginPath(); ch.forEach((j, i) => i ? c.lineTo(...P[j]) : c.moveTo(...P[j])); c.stroke(); });
-        c.fillStyle = HL; it.hl.flat().forEach(j => { c.beginPath(); c.arc(P[j][0], P[j][1], 11, 0, 7); c.fill(); });
-        const A = toV([ax, ay], z), a = Math.min(1, f / 6);
-        c.globalAlpha = a; c.font = '800 58px ' + EN; const tw = c.measureText(it.tag).width, bw = tw + 44, bh = 84;
-        let bx = A[0] + 40, by = A[1] - bh / 2; if (bx + bw > VA.x + VA.w - 20) bx = A[0] - 40 - bw; bx = Math.max(VA.x + 20, Math.min(VA.x + VA.w - bw - 20, bx)); by = Math.max(VA.y + 110, Math.min(VA.y + VA.h - bh - 20, by));
-        c.strokeStyle = GR; c.lineWidth = 4; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(bx < A[0] ? bx + bw : bx, by + bh / 2); c.stroke();
-        c.fillStyle = GR; rr(c, bx, by, bw, bh, 16); c.fill(); c.fillStyle = BG; c.textBaseline = 'middle'; c.fillText(it.tag, bx + 22, by + bh / 2 + 2); c.textBaseline = 'alphabetic';
+        c.save(); c.beginPath(); c.rect(VA.x, VA.y, VA.w, VA.h); c.clip(); c.translate(VA.x, VA.y);
+        drawMark(c, P.map(q => [q[0] - VA.x, q[1] - VA.y]), { hl: it.hl, arcs: it.arcs, tag: it.tag, part: it.part, at: it.at, s: 1.9, W: VA.w, H: VA.h, top: 100, grow: 1 - Math.pow(1 - Math.min(1, f / 14), 3), alpha: Math.min(1, f / 6) });
         c.restore();
       }
       chip(VA.x + 28, VA.y + 28, scene, 'rgba(11,11,11,.78)', TX, 30);

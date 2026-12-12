@@ -11,7 +11,7 @@ const sgn = v => (v > 0 ? '+' : '') + v;
 
 export const ITEMS = [
   {
-    key: 'ready', at: L => [25, 26], refs: ['W95'], name: '준비 자세', phase: 'ready', unit: '°', lo: 140, hi: 165, gmin: 110, gmax: 180, ideal: '140~165°',
+    key: 'ready', part: '무릎 각도', arcs: L => [[23, 25, 27], [24, 26, 28]], at: L => [25, 26], refs: ['W95'], name: '준비 자세', phase: 'ready', unit: '°', lo: 140, hi: 165, gmin: 110, gmax: 180, ideal: '140~165°',
     frame: 'setup', hl: L => [[23, 25, 27], [24, 26, 28]], basis: '범위는 코칭 참고값',
     how: '준비 자세에서 두 무릎 각도를 측정했어요. 180°가 쭉 편 다리예요.',
     why: '무릎을 살짝 굽혀야 어떤 공에도 빠르게 반응하고 힘을 모을 수 있어요.',
@@ -20,7 +20,7 @@ export const ITEMS = [
     drill2: ['준비 자세 영상 찍기', '준비 자세로 5초 서 있는 모습을 옆에서 찍어 무릎 각도 확인 · 3번'],
   },
   {
-    key: 'stance', at: L => [27, 28], refs: ['W95'], name: '스탠스', phase: 'ready', unit: '배', lo: 1.6, hi: 2.4, gmin: 1, gmax: 3, ideal: '1.6~2.4배',
+    key: 'stance', part: '발 간격 ÷ 어깨 너비', at: L => [27, 28], refs: ['W95'], name: '스탠스', phase: 'ready', unit: '배', lo: 1.6, hi: 2.4, gmin: 1, gmax: 3, ideal: '1.6~2.4배',
     frame: 'setup', hl: L => [[27, 28], [11, 12]], basis: '범위는 코칭 참고값',
     how: '준비 자세에서 양발 간격을 어깨 너비와 비교해 측정했어요.',
     why: '발 간격이 중심을 얼마나 단단히 잡는지, 골반이 얼마나 잘 도는지를 정해요.',
@@ -29,7 +29,7 @@ export const ITEMS = [
     drill2: ['스탠스 폭 빈 스윙', '정한 발 간격을 유지한 채 빈 스윙 · 3세트 × 10번'],
   },
   {
-    key: 'load', at: L => [23, 24], refs: ['W95'], name: '체중 모으기', phase: 'load', unit: '%', lo: 5, hi: 100, gmin: 0, gmax: 50, ideal: '뒤로 5%p 이상',
+    key: 'load', part: '골반이 뒤로 간 만큼', at: L => [23, 24], refs: ['W95'], name: '체중 모으기', phase: 'load', unit: '%', lo: 5, hi: 100, gmin: 0, gmax: 50, ideal: '뒤로 5%p 이상',
     show: m => '뒤로 ' + m.v, suffix: () => '%p', cmp: m => '뒤로 ' + m.v + '%p', delta: '%p',
     frame: 'load', hl: L => [[23, 24], [L.ba, L.a]], basis: '범위는 코칭 참고값', noGauge: true,
     how: '두 발 사이에서 골반 위치를 측정했어요. 0%는 뒷발 위, 100%는 앞발 위예요. 준비 자세에서 가장 뒤로 간 순간까지 골반이 뒤로 움직인 만큼을 %p로 보여 드려요. 키를 입력하면 cm로도 보여 드려요.',
@@ -39,7 +39,7 @@ export const ITEMS = [
     drill2: ['뒷다리 버티기', '뒷무릎이 밖으로 빠지지 않게 버티며 체중 싣기 · 3세트 × 10번'],
   },
   {
-    key: 'stride', at: L => [L.a], refs: ['W95'], name: '보폭 · 착지', phase: 'load', unit: '%', lo: 20, hi: 50, gmin: 0, gmax: 80, ideal: '20~50%',
+    key: 'stride', part: '앞발 나간 거리', at: L => [L.a], refs: ['W95'], name: '보폭 · 착지', phase: 'load', unit: '%', lo: 20, hi: 50, gmin: 0, gmax: 80, ideal: '20~50%',
     frame: 'plant', hl: L => [[L.h, L.k, L.a]], basis: '범위는 코칭 참고값',
     how: '앞발이 움직인 거리를 몸통 길이와 비교하고, 앞발 착지부터 임팩트까지 걸린 시간을 측정했어요.',
     why: '보폭이 일정해야 매 타석 타이밍이 같아져요. 너무 크면 머리가 흔들리고, 너무 작으면 힘을 덜 써요.',
@@ -48,7 +48,7 @@ export const ITEMS = [
     drill2: ['작게 딛고 치기', '앞발을 크게 내딛지 말고 살짝만 딛으며 티배팅 · 20개'],
   },
   {
-    key: 'shoulder', at: L => [11, 12], refs: ['W95'], name: '앞어깨 열림', phase: 'load', unit: '°', lo: 0, hi: 15, gmin: 0, gmax: 45, ideal: '15° 이내',
+    key: 'shoulder', part: '앞발 딛기 전 어깨 회전', at: L => [11, 12], refs: ['W95'], name: '앞어깨 열림', phase: 'load', unit: '°', lo: 0, hi: 15, gmin: 0, gmax: 45, ideal: '15° 이내',
     frame: 'plant', hl: L => [[L.s, L.bs]], basis: '범위는 코칭 참고값',
     how: '체중을 가장 많이 모은 순간부터 앞발을 디딜 때까지 어깨가 먼저 돌아간 각도를 측정했어요.',
     why: '앞어깨가 일찍 열리면 몸이 먼저 돌아서 바깥쪽 공에 힘이 빠지고 타구가 한쪽으로만 가요.',
@@ -57,7 +57,7 @@ export const ITEMS = [
     drill2: ['턱 앞어깨 붙이기', '앞발 디딜 때까지 턱을 앞어깨에 붙인 채 빈 스윙 · 3세트 × 10번'],
   },
   {
-    key: 'xfactor', at: L => [23, 24], refs: ['W95'], name: '꼬임 각도', phase: 'load', unit: '°', lo: 10, hi: 40, gmin: 0, gmax: 60, ideal: '10~40°',
+    key: 'xfactor', part: '골반 · 어깨 각도 차이', at: L => [23, 24], refs: ['W95'], name: '꼬임 각도', phase: 'load', unit: '°', lo: 10, hi: 40, gmin: 0, gmax: 60, ideal: '10~40°',
     frame: 'xf', hl: L => [[L.s, L.bs], [L.h, 24 + 23 - L.h]], basis: '범위는 코칭 참고값', acc: true,
     how: '체중을 모을 때부터 임팩트 전까지, 골반과 어깨가 돌아간 각도 차이 중 가장 큰 값을 측정했어요.',
     why: '골반이 먼저 돌고 어깨가 늦게 따라오면 몸이 고무줄처럼 꼬였다가 풀리면서 배트 스피드가 올라가요.',
@@ -66,7 +66,7 @@ export const ITEMS = [
     drill2: ['배트 등 뒤로 걸고 골반 회전', '어깨는 두고 배꼽이 투수 쪽을 먼저 보게 돌리기 · 3세트 × 15번'],
   },
   {
-    key: 'elbow', at: L => [L.be], refs: ['D16'], name: '뒷팔꿈치', phase: 'load', unit: '°', lo: 70, hi: 110, gmin: 40, gmax: 180, ideal: '70~110°',
+    key: 'elbow', part: '뒷팔꿈치 각도', arcs: L => [[L.bs, L.be, L.bw]], at: L => [L.be], refs: ['D16'], name: '뒷팔꿈치', phase: 'load', unit: '°', lo: 70, hi: 110, gmin: 40, gmax: 180, ideal: '70~110°',
     frame: 'plant', hl: L => [[L.bs, L.be, L.bw]], basis: '범위는 코칭 참고값',
     how: '앞발을 디딜 때 뒷팔의 팔꿈치 각도를 측정했어요. 180°가 쭉 편 팔이에요.',
     why: '뒷팔꿈치가 알맞게 굽어 있어야 손이 몸 가까이에서 짧고 빠르게 나와요.',
@@ -75,7 +75,7 @@ export const ITEMS = [
     drill2: ['벽 앞 빈 스윙', '벽에서 배트 길이만큼 떨어져 뒷팔꿈치를 몸 쪽으로 붙여 스윙 · 3세트 × 10번'],
   },
   {
-    key: 'seq', at: L => [11, 12], refs: ['W95', 'E09'], name: '회전 순서', phase: 'hit', unit: '초', lo: 0.008, hi: 0.08, ideal: '앞발 → 골반 → 어깨 → 손', noGauge: true, timeline: true,
+    key: 'seq', part: '먼저 돌기 시작한 부위', at: L => [11, 12], refs: ['W95', 'E09'], name: '회전 순서', phase: 'hit', unit: '초', lo: 0.008, hi: 0.08, ideal: '앞발 → 골반 → 어깨 → 손', noGauge: true, timeline: true,
     show: m => (m.raw || m.c) === 'mid' ? '거의 동시' : m.g1 > 0 ? '골반 먼저' : (m.up === 'h' ? '손' : '어깨') + ' 먼저',
     cmp: m => Math.abs(m.g1) < 0.01 ? '거의 동시' : (m.g1 > 0 ? '골반 ' : (m.up === 'h' ? '손 ' : '어깨 ')) + Math.abs(m.g1).toFixed(2) + '초 먼저', delta: '초',
     frame: 'contact', hl: L => [[L.s, L.bs], [L.h, 24 + 23 - L.h]], basis: '범위는 코칭 참고값', acc: true,
@@ -88,7 +88,7 @@ export const ITEMS = [
     drill2: ['메디신볼 옆으로 던지기', '2~3kg 공을 하체부터 돌려 벽에 던지기 · 3세트 × 8번'],
   },
   {
-    key: 'head', at: L => [0], refs: ['K20', 'F14'], name: '머리 이동', phase: 'hit', unit: '%', lo: 0, hi: 20, gmin: 0, gmax: 50, ideal: '20% 이내',
+    key: 'head', part: '머리 움직인 거리', at: L => [0], refs: ['K20', 'F14'], name: '머리 이동', phase: 'hit', unit: '%', lo: 0, hi: 20, gmin: 0, gmax: 50, ideal: '20% 이내',
     frame: 'contact', hl: L => [], head: true, basis: '범위는 코칭 참고값',
     how: '앞발을 디딘 순간부터 임팩트까지 머리가 움직인 거리를 몸통 길이와 비교해 측정했어요.',
     why: '머리가 움직이면 눈도 같이 움직여서 공이 흔들려 보여요.',
@@ -97,7 +97,7 @@ export const ITEMS = [
     drill2: ['스트라이드 후 멈춤', '앞발 딛고 2초 멈춰 머리 위치를 확인한 뒤 스윙 · 3세트 × 10번'],
   },
   {
-    key: 'knee', at: L => [L.k], refs: ['E09', 'W95'], name: '앞무릎', phase: 'hit', unit: '°', lo: 150, hi: 175, gmin: 120, gmax: 180, ideal: '150~175°',
+    key: 'knee', part: '앞무릎 각도', arcs: L => [[L.h, L.k, L.a]], at: L => [L.k], refs: ['E09', 'W95'], name: '앞무릎', phase: 'hit', unit: '°', lo: 150, hi: 175, gmin: 120, gmax: 180, ideal: '150~175°',
     frame: 'contact', hl: L => [[L.h, L.k, L.a]], basis: '범위는 코칭 참고값',
     how: '임팩트 순간 앞다리 무릎 각도를 측정했어요. 180°가 쭉 편 다리예요.',
     why: '앞다리가 단단한 벽이 되어야 회전하는 힘이 배트로 전달돼요.',
@@ -106,7 +106,7 @@ export const ITEMS = [
     drill2: ['앞발 딛고 버티기 티배팅', '임팩트 때 앞무릎이 앞으로 밀리지 않게 버티며 티배팅 · 20개'],
   },
   {
-    key: 'wt', at: L => [23, 24], refs: ['W95'], name: '체중 옮기기', phase: 'hit', unit: '%', lo: 10, hi: 100, gmin: 0, gmax: 80, ideal: '앞으로 10%p 이상',
+    key: 'wt', part: '골반 위치 (뒷발 0 → 앞발 100)', at: L => [23, 24], refs: ['W95'], name: '체중 옮기기', phase: 'hit', unit: '%', lo: 10, hi: 100, gmin: 0, gmax: 80, ideal: '앞으로 10%p 이상',
     show: m => m.a + ' → ' + m.b, cmp: m => '앞으로 ' + m.v + '%p', delta: '%p',
     frame: 'contact', hl: L => [[23, 24], [L.ba, L.a]], basis: '범위는 코칭 참고값', noGauge: true,
     how: '가장 뒤로 모은 순간과 임팩트 순간의 골반 위치를 비교해 측정했어요. 0%는 뒷발 위, 100%는 앞발 위예요.',
@@ -116,7 +116,7 @@ export const ITEMS = [
     drill2: ['체중 옮겨 던지기', '뒷발에서 앞발로 체중을 옮기며 공 던지기 · 3세트 × 10번'],
   },
   {
-    key: 'height', at: L => [23, 24], refs: [], name: '몸 높이 변화', phase: 'hit', unit: '%', lo: -5, hi: 12, gmin: -20, gmax: 30, ideal: '5% 위 ~ 12% 아래',
+    key: 'height', part: '골반 높이 변화', at: L => [23, 24], refs: [], name: '몸 높이 변화', phase: 'hit', unit: '%', lo: -5, hi: 12, gmin: -20, gmax: 30, ideal: '5% 위 ~ 12% 아래',
     show: m => m.v >= 0 ? m.v + '' : Math.abs(m.v) + '', suffix: m => m.v >= 0 ? '% 낮아짐' : '% 높아짐',
     frame: 'contact', hl: L => [[23, 24]], basis: '범위는 코칭 참고값',
     how: '준비 자세와 임팩트 때 골반 높이 차이를 몸통 길이와 비교해 측정했어요.',
@@ -126,7 +126,7 @@ export const ITEMS = [
     drill2: ['벽 기대 빈 스윙', '머리를 벽 높이 표시에 맞추고 높이를 지키며 빈 스윙 · 3세트 × 10번'],
   },
   {
-    key: 'arm', at: L => [L.e], refs: ['D16'], name: '앞팔 펴짐', phase: 'hit', unit: '°', lo: 135, hi: 170, gmin: 60, gmax: 180, ideal: '135~170°',
+    key: 'arm', part: '앞팔꿈치 각도', arcs: L => [[L.s, L.e, L.w]], at: L => [L.e], refs: ['D16'], name: '앞팔 펴짐', phase: 'hit', unit: '°', lo: 135, hi: 170, gmin: 60, gmax: 180, ideal: '135~170°',
     frame: 'contact', hl: L => [[L.s, L.e, L.w]], basis: '범위는 코칭 참고값',
     how: '임팩트 앞뒤로 앞팔 팔꿈치가 가장 펴진 각도를 측정했어요. 180°가 쭉 편 팔이에요.',
     why: '앞팔이 알맞게 펴져야 배트가 넓게 돌고 공에 힘이 실려요.',
@@ -135,7 +135,7 @@ export const ITEMS = [
     drill2: ['긴 배트 따라 휘두르기', '임팩트 뒤에도 앞팔을 길게 뻗어 따라가는 빈 스윙 · 3세트 × 10번'],
   },
   {
-    key: 'foot', at: L => [L.bheel], refs: [], name: '뒷발 회전', phase: 'hit', unit: '%', lo: 10, hi: 45, gmin: 0, gmax: 60, ideal: '10~45%',
+    key: 'foot', part: '뒤꿈치 들린 높이', at: L => [L.bheel], refs: [], name: '뒷발 회전', phase: 'hit', unit: '%', lo: 10, hi: 45, gmin: 0, gmax: 60, ideal: '10~45%',
     frame: 'contact', hl: L => [[L.ba, L.bheel, L.btoe, L.ba]], basis: '범위는 코칭 참고값',
     how: '임팩트 직후 뒷발 뒤꿈치가 들린 높이를 몸통 길이와 비교해 측정했어요.',
     why: '뒷발이 뒤꿈치를 들며 발끝으로 돌아야 골반이 끝까지 돌아요.',
@@ -144,7 +144,7 @@ export const ITEMS = [
     drill2: ['뒷발 돌려 피니시', '스윙 끝에 뒷발 뒤꿈치가 하늘을 보게 돌리며 빈 스윙 · 3세트 × 10번'],
   },
   {
-    key: 'finish', at: L => [0], refs: [], name: '피니시 균형', phase: 'end', unit: '%', lo: 40, hi: 105, gmin: 0, gmax: 130, ideal: '40~105%',
+    key: 'finish', part: '머리 위치 (뒷발 0 → 앞발 100)', at: L => [0], refs: [], name: '피니시 균형', phase: 'end', unit: '%', lo: 40, hi: 105, gmin: 0, gmax: 130, ideal: '40~105%',
     frame: 'finish', hl: L => [[L.ba, L.a]], head: true, basis: '범위는 코칭 참고값',
     how: '임팩트 0.5초 뒤, 머리가 두 발 사이 어디에 있는지 측정했어요. 0%는 뒷발 위, 100%는 앞발 위예요.',
     why: '끝까지 균형을 지켜야 스윙이 흔들리지 않고, 매번 같은 스윙이 나와요.',

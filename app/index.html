@@ -554,6 +554,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <script type="module">
 import {FilesetResolver,PoseLandmarker} from '../swing/vision_bundle.mjs';
 import {analyze,SAMPLE_FPS} from './engine.js';
+import {drawMark} from './mark.js';
 import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy} from './items.js';
 const $=id=>document.getElementById(id);
 const KEY='inninglog_app_history_v1',MAXD=20,MAXSAVE=10;
@@ -640,9 +641,9 @@ async function run(file){
   openResult(rec)}
 
 /* ---------- 그리기 ---------- */
-function drawSkel(c,p,s,col){c.lineCap='round';c.lineJoin='round';c.lineWidth=Math.max(1.2,7*s);c.strokeStyle=col||'#9BE564';
+function drawSkel(c,p,s,col,noDots){c.lineCap='round';c.lineJoin='round';c.lineWidth=Math.max(1.2,7*s);c.strokeStyle=col||'#9BE564';
   E.forEach(([a,b])=>{c.beginPath();c.moveTo(p[a][0],p[a][1]);c.lineTo(p[b][0],p[b][1]);c.stroke()});
-  c.fillStyle='#fff';[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(j=>{c.beginPath();c.arc(p[j][0],p[j][1],Math.max(1.2,7*s),0,7);c.fill()})}
+  if(noDots)return;c.fillStyle='#fff';[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(j=>{c.beginPath();c.arc(p[j][0],p[j][1],Math.max(1.2,7*s),0,7);c.fill()})}
 function cropFrame(v,pose,W,H,o={}){const pad=o.pad||1.45,mx=o.max||420;
   const xs=pose.map(p=>p[0]),ys=pose.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   let h=(y1-y0)*pad,w=h*.75;const cx=(x0+x1)/2,cy=(y0+y1)/2;if(w<(x1-x0)*pad*.9){w=(x1-x0)*pad*.9;h=w/.75}
@@ -657,24 +658,16 @@ async function paint(cv,fr,pose,opt={}){
   const [ow,oh]=fr.size,[x,y,w,h]=fr.crop;cv.width=ow;cv.height=oh;const c=cv.getContext('2d');c.drawImage(im,0,0);
   const k=ow/w,P=pose.map(p=>[(p[0]-x)*k,(p[1]-y)*k]),s=(opt.s||1)*ow/420;
   if(opt.ghost){const G=align(opt.ghost,pose).map(p=>[(p[0]-x)*k,(p[1]-y)*k]);c.save();c.setLineDash([10*s,7*s]);drawSkel(c,G,s*.85,'#FF6A00');c.restore()}
-  c.globalAlpha=opt.hl?.55:1;drawSkel(c,P,s,opt.ghost?'#2563EB':null);c.globalAlpha=1;
-  if(opt.hl){c.strokeStyle='#FFD45C';c.lineWidth=11*s;c.lineCap='round';c.lineJoin='round';
-    opt.hl.forEach(ch=>{c.beginPath();ch.forEach((j,i)=>i?c.lineTo(...P[j]):c.moveTo(...P[j]));c.stroke()});
-    c.fillStyle='#FFD45C';opt.hl.flat().forEach(j=>{c.beginPath();c.arc(P[j][0],P[j][1],9*s,0,7);c.fill()})}
+  if(opt.hl){c.globalAlpha=.5;drawSkel(c,P,s*.62,null,true);c.globalAlpha=1}else drawSkel(c,P,s,opt.ghost?'#2563EB':null);
   if(opt.head){const ring=(pt,col,dash)=>{c.setLineDash(dash?[10*s,8*s]:[]);c.strokeStyle=col;c.lineWidth=5*s;c.beginPath();c.arc(pt[0],pt[1],30*s,0,7);c.stroke();c.setLineDash([])};
     if(opt.headFrom)ring([(opt.headFrom[0]-x)*k,(opt.headFrom[1]-y)*k],'#ffffffcc',true);ring(P[0],'#FFD45C',false)}
-  if(opt.tag&&opt.at){const a=opt.at.map(j=>P[j]),ax=a.reduce((t,p)=>t+p[0],0)/a.length,ay=a.reduce((t,p)=>t+p[1],0)/a.length;
-    c.font='800 '+Math.round(34*s)+'px Archivo,"Pretendard Variable",sans-serif';const tw=c.measureText(opt.tag).width,bw=tw+28*s,bh=50*s;
-    let bx=ax+26*s,by=ay-bh/2;if(bx+bw>ow-8*s)bx=ax-26*s-bw;bx=Math.max(8*s,Math.min(ow-bw-8*s,bx));by=Math.max(8*s,Math.min(oh-bh-8*s,by));
-    c.strokeStyle='#9BE564';c.lineWidth=3*s;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx<ax?bx+bw:bx,by+bh/2);c.stroke();
-    c.fillStyle='#9BE564';c.beginPath();c.roundRect(bx,by,bw,bh,10*s);c.fill();
-    c.fillStyle='#0A0A0A';c.textBaseline='middle';c.fillText(opt.tag,bx+14*s,by+bh/2+1*s);c.textBaseline='alphabetic'}}
+  if(opt.hl||opt.tag)drawMark(c,P,{hl:opt.hl,arcs:opt.arcs,tag:opt.tag,part:opt.part,at:opt.at,s,W:ow,H:oh})}
 function align(src,dst){const hc=p=>[(p[23][0]+p[24][0])/2,(p[23][1]+p[24][1])/2],sc=p=>[(p[11][0]+p[12][0])/2,(p[11][1]+p[12][1])/2];
   const ts=Math.hypot(...[0,1].map(i=>sc(src)[i]-hc(src)[i])),td=Math.hypot(...[0,1].map(i=>sc(dst)[i]-hc(dst)[i])),r=td/ts,a=hc(src),b=hc(dst);
   return src.map(p=>[b[0]+(p[0]-a[0])*r,b[1]+(p[1]-a[1])*r])}
 const FRAME_NAME={setup:'준비 자세',load:'체중을 가장 많이 모은 순간',plant:'앞발 착지',xf:'꼬임이 가장 큰 순간',contact:'임팩트',finish:'피니시'};
 const tagOf=(it,x)=>it.key==='seq'?cmpVal(it,x):showVal(it,x)+showUnit(it,x);
-const paintItem=(cv,rec,it)=>{const L=rec.res.lead;return paint(cv,rec.frames[it.frame],rec.res.poses[it.frame],{hl:it.hl(L),head:it.head,headFrom:it.key==='head'?rec.res.headPlant:null,tag:tagOf(it,rec.res.m[it.key]),at:it.at(L)})};
+const paintItem=(cv,rec,it)=>{const L=rec.res.lead;return paint(cv,rec.frames[it.frame],rec.res.poses[it.frame],{hl:it.hl(L),head:it.head,headFrom:it.key==='head'?rec.res.headPlant:null,tag:tagOf(it,rec.res.m[it.key]),at:it.at(L),part:it.part,arcs:it.arcs?it.arcs(L):null})};
 
 /* ---------- 막대 · 순서 ---------- */
 function gauge(v,lo,hi,mn,mx,was){const P=x=>Math.max(0,Math.min(100,(x-mn)/(mx-mn)*100));let gap='';
@@ -954,7 +947,7 @@ async function buildVid(id){const rec=load().find(r=>r.id===id),md=await getMedi
   const m=rec.res.m,cnt=counts(m),L=rec.res.lead;
   const order={bad:0,mid:1,ok:2,ref:3},worst=ITEMS.slice().sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo))[0];
   const items=ITEMS.map((it,i)=>{const x=m[it.key];return{no:String(i+1).padStart(2,'0'),name:it.name,frame:it.frame,hl:it.hl(L),at:it.at(L),tag:tagOf(it,x),
-    val:showVal(it,x),unit:showUnit(it,x),short:it.key==='wt'?x.a+'→'+x.b:null,txt:isTxt(it),c:x.c,vt:VT[x.c],ideal:it.ideal,tip:it.tip(x),scene:FRAME_NAME[it.frame],bar:barData(it,x)}});
+    part:it.part,arcs:it.arcs?it.arcs(L):null,val:showVal(it,x),unit:showUnit(it,x),short:it.key==='wt'?x.a+'→'+x.b:null,txt:isTxt(it),c:x.c,vt:VT[x.c],ideal:it.ideal,tip:it.tip(x),scene:FRAME_NAME[it.frame],bar:barData(it,x)}});
   const sets=t=>{const q=String(t).split(' · ').pop();const mm=q.match(/(\d+)세트\s*×\s*(\d+)/);return mm?mm[1]+'×'+mm[2]:(q.match(/\d+(개|번)/)||[''])[0]};
   const fixes=ITEMS.filter(it=>m[it.key].c==='mid'||m[it.key].c==='bad').sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo)).slice(0,2)
     .map(it=>({name:it.name,c:m[it.key].c,drill:it.drill,drill2:it.drill2||it.drill,sets,goal:it.name+' 고치기',from:cmpVal(it,m[it.key]),ideal:it.ideal}));
