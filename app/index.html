@@ -151,6 +151,8 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .seq:before{content:'';position:absolute;left:12%;right:12%;top:15px;height:3px;background:#FFFFFF26}
 .seq li{position:relative;text-align:center;font-size:13px;font-weight:800}
 .seq i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 6px;border-radius:50%;background:var(--lemon);color:var(--dk);font:800 14px var(--en);font-style:normal;box-shadow:0 0 0 4px var(--paper)}
+.seq li.bad{color:var(--bad)}.seq li.bad i{background:var(--bad)}.seq li.bad span{color:var(--bad)}
+.seqbad{margin:10px 0 0;text-align:center;font:700 12.5px var(--kr);color:var(--bad)}
 .seq li.est i{background:var(--paper);color:var(--ink);border:2px dashed var(--ink)}
 .seq span{display:block;font:700 11px var(--kr);color:var(--mute)}
 .seqgap{margin:10px 0 0;text-align:center;font-weight:800;font-size:14px}.seqgap small{display:block;font-weight:600;font-size:12px;color:var(--mute);margin-top:4px}
@@ -295,6 +297,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .sl .seqs div{background:#171717;border-radius:20px;padding:12px 20px}
 .sl .seqs div b{display:block;font:800 26px var(--kr);white-space:nowrap}
 .sl .seqs div span{font:700 20px var(--kr);color:#A9A9A2}
+.sl .seqs div.bad{background:#2A1211;box-shadow:inset 0 0 0 3px #FF5A4E}.sl .seqs div.bad b,.sl .seqs div.bad span{color:#FF5A4E}
 .sl .seqs div.est{background:transparent;border:3px dashed #FFFFFF55}
 .sl .lw{margin:30px 0 22px}
 .sl .lwb{height:16px;border-radius:8px}
@@ -433,6 +436,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .it .no .sc{font-style:normal;margin-left:8px;font:800 12px var(--en)}
 .scard{margin-top:14px}.scard canvas{display:block;width:100%;height:auto;border-radius:18px}
 #resCard .tools{margin-top:12px}
+@media (max-width:640px){.wrap,.nav{zoom:.9}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
 </style>
@@ -691,13 +695,15 @@ function gauge(v,lo,hi,mn,mx,was){const P=x=>Math.max(0,Math.min(100,(x-mn)/(mx-
   return '<div class="gb" aria-hidden="true"><i class="ok" style="left:'+P(lo)+'%;width:'+(P(Math.min(hi,mx))-P(lo))+'%"></i>'+gap+(was!=null?'<i class="was" style="left:'+P(was)+'%"></i>':'')+me+'<span style="left:'+P(lo)+'%">'+lo+'</span>'+hiL+'</div>'}
 // 회전 순서: 실제로 움직이기 시작한 순서 (예전 기록은 앞발 · 골반 · 어깨 · 손 4단계)
 function seqSteps(rec){const o=rec.res.m.seq&&rec.res.m.seq.ord;
-  if(o&&o.length)return o.map(e=>({k:e.k,n:e.k==='pl'?'앞발 착지':e.k==='b'?'뒷발 들림':e.n+' 출발',t:e.t}));
+  if(o&&o.length){const st=o.map(e=>({k:e.k,n:e.k==='pl'?'앞발 착지':e.k==='b'?'뒷발 들림':e.n+' 출발',t:e.t})),R={pl:0,p:1,s:2,h:3};
+    // 순서보다 먼저 움직인 부위: 뒤에 와야 할 부위보다 먼저 출발했으면 빨간색 (판정이 '참고'면 표시 안 함)
+    if(rec.res.m.seq.c!=='ref')st.forEach((e,i)=>{if(e.k in R)e.bad=st.slice(i+1).some(f=>f.k in R&&R[f.k]<R[e.k])});return st}
   const t=rec.res.seqT||{};const ev=[{n:'앞발 착지',t:t.pl},{n:'골반',t:t.p},{n:'어깨',t:t.s}].filter(e=>e.t!=null).sort((a,b)=>a.t-b.t);
   ev.push({n:'손',t:0,est:true});return ev}
 const fmtT=v=>v==null?'':Math.abs(v)<0.005?'임팩트 순간':Math.abs(v).toFixed(2)+'초 '+(v<0?'전':'후');
 function seqLine(x){const u=x.up==='h'?'손':'어깨',g=Math.abs(x.g1).toFixed(2);
   return Math.abs(x.g1)<0.01?'골반과 상체가 거의 같이 출발했어요':x.g1>0?'골반이 '+u+'보다 '+g+'초 먼저 출발했어요':u+(x.up==='h'?'이':'가')+' 골반보다 '+g+'초 먼저 출발했어요'}
-function seqHTML(rec){const st=seqSteps(rec);return '<ol class="seq" style="grid-template-columns:repeat('+st.length+',minmax(0,1fr))" aria-label="움직이기 시작한 순서">'+st.map((e,i)=>'<li'+(e.est?' class="est"':'')+'><i>'+(i+1)+'</i>'+e.n+'<span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></li>').join('')+'</ol>'}
+function seqHTML(rec){const st=seqSteps(rec);return '<ol class="seq" style="grid-template-columns:repeat('+st.length+',minmax(0,1fr))" aria-label="움직이기 시작한 순서">'+st.map((e,i)=>'<li'+(e.est?' class="est"':e.bad?' class="bad"':'')+'><i>'+(i+1)+'</i>'+e.n+'<span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></li>').join('')+'</ol>'+(st.some(e=>e.bad)?'<p class="seqbad">빨간색은 순서보다 먼저 움직인 부위예요</p>':'')}
 function mini(it,x){const P=v=>Math.max(0,Math.min(100,(v-it.gmin)/(it.gmax-it.gmin)*100));
   if(it.key==='seq'){const rc=x.raw||x.c,on=rc==='ok'?4:rc==='mid'?2:1;return '<div class="steps">'+[0,1,2,3].map(i=>'<i class="'+(i<on?'on':'')+'"></i>').join('')+'</div>'}
   if(it.key==='load'||it.key==='wt'){const Q=v=>Math.max(0,Math.min(100,v)),a=Q(x.a),b=Q(x.b);
@@ -884,7 +890,7 @@ function deckHTML(rec){const m=rec.res.m,cnt=counts(m),FL=flowData(rec),N=ITEMS.
     '<div class="grc"><canvas data-k="flow" width="1640" height="252"></canvas></div>'+pg(3)+'</section>';
   // 항목 15장: 사진(수치 표시) + 큰 숫자 + 막대 + 이유 · 연습
   ITEMS.forEach((it,i)=>{const x=m[it.key];
-    const viz=it.timeline?'<div class="seqs" style="grid-template-columns:repeat('+seqSteps(rec).length+',minmax(0,1fr))">'+seqSteps(rec).map((e,j)=>'<div'+(e.est?' class="est"':'')+'><b>'+(j+1)+'. '+e.n+'</b><span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></div>').join('')+'</div>':
+    const viz=it.timeline?'<div class="seqs" style="grid-template-columns:repeat('+seqSteps(rec).length+',minmax(0,1fr))">'+seqSteps(rec).map((e,j)=>'<div'+(e.est?' class="est"':e.bad?' class="bad"':'')+'><b>'+(j+1)+'. '+e.n+'</b><span>'+(e.est?'임팩트 직전':fmtT(e.t))+'</span></div>').join('')+'</div>':
       (it.key==='load'||it.key==='wt')?shiftHTML(it,x,true):it.noGauge?'':gauge(x.v,it.lo,it.hi,it.gmin,it.gmax);
     const cm=it.key==='load'?cmOf(x):null;
     s+='<section class="sl"><div class="ph"><canvas data-k="'+it.key+'"></canvas></div>'+L1+
