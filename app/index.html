@@ -602,9 +602,10 @@ $('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.prev
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)run(f);e.target.value=''});
 function fail(msg){show('start');goStart(4);const el=$('err');el.textContent=msg;el.hidden=false}
 function prog(p,t){$('progB').style.transform='scaleX('+p+')';$('progN').textContent=Math.round(p*100)+'%';if(t)$('progT').textContent=t}
-let landmarker=null;
-async function getLandmarker(){if(landmarker)return landmarker;
-  const fs=await FilesetResolver.forVisionTasks('../swing/wasm');
+let landmarker=null,visionFs=null;
+// 분석할 때마다 새로 만들어요. 이전 영상의 추적 기억이 남아 있으면 같은 영상도 값이 조금씩 달라져요.
+async function getLandmarker(){if(landmarker){try{landmarker.close()}catch(e){}landmarker=null}
+  const fs=visionFs||(visionFs=await FilesetResolver.forVisionTasks('../swing/wasm'));
   const opt=d=>({baseOptions:{modelAssetPath:'../swing/pose_landmarker_full.task',delegate:d},runningMode:'VIDEO',numPoses:2,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
   try{landmarker=await PoseLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){landmarker=await PoseLandmarker.createFromOptions(fs,opt('CPU'))}
   return landmarker}
@@ -633,7 +634,7 @@ async function run(file){
   $('runMsg').textContent='분석 도구를 준비하고 있어요. 처음 한 번은 조금 걸려요.';
   let lmk;try{lmk=await getLandmarker()}catch(e){return fail('이 브라우저에서는 분석 도구를 열 수 없어요. 크롬이나 사파리 최신 버전에서 다시 해 주세요.')}
   $('runMsg').textContent='영상 속 관절 위치를 한 장씩 찾고 있어요.';
-  const n=Math.max(1,Math.floor(v.duration*SAMPLE_FPS)),F=[];let prevHip=null;
+  const n=Math.max(1,Math.floor(v.duration*SAMPLE_FPS)),F=[];let prevHip=null;tsBase=0;
   for(let i=0;i<n;i++){
     v.currentTime=(i+.5)/SAMPLE_FPS;await once(v,'seeked',3000);
     const r=lmk.detectForVideo(v,tsBase+Math.round((i+1)*1000/SAMPLE_FPS));let best=-1;
@@ -644,7 +645,6 @@ async function run(file){
     if(best>=0){const L=r.landmarks[best],Wl=r.worldLandmarks[best];F.push({img:L.map(p=>[p.x*W,p.y*H]),vis:L.map(p=>p.visibility??1),w:Wl.map(p=>[p.x,p.y,p.z])})}else F.push(null);
     ctx.clearRect(0,0,W,H);if(F[i])drawSkel(ctx,F[i].img,W/1080);
     prog((i+1)/n,'관절 찾는 중 '+(i+1)+' / '+n)}
-  tsBase+=Math.round((n+30)*1000/SAMPLE_FPS);
   $('runMsg').textContent='16가지 자세를 계산하고 있어요.';
   // 슬로모션은 배속을 자동으로 골라요: 손이 빠르게 움직인 구간이 일반 영상(약 3.5장)보다 몇 배 긴지로 1/2 · 1/4 · 1/8 중 선택
   let res,useSlow=slow||1;
