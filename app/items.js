@@ -178,7 +178,14 @@ export { sgn };
 // 판정과 맞춰요: 좋아요 85~100 · 조금 아쉬워요 70~84 · 개선 필요 40~69 · 참고는 점수 없음
 export const AREAS = [['준비', ['ready', 'stance']], ['힘 모으기', ['load', 'stride']], ['꼬임', ['shoulder', 'xfactor', 'elbow']], ['회전', ['seq', 'head']], ['임팩트', ['knee', 'wt', 'height', 'arm']], ['피니시', ['foot', 'finish']]];
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+// 회전 순서에서 순서보다 먼저 움직인 부위 (기준: 앞발 → 골반 → 어깨 → 손, 뒷발은 제외)
+// 뒤에 와야 할 부위보다 사진 한 장 간격(thr초) 넘게 먼저 출발했으면 true
+export function seqBad(ord, thr = 1 / 30) {
+  const R = { pl: 0, p: 1, s: 2, h: 3 };
+  return (ord || []).map((e, i, a) => e.k in R && a.slice(i + 1).some(f => f.k in R && R[f.k] < R[e.k] && f.t - e.t > thr + 1e-9));
+}
 export function scoreOf(it, m) {
+  if (it.key === 'seq' && m && m.c === 'ref') { if (!m.ord || !m.ord.length) return null; const n = seqBad(m.ord).filter(Boolean).length; return Math.max(45, 90 - 10 * n); }
   if (!m || m.c === 'ref') return null;
   if (it.key === 'seq') { const g = m.g1 ?? 0; return m.c === 'ok' ? Math.round(88 + cl((g - 0.01) / 0.05) * 12) : m.c === 'mid' ? 76 : Math.round(66 - cl(-g / 0.12) * 26); }
   const { lo, hi, gmin, gmax } = it, v = m.v;

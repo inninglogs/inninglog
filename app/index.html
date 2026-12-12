@@ -573,7 +573,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 import {FilesetResolver,PoseLandmarker} from '../swing/vision_bundle.mjs';
 import {analyze,SAMPLE_FPS} from './engine.js';
 import {drawMark} from './mark.js';
-import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy,scores,band} from './items.js';
+import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy,scores,band,seqBad} from './items.js';
 const $=id=>document.getElementById(id);
 const KEY='inninglog_app_history_v1',MAXD=20,MAXSAVE=10;
 const VIEWS=['start','run','res','item','hist','cmp','vid'];
@@ -696,8 +696,8 @@ function gauge(v,lo,hi,mn,mx,was){const P=x=>Math.max(0,Math.min(100,(x-mn)/(mx-
 // 회전 순서: 실제로 움직이기 시작한 순서 (예전 기록은 앞발 · 골반 · 어깨 · 손 4단계)
 function seqSteps(rec){const o=rec.res.m.seq&&rec.res.m.seq.ord;
   if(o&&o.length){const st=o.map(e=>({k:e.k,n:e.k==='pl'?'앞발 착지':e.k==='b'?'뒷발 들림':e.n+' 출발',t:e.t})),R={pl:0,p:1,s:2,h:3};
-    // 순서보다 먼저 움직인 부위: 뒤에 와야 할 부위보다 먼저 출발했으면 빨간색 (판정이 '참고'면 표시 안 함)
-    if(rec.res.m.seq.c!=='ref')st.forEach((e,i)=>{if(e.k in R)e.bad=st.slice(i+1).some(f=>f.k in R&&R[f.k]<R[e.k])});return st}
+    // 순서보다 먼저 움직인 부위는 빨간색 (사진 한 장 간격보다 작은 차이는 표시 안 함)
+    const bad=seqBad(o,1/(30*(rec.slow||1)));st.forEach((e,i)=>{e.bad=bad[i]});return st}
   const t=rec.res.seqT||{};const ev=[{n:'앞발 착지',t:t.pl},{n:'골반',t:t.p},{n:'어깨',t:t.s}].filter(e=>e.t!=null).sort((a,b)=>a.t-b.t);
   ev.push({n:'손',t:0,est:true});return ev}
 const fmtT=v=>v==null?'':Math.abs(v)<0.005?'임팩트 순간':Math.abs(v).toFixed(2)+'초 '+(v<0?'전':'후');
