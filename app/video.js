@@ -144,7 +144,12 @@ export async function makeVideo(opt) {
   const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => { encErr = e; } });
   enc.configure({ codec: cfg.codec, width: OW, height: OH, bitrate: 6e6, framerate: FPS });
   let fno = 0;
-  const total = 60 + n + 15 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + opt.items.reduce((t, it) => t + (it.c === 'ok' ? 66 : 90), 0) + 210 + 180 + ((opt.fixes || []).length ? 210 : 0) + 90;
+  // 영상 길이를 약 1분 20초(80초)에 맞춰요: 멈춤 화면 길이를 늘리거나 줄여서 맞춰요
+  const TARGET = 80 * FPS, pauseBase = opt.items.reduce((t, it) => t + (it.c === 'ok' ? 66 : 90), 0);
+  const fixedLen = 60 + Math.ceil(n / Math.max(1, Math.ceil(n / 600))) * Math.max(1, Math.ceil(n / 600)) + 15 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + 210 + 180 + ((opt.fixes || []).length ? 210 : 0) + 90;
+  const PS = Math.min(2, Math.max(0.6, (TARGET - fixedLen) / pauseBase));
+  const pauseLen = it => Math.round((it.c === 'ok' ? 66 : 90) * PS);
+  const total = fixedLen + opt.items.reduce((t, it) => t + pauseLen(it), 0);
   async function emit(times = 1) {
     for (let r = 0; r < times; r++) {
       if (encErr) throw encErr;
@@ -208,7 +213,7 @@ export async function makeVideo(opt) {
   async function pauseItem(it, bm, P0, scene) {
     const an = P0 ? it.at.map(j => P0[j]) : null;
     const ax = an ? an.reduce((t, p) => t + p[0], 0) / an.length : crop.x + crop.w / 2, ay = an ? an.reduce((t, p) => t + p[1], 0) / an.length : crop.y + crop.h / 2;
-    const dur = it.c === 'ok' ? 66 : 90;
+    const dur = pauseLen(it);
     for (let f = 0; f < dur; f++) {
       const zf = 1 + 0.08 * (1 - Math.pow(1 - Math.min(1, f / 18), 3)), zw = crop.w / zf, zh = crop.h / zf;
       const z = { x: crop.x + (ax - crop.x) * (1 - 1 / zf), y: crop.y + (ay - crop.y) * (1 - 1 / zf), w: zw, h: zh };
