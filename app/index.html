@@ -660,14 +660,14 @@ async function paint(cv,fr,pose,opt={}){
   if(opt.ghost){const G=align(opt.ghost,pose).map(p=>[(p[0]-x)*k,(p[1]-y)*k]);c.save();c.setLineDash([10*s,7*s]);drawSkel(c,G,s*.85,'#FF6A00');c.restore()}
   if(opt.hl){c.globalAlpha=.5;drawSkel(c,P,s*.62,null,true);c.globalAlpha=1}else drawSkel(c,P,s,opt.ghost?'#2563EB':null);
   if(opt.head){const ring=(pt,col,dash)=>{c.setLineDash(dash?[10*s,8*s]:[]);c.strokeStyle=col;c.lineWidth=5*s;c.beginPath();c.arc(pt[0],pt[1],30*s,0,7);c.stroke();c.setLineDash([])};
-    if(opt.headFrom)ring([(opt.headFrom[0]-x)*k,(opt.headFrom[1]-y)*k],'#ffffffcc',true);ring(P[0],'#FFD45C',false)}
-  if(opt.hl||opt.tag)drawMark(c,P,{hl:opt.hl,arcs:opt.arcs,tag:opt.tag,part:opt.part,at:opt.at,s,W:ow,H:oh})}
+    if(opt.headFrom)ring([(opt.headFrom[0]-x)*k,(opt.headFrom[1]-y)*k],'#ffffffcc',true);ring(P[0],opt.c==='bad'?'#FF5A4E':'#FFD45C',false)}
+  if(opt.hl||opt.tag)drawMark(c,P,{c:opt.c,hl:opt.hl,arcs:opt.arcs,tag:opt.tag,part:opt.part,at:opt.at,s,W:ow,H:oh})}
 function align(src,dst){const hc=p=>[(p[23][0]+p[24][0])/2,(p[23][1]+p[24][1])/2],sc=p=>[(p[11][0]+p[12][0])/2,(p[11][1]+p[12][1])/2];
   const ts=Math.hypot(...[0,1].map(i=>sc(src)[i]-hc(src)[i])),td=Math.hypot(...[0,1].map(i=>sc(dst)[i]-hc(dst)[i])),r=td/ts,a=hc(src),b=hc(dst);
   return src.map(p=>[b[0]+(p[0]-a[0])*r,b[1]+(p[1]-a[1])*r])}
 const FRAME_NAME={setup:'준비 자세',load:'체중을 가장 많이 모은 순간',plant:'앞발 착지',xf:'꼬임이 가장 큰 순간',contact:'임팩트',finish:'피니시'};
 const tagOf=(it,x)=>it.key==='seq'?cmpVal(it,x):showVal(it,x)+showUnit(it,x);
-const paintItem=(cv,rec,it)=>{const L=rec.res.lead;return paint(cv,rec.frames[it.frame],rec.res.poses[it.frame],{hl:it.hl(L),head:it.head,headFrom:it.key==='head'?rec.res.headPlant:null,tag:tagOf(it,rec.res.m[it.key]),at:it.at(L),part:it.part,arcs:it.arcs?it.arcs(L):null})};
+const paintItem=(cv,rec,it)=>{const L=rec.res.lead;return paint(cv,rec.frames[it.frame],rec.res.poses[it.frame],{hl:it.hl(L),head:it.head,headFrom:it.key==='head'?rec.res.headPlant:null,tag:tagOf(it,rec.res.m[it.key]),at:it.at(L),part:it.part,arcs:it.arcs?it.arcs(L):null,c:rec.res.m[it.key].c})};
 
 /* ---------- 막대 · 순서 ---------- */
 function gauge(v,lo,hi,mn,mx,was){const P=x=>Math.max(0,Math.min(100,(x-mn)/(mx-mn)*100));let gap='';

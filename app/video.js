@@ -216,7 +216,7 @@ export async function makeVideo(opt) {
       const P = skel(P0, z, 0.5, true);
       if (P) {
         c.save(); c.beginPath(); c.rect(VA.x, VA.y, VA.w, VA.h); c.clip(); c.translate(VA.x, VA.y);
-        drawMark(c, P.map(q => [q[0] - VA.x, q[1] - VA.y]), { hl: it.hl, arcs: it.arcs, tag: it.tag, part: it.part, at: it.at, s: 1.9, W: VA.w, H: VA.h, top: 100, grow: 1 - Math.pow(1 - Math.min(1, f / 14), 3), alpha: Math.min(1, f / 6) });
+        drawMark(c, P.map(q => [q[0] - VA.x, q[1] - VA.y]), { c: it.c, hl: it.hl, arcs: it.arcs, tag: it.tag, part: it.part, at: it.at, s: 1.9, W: VA.w, H: VA.h, top: 100, grow: 1 - Math.pow(1 - Math.min(1, f / 14), 3), alpha: Math.min(1, f / 6) });
         c.restore();
       }
       chip(VA.x + 28, VA.y + 28, scene, 'rgba(11,11,11,.78)', TX, 30);
