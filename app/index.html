@@ -376,6 +376,24 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .tbtn{margin-top:16px}
 .tmore{display:block;text-align:center;margin-top:12px;color:var(--sub);font-size:14px;font-weight:700}
 .tshot:focus-visible,.tmore:focus-visible,.tbtn:focus-visible{outline:2px solid var(--lemon);outline-offset:2px}
+.pgtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px}
+.pgtop .lbl{font-size:14px;font-weight:800;color:var(--sub)}
+.dots{display:flex;gap:4px}
+.dots button{border:0;padding:0;width:8px;height:8px;border-radius:99px;background:#FFFFFF33;cursor:pointer;transition:width .2s,background-color .2s}
+.dots button.on{width:22px;background:var(--lemon)}
+.dots button:focus-visible,.pgnav .btn:focus-visible{outline:2px solid var(--lemon);outline-offset:3px}
+.pgnav{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:22px}
+.pgnav.one,.pgnav:has(.nx:only-child),.pgnav:has(.pv:only-child){grid-template-columns:1fr}
+.pgnav .btn{margin:0}
+.pg{animation:pgin .26s ease-out}
+.pg.bk{animation-name:pgback}
+@keyframes pgin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes pgback{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.feat{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:10px;counter-reset:f}
+.feat li{counter-increment:f;background:var(--paper);border-radius:16px;padding:16px 16px 16px 56px;position:relative}
+.feat li:before{content:counter(f);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--lemon);color:var(--dk);font:800 14px var(--en)}
+.feat b{display:block;font-size:16px}
+.feat span{display:block;margin-top:2px;color:var(--sub);font-size:14px;font-weight:500}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
 </style>
@@ -391,8 +409,16 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <main>
 <!-- 분석하기 -->
 <section id="v-start">
+<div class="pg" data-t="소개">
 <h1>내 스윙,<br><em>15가지로 측정해요</em></h1>
 <p class="lead">준비 자세부터 피니시까지, 이상적인 범위와 비교해 드려요.</p>
+<ol class="feat">
+<li><b>15가지 자세를 숫자로</b><span>이상적인 수치와 비교해 좋아요 · 조금 아쉬워요 · 개선 필요로 알려줘요.</span></li>
+<li><b>먼저 고칠 것과 연습 방법</b><span>고칠 2가지와 추천 연습, 오늘 할 연습 순서까지.</span></li>
+<li><b>PDF 리포트와 분석 영상</b><span>저장하고 친구나 팀 단톡방에 바로 보낼 수 있어요.</span></li>
+</ol>
+</div>
+<div class="pg" data-t="촬영 방법" hidden>
 <div class="card guide">
 <h2>이렇게 찍어주세요</h2>
 <ol>
@@ -401,6 +427,8 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <li><div>머리부터 발끝까지<small>발이 잘리지 않게, 스윙 한 번만 담긴 3~10초 영상</small></div></li>
 </ol>
 </div>
+</div>
+<div class="pg" data-t="영상 고르기" hidden>
 <div class="card kind">
 <h2>어떤 영상인가요?</h2>
 <div class="seg" role="group" aria-label="영상 종류">
@@ -415,6 +443,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <p class="note">20초 이하 영상 · 분석은 30초~1분쯤 걸려요</p>
 <div class="err" id="err" hidden></div>
 <a class="plink" href="privacy.html">개인정보 처리방침</a>
+</div>
 </section>
 
 <!-- 분석 중 -->
@@ -427,7 +456,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 
 <!-- 결과 요약 -->
 <section id="v-res" hidden>
-<div class="grid" id="sumGrid"></div>
+<div class="pg" id="resEnd" data-t="저장 · 공유">
 <button class="btn ghost endb" type="button" id="goVid">분석 영상 만들기</button>
 <button class="btn ghost" type="button" id="goCmp" hidden style="margin-top:8px">지난 분석과 비교하기</button>
 <p class="outro" id="outro"></p>
@@ -441,6 +470,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <a class="tmore" href="../?from=app#s4" target="_blank" rel="noopener">이닝로그 알아보기</a>
 </div>
 </aside>
+</div>
 </section>
 
 <!-- 항목 상세 -->
@@ -507,7 +537,7 @@ const counts=m=>{const c={ok:0,mid:0,bad:0,ref:0};ITEMS.forEach(it=>c[m[it.key].
 /* ---------- 분석 ---------- */
 $('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)run(f);e.target.value=''});
-function fail(msg){show('start');const el=$('err');el.textContent=msg;el.hidden=false}
+function fail(msg){show('start');goStart(2);const el=$('err');el.textContent=msg;el.hidden=false}
 function prog(p,t){$('progB').style.transform='scaleX('+p+')';$('progN').textContent=Math.round(p*100)+'%';if(t)$('progT').textContent=t}
 let landmarker=null;
 async function getLandmarker(){if(landmarker)return landmarker;
@@ -640,24 +670,45 @@ function shiftHTML(it,x,pdf){const Q=v=>Math.max(0,Math.min(100,v)),a=Q(x.a),b=Q
   return o+'</div>'}
 
 /* ---------- 요약 (사각 타일) ---------- */
-function openResult(rec){cur=rec;const m=rec.res.m,cnt=counts(m);
+// 결과는 화면을 나눠서 '다음'으로 넘겨 봐요
+const RES_PAGES=[['준비',['ready','stance']],['힘 모으기 · 딛기',['load','stride','shoulder','xfactor','elbow']],['회전 · 임팩트',['seq','head','knee','wt']],['임팩트 · 마무리',['height','arm','foot','finish']]];
+let resGo=null;
+const pageOfItem=i=>{const k=ITEMS[i].key;return 1+RES_PAGES.findIndex(g=>g[1].includes(k))};
+function tileHTML(it,x,wide){const i=ITEMS.indexOf(it);
+  return '<button type="button" class="t it '+x.c+(wide?' wide':'')+'" data-i="'+i+'"><span class="h"><span class="no">'+String(i+1).padStart(2,'0')+'</span>'+chip(x.c)+'</span>'+
+    '<span class="nm">'+it.name+'</span>'+(it.acc&&x.acc?'<span class="acc">정확도 보통</span>':'')+
+    '<span class="vv'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+(it.key==='load'&&cmOf(x)!=null?'<span class="cm">골반 약 '+cmOf(x)+'cm 뒤로</span>':'')+mini(it,x)+'<span class="rg"><b>이상적인 수치</b>'+it.ideal+'</span></button>'}
+function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);
   const order={bad:0,mid:1,ok:2,ref:3},worst=ITEMS.slice().sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo))[0],wm=m[worst.key];
   let h='<div class="t wide hero"><span class="date">'+fmt(rec.at)+' 분석'+(rec.slow>1?' · 슬로모션':'')+'</span><h1>'+
     (cnt.bad?'고칠 곳이<br><em>'+cnt.bad+'가지 보여요</em>':cnt.ok>=11?'좋은 점이<br><em>더 많은 스윙이에요</em>':'조금만 다듬으면<br><em>더 좋아져요</em>')+'</h1>'+
     '<div class="cnt"><div class="ok">좋아요<b>'+cnt.ok+'</b></div><div class="mid">조금 아쉬워요<b>'+cnt.mid+'</b></div><div class="bad">개선 필요<b>'+cnt.bad+'</b></div></div></div>';
   h+='<div class="t shot"><canvas id="heroC" aria-label="임팩트 순간 자세"></canvas></div>';
   h+=(wm.c==='ok'||wm.c==='ref')?'<div class="t fix"><div><small>지금처럼 유지해요</small><b>'+(cnt.ref?'판정한 '+cnt.ok+'가지 모두 좋아요':'15가지 모두 좋아요')+'</b><p>2주 뒤 같은 각도로 찍어서 비교해 봐요.</p></div></div>':
-    '<button type="button" class="t fix warn" data-i=""'+ITEMS.indexOf(worst)+'" style="border:0;text-align:left;cursor:pointer"><div><small>먼저 고칠 것</small><b>'+worst.name+'</b><p>'+worst.drill[0]+'<br>'+worst.drill[1].split(' · ').pop()+'</p></div><span class="go">자세히 보기</span></button>';
-  PHASES.forEach(ph=>{const its=ITEMS.filter(it=>it.phase===ph.id);h+='<div class="phl">'+ph.name+'</div>';
-    its.forEach((it,j)=>{const x=m[it.key],i=ITEMS.indexOf(it),wide=its.length%2&&j===its.length-1;
-      h+='<button type="button" class="t it '+x.c+(wide?' wide':'')+'" data-i="'+i+'"><span class="h"><span class="no">'+String(i+1).padStart(2,'0')+'</span>'+chip(x.c)+'</span>'+
-        '<span class="nm">'+it.name+'</span>'+(it.acc&&x.acc?'<span class="acc">정확도 보통</span>':'')+
-        '<span class="vv'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+(it.key==='load'&&cmOf(x)!=null?'<span class="cm">골반 약 '+cmOf(x)+'cm 뒤로</span>':'')+mini(it,x)+'<span class="rg"><b>이상적인 수치</b>'+it.ideal+'</span></button>'})});
-  $('sumGrid').innerHTML=h;
-  $('sumGrid').querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>openItem(+b.dataset.i)));
+    '<button type="button" class="t fix warn" data-i="'+ITEMS.indexOf(worst)+'" style="border:0;text-align:left;cursor:pointer"><div><small>먼저 고칠 것</small><b>'+worst.name+'</b><p>'+worst.drill[0]+'<br>'+worst.drill[1].split(' · ').pop()+'</p></div><span class="go">자세히 보기</span></button>';
+  let pg='<div class="pg gen" data-t="요약"><div class="grid" id="sumGrid">'+h+'</div></div>';
+  RES_PAGES.forEach(([t,keys])=>{let g='',ph=null,run=[];
+    const flush=()=>{run.forEach((it,j)=>{g+=tileHTML(it,m[it.key],run.length%2&&j===run.length-1)});run=[]};
+    const multi=new Set(keys.map(k=>ITEMS.find(x=>x.key===k).phase)).size>1;
+    keys.forEach(k=>{const it=ITEMS.find(x=>x.key===k);if(it.phase!==ph){flush();ph=it.phase;if(multi)g+='<div class="phl">'+PHASES.find(p=>p.id===ph).name+'</div>'}run.push(it)});flush();
+    pg+='<div class="pg gen" data-t="'+t+'" hidden><div class="grid">'+g+'</div></div>'});
+  const root=$('v-res');root.querySelectorAll('.pg.gen').forEach(e=>e.remove());$('resEnd').insertAdjacentHTML('beforebegin',pg);
+  root.querySelectorAll('.pg.gen [data-i]').forEach(b=>b.addEventListener('click',()=>openItem(+b.dataset.i)));
   paint($('heroC'),rec.frames.contact,rec.res.poses.contact);
   $('goCmp').hidden=load().length<2;
-  show('res')}
+  resGo=pager(root);show('res');resGo(page,true)}
+
+/* ---------- 화면 넘기기 ---------- */
+function pager(root){const pgs=[...root.querySelectorAll(':scope>.pg')],N=pgs.length;let at=0;
+  const go=(i,quiet)=>{const back=i<at;at=Math.max(0,Math.min(N-1,i));pgs.forEach((p,k)=>{p.hidden=k!==at;p.classList.toggle('bk',back)});if(!quiet)scrollTo(0,0)};
+  pgs.forEach((p,i)=>{p.querySelectorAll(':scope>.pgtop,:scope>.pgnav').forEach(e=>e.remove());
+    const dots=pgs.map((q,k)=>'<button type="button" class="'+(k===i?'on':'')+'" data-k="'+k+'" aria-label="'+(k+1)+'번째 화면: '+q.dataset.t+'"'+(k===i?' aria-current="step"':'')+'></button>').join('');
+    p.insertAdjacentHTML('afterbegin','<div class="pgtop"><span class="lbl">'+(i+1)+' / '+N+' · '+p.dataset.t+'</span><span class="dots">'+dots+'</span></div>');
+    if(N>1)p.insertAdjacentHTML('beforeend','<div class="pgnav'+(i===0?' one':'')+'">'+(i>0?'<button type="button" class="btn ghost pv">← 이전</button>':'')+(i<N-1?'<button type="button" class="btn nx">다음 · '+pgs[i+1].dataset.t+' →</button>':'')+'</div>');
+    p.querySelector(':scope>.pgtop .dots').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)go(+b.dataset.k)});
+    const pv=p.querySelector(':scope>.pgnav .pv'),nx=p.querySelector(':scope>.pgnav .nx');if(pv)pv.addEventListener('click',()=>go(i-1));if(nx)nx.addEventListener('click',()=>go(i+1))});
+  go(0,true);return go}
+const goStart=pager($('v-start'));
 
 /* ---------- 항목 상세 ---------- */
 function itemHTML(rec,i){const it=ITEMS[i],x=rec.res.m[it.key];
@@ -680,7 +731,7 @@ function openItem(i){curItem=(i+15)%15;$('detail').innerHTML=itemHTML(cur,curIte
     if(v>=120&&v<=220){localStorage.setItem(HKEY,v);const y=scrollY;openItem(curItem);scrollTo(0,y)}else $('hIn').focus()});
   $('prevB').addEventListener('click',()=>openItem(curItem-1));$('nextB').addEventListener('click',()=>openItem(curItem+1));
   show('item')}
-$('backSum').addEventListener('click',()=>openResult(cur));
+$('backSum').addEventListener('click',()=>openResult(cur,pageOfItem(curItem)));
 $('prevI').addEventListener('click',()=>openItem(curItem-1));$('nextI').addEventListener('click',()=>openItem(curItem+1));
 $('goCmp').addEventListener('click',()=>{const l=load();renderCmp(l[1]&&l[1].id,cur&&cur.id);show('cmp')});
 $('outro').textContent=OUTRO;
