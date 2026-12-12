@@ -3,7 +3,7 @@ import { Muxer, ArrayBufferTarget } from './lib/mp4-muxer.mjs';
 
 const FPS = 30, OW = 1080, OH = 1920;
 const BG = '#0B0B0B', PN = '#171717', TX = '#F5F5F0', SUB = '#A9A9A2', MU = '#6F6F69', GR = '#9BE564', HL = '#FFD45C';
-const COL = { ok: '#9BE564', mid: '#FFC53D', bad: '#FF5A4E' };
+const COL = { ok: '#9BE564', mid: '#FFC53D', bad: '#FF5A4E', ref: '#B3B3AC' };
 const KR = '"Pretendard Variable",Pretendard,sans-serif', EN = 'Archivo,"Pretendard Variable",sans-serif', BR = '"Chakra Petch",Archivo,sans-serif';
 const E = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
 const VA = { x: 40, y: 170, w: 1000, h: 1160 }; // 영상 칸
@@ -261,7 +261,7 @@ export async function makeVideo(opt) {
     header(); c.globalAlpha = Math.min(1, f / 10);
     c.fillStyle = TX; c.font = '800 104px ' + KR; c.fillText('이번 스윙,', 44, 330);
     c.fillStyle = GR; c.fillText(fx.length ? '이것만 고쳐요' : '지금처럼 유지해요', 44, 460);
-    c.fillStyle = SUB; c.font = '700 36px ' + KR; c.fillText((opt.counts.ok >= 8 ? '좋은 점이 더 많아요 · ' : '') + (fx.length ? fx.length + '가지만 연습하면 돼요' : '15가지 모두 좋아요'), 44, 540);
+    c.fillStyle = SUB; c.font = '700 36px ' + KR; c.fillText((opt.counts.ok >= 8 ? '좋은 점이 더 많아요 · ' : '') + (fx.length ? fx.length + '가지만 연습하면 돼요' : (opt.counts.ref ? '판정한 ' + opt.counts.ok + '가지 모두 좋아요' : '15가지 모두 좋아요')), 44, 540);
     let y = 600;
     fx.forEach((it, i) => { const h = 250; c.fillStyle = PN; rr(c, 40, y, 1000, h, 30); c.fill(); c.strokeStyle = '#FFFFFF14'; c.lineWidth = 2; rr(c, 41, y + 1, 998, h - 2, 29); c.stroke();
       chip(84, y + 36, '개선 ' + (i + 1), it.c === 'bad' ? '#FF5A4E33' : '#FFC53D33', COL[it.c], 28);

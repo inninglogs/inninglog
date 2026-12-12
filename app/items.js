@@ -76,7 +76,7 @@ export const ITEMS = [
   },
   {
     key: 'seq', at: L => [11, 12], refs: ['W95', 'E09'], name: '회전 순서', phase: 'hit', unit: '초', lo: 0.008, hi: 0.08, ideal: '앞발 → 골반 → 어깨 → 손', noGauge: true, timeline: true,
-    show: m => m.c === 'mid' ? '거의 동시' : m.g1 > 0 ? '골반 먼저' : '어깨 먼저',
+    show: m => (m.raw || m.c) === 'mid' ? '거의 동시' : m.g1 > 0 ? '골반 먼저' : '어깨 먼저',
     cmp: m => Math.abs(m.g1) < 0.008 ? '거의 동시' : (m.g1 > 0 ? '골반 ' : '어깨 ') + Math.abs(m.g1).toFixed(2) + '초 먼저', delta: '초',
     frame: 'contact', hl: L => [[L.s, L.bs], [L.h, 24 + 23 - L.h]], basis: '범위는 코칭 참고값', acc: true,
     how: '앞발이 땅을 디딘 순간, 골반과 어깨가 각각 가장 빨리 돈 순간을 찾아 순서와 시간 차이를 측정했어요. 손은 임팩트 직전 가장 빠른 순간이에요.',
@@ -163,6 +163,9 @@ export const OUTRO = '야구에는 정답이 없습니다. 사람마다 자신�
 
 export const ACC_NOTE = '정확도 보통 · 일반 영상(초당 30장)이라 사진과 사진 사이를 계산으로 메워서 판정했어요. 슬로모션으로 찍으면 더 정확해요.';
 
+// 끝자락 · 참고 판정일 때 설명
+for (const it of ITEMS) { const t = it.tip; it.tip = m => m.c === 'ref' ? '일반 영상으로는 무엇이 먼저 도는지 정확히 가리기 어려워요. 참고로만 봐 주세요.'
+  : m.edge ? '이상적인 수치 안이지만 ' + (m.edge === 'lo' ? '아래' : '위') + '쪽 끝자락이에요. 조금만 흔들려도 벗어날 수 있어서 \'조금 아쉬워요\'로 봤어요.' : t(m); }
 export const showVal = (it, m) => it.show ? it.show(m) : String(m.v);
 export const showUnit = (it, m) => it.suffix ? it.suffix(m) : it.unit === '초' ? '' : it.unit;
 export const cmpVal = (it, m) => it.cmp ? it.cmp(m) : m.v + (it.suffix ? it.suffix(m) : it.unit);

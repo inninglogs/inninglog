@@ -163,24 +163,32 @@ export function analyze(F0, W, H, opt = {}) {
 
   const r1 = x => Math.round(x), r10 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
   const judge = (v, lo, hi) => { if (v >= lo && v <= hi) return 'ok'; const g = v < lo ? lo - v : v - hi; return g <= (hi - lo) * 0.3 + 1e-9 ? 'mid' : 'bad'; };
+  // 범위 끝자락(안쪽 15%)은 '조금 아쉬워요'. gmin/gmax에 닿은 쪽(0° 같은 바닥, 상한 없는 쪽)은 끝자락으로 보지 않아요.
+  const J = (v, lo, hi, gmin, gmax) => { const c = judge(v, lo, hi); if (c !== 'ok') return { v, c };
+    const e = 0.15 * (Math.min(hi, gmax) - Math.max(lo, gmin));
+    if (lo > gmin && v < lo + e) return { v, c: 'mid', edge: 'lo' };
+    if (hi < gmax && v > hi - e) return { v, c: 'mid', edge: 'hi' };
+    return { v, c }; };
   const loadAmt = wSet - wLoad, wtAmt = wHit - wLoad;
   const seqC = g1 >= 0.008 ? 'ok' : g1 > -0.008 ? 'mid' : 'bad';
+  const ldV = r1(wSet) - r1(wLoad), wtV = r1(wHit) - r1(wLoad);
   const m = {
-    ready: { v: r1(ready), c: judge(r1(ready), 140, 165) },
-    stance: { v: r10(stance), c: judge(r10(stance), 1.6, 2.4) },
-    load: { a: r1(wSet), b: r1(wLoad), v: r1(wSet) - r1(wLoad), tr: r2(loadAmt / 100 * Math.abs(pt(L.a, ldk)[0] - pt(L.ba, ldk)[0]) / T0), c: loadAmt >= 5 ? 'ok' : loadAmt >= 2 ? 'mid' : 'bad' },
-    stride: { v: r1(stride), t: r2((ci - pl) * DT), c: judge(r1(stride), 20, 50) },
-    shoulder: { v: Math.max(0, r1(shOpen)), c: judge(Math.max(0, r1(shOpen)), 0, 15) },
-    xfactor: { v: r1(xf), c: judge(r1(xf), 10, 40), acc: slow < 4 },
-    elbow: { v: r1(elbow), c: judge(r1(elbow), 70, 110) },
-    seq: { g1: r2(g1), v: r2(g1), c: seqC, acc: slow < 4 },
-    head: { v: r1(head), set: r1(headSet), c: judge(r1(head), 0, 20) },
-    knee: { v: r1(knee), c: judge(r1(knee), 150, 175) },
-    wt: { a: r1(wLoad), b: r1(wHit), v: r1(wHit) - r1(wLoad), c: wtAmt >= 10 ? 'ok' : wtAmt >= 5 ? 'mid' : 'bad' },
-    height: { v: r1(drop), c: judge(r1(drop), -5, 12) },
-    arm: { v: r1(arm), c: judge(r1(arm), 135, 170) },
-    foot: { v: r1(foot), c: judge(r1(foot), 10, 45) },
-    finish: { v: r1(finish), short: finShort, c: judge(r1(finish), 40, 105) },
+    ready: J(r1(ready), 140, 165, 110, 180),
+    stance: J(r10(stance), 1.6, 2.4, 1, 3),
+    load: { a: r1(wSet), b: r1(wLoad), tr: r2(loadAmt / 100 * Math.abs(pt(L.a, ldk)[0] - pt(L.ba, ldk)[0]) / T0), ...(ldV >= 5 ? J(ldV, 5, 100, 0, 50) : { v: ldV, c: ldV >= 2 ? 'mid' : 'bad' }) },
+    stride: { t: r2((ci - pl) * DT), ...J(r1(stride), 20, 50, 0, 80) },
+    shoulder: J(Math.max(0, r1(shOpen)), 0, 15, 0, 45),
+    xfactor: { acc: slow < 4, ...J(r1(xf), 10, 40, 0, 60) },
+    elbow: J(r1(elbow), 70, 110, 40, 180),
+    // 일반 영상(초당 30장)은 사진 사이가 0.033초라 회전 순서를 가리기 어려워요 → '참고'로만 보여 줘요
+    seq: { g1: r2(g1), v: r2(g1), raw: seqC, c: slow < 4 ? 'ref' : seqC, acc: slow < 4 },
+    head: { set: r1(headSet), ...J(r1(head), 0, 20, 0, 50) },
+    knee: J(r1(knee), 150, 175, 120, 180),
+    wt: { a: r1(wLoad), b: r1(wHit), ...(wtV >= 10 ? J(wtV, 10, 100, 0, 80) : { v: wtV, c: wtV >= 5 ? 'mid' : 'bad' }) },
+    height: J(r1(drop), -5, 12, -20, 30),
+    arm: J(r1(arm), 135, 170, 60, 180),
+    foot: J(r1(foot), 10, 45, 0, 60),
+    finish: { short: finShort, ...J(r1(finish), 40, 105, 0, 130) },
   };
   const poseAt = k => [...Array(33)].map((_, j) => pt(j, clampK(k)));
   const keys = { setup: Math.floor(sEnd / 2), load: ldk || Math.floor(sEnd / 2), plant: pl, xf: xfk, contact: ci, finish: fi };
