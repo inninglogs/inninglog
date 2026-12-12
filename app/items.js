@@ -201,6 +201,9 @@ export function scoreOf(it, m) {
 export function scores(m) {
   const by = {}; ITEMS.forEach(it => { by[it.key] = scoreOf(it, m[it.key]); });
   const avg = a => { const b = a.filter(x => x != null); return b.length ? Math.round(b.reduce((s, x) => s + x, 0) / b.length) : null; };
-  return { by, total: avg(Object.values(by)), areas: AREAS.map(([n, ks]) => ({ n, v: avg(ks.map(k => by[k])) })) };
+  // 엄하게: 평균에서 '개선 필요' 하나당 4점, '조금 아쉬워요' 하나당 1.5점을 빼요
+  const mean = avg(Object.values(by)), nb = ITEMS.filter(it => m[it.key] && m[it.key].c === 'bad').length, nm = ITEMS.filter(it => m[it.key] && m[it.key].c === 'mid').length;
+  const total = mean == null ? null : Math.max(0, Math.round(mean - 4 * nb - 1.5 * nm));
+  return { by, total, areas: AREAS.map(([n, ks]) => ({ n, v: avg(ks.map(k => by[k])) })) };
 }
 export const band = s => s == null ? 'ref' : s >= 85 ? 'ok' : s >= 70 ? 'mid' : 'bad';
