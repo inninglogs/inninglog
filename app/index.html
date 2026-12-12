@@ -216,7 +216,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 
 /* ===== 아래 메뉴 ===== */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0B0B0BF2;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .nav button{border:0;background:transparent;border-radius:12px;padding:8px 4px;font-weight:800;font-size:13px;color:var(--mute);cursor:pointer;display:grid;justify-items:center;gap:3px}
 .nav button svg{width:22px;height:22px}
 .nav button[aria-current=page]{color:var(--dk);background:var(--lemon)}
@@ -519,9 +519,8 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 </div>
 <div class="pg" id="resEnd" data-t="저장 · 공유">
 <button class="btn ghost endb" type="button" id="goVid">분석 영상 만들기</button>
-<button class="btn ghost" type="button" id="goCmp" hidden style="margin-top:8px">지난 분석과 비교하기</button>
 <p class="outro" id="outro"></p>
-<div class="tools"><button class="btn" type="button" id="pdfBtn">PDF로 저장</button><button class="btn lemon" type="button" id="shareBtn">친구에게 공유</button></div>
+<div class="tools"><button class="btn" type="button" id="pdfBtn">상세 리포트 (PDF) 다운</button><button class="btn lemon" type="button" id="shareBtn">친구에게 공유</button></div>
 </div>
 <div class="pg" id="resTeam" data-t="우리 팀 홈페이지">
 <h2 class="tt">우리 팀 홈페이지에선<br><em>선수마다 카드가 생겨요</em></h2>
@@ -569,7 +568,6 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button type="button" data-go="start" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>분석하기</button>
 <button type="button" data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>내 기록</button>
 <button type="button" data-go="vid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 10l4-2.5v9L17 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>분석 영상</button>
-<button type="button" data-go="cmp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>전후 비교</button>
 </div></nav>
 
 <script type="module">
@@ -762,7 +760,7 @@ function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);SC=score
   const root=$('v-res');root.querySelectorAll('.pg.gen').forEach(e=>e.remove());$('resCard').insertAdjacentHTML('beforebegin',pg);
   root.querySelectorAll('.pg.gen [data-i]').forEach(b=>b.addEventListener('click',()=>openItem(+b.dataset.i)));
   paint($('heroC'),rec.frames.contact,rec.res.poses.contact);playerCard(rec);statCard(rec);
-  $('goCmp').hidden=load().length<2;
+
   resGo=pager(root);show('res');resGo(page,true)}
 
 // 손이 빠르게 움직인 시간(영상 속 사진 장수): 손 속도가 최고 속도의 절반을 넘은 구간
@@ -880,7 +878,6 @@ function openItem(i){const N=ITEMS.length;curItem=(i+N)%N;$('detail').innerHTML=
   show('item')}
 $('backSum').addEventListener('click',()=>{openResult(cur,pageOfItem(curItem));const t=document.querySelector('#sumGrid [data-i="'+curItem+'"].it');if(t)t.scrollIntoView({block:'center'})});
 $('prevI').addEventListener('click',()=>openItem(curItem-1));$('nextI').addEventListener('click',()=>openItem(curItem+1));
-$('goCmp').addEventListener('click',()=>{const l=load();renderCmp(l[1]&&l[1].id,cur&&cur.id);show('cmp')});
 $('outro').textContent=OUTRO;
 
 /* ---------- PDF: 가로 슬라이드 리포트 (1920×1080) ---------- */
