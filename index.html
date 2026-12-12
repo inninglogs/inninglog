@@ -1667,13 +1667,13 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 .s6 .head h2{grid-column:3/8;margin:0;font:700 clamp(30px,3.6vw,56px)/1.08 var(--kr);letter-spacing:-.055em;overflow-wrap:break-word;min-width:0}
 .s6-brand{display:block;margin-bottom:12px;font:700 clamp(18px,1.5vw,22px)/1 'Chakra Petch',var(--en);letter-spacing:0;color:#2E4420}
 .s6 .head p{grid-column:8/13;margin:0;font:500 15px/1.65 var(--kr);color:#24361A}
-.s6-rail{list-style:none;margin:clamp(32px,4vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.4vw,22px)}
+.s6-rail{list-style:none;margin:clamp(32px,4vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
 .s6-rail li{min-width:0}
 .s6-rail figure{margin:0;border-radius:22px;overflow:hidden;background:#0B0B0B;border:5px solid #111111;aspect-ratio:540/1000;box-shadow:0 22px 44px #1111112E}
 .s6-rail img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .s6-rail span{display:block;margin-top:16px;font:700 13px var(--en);color:#2E4420}
-.s6-rail b{display:block;margin-top:4px;font:800 18px/1.3 var(--kr);letter-spacing:-.03em}
-.s6-rail p{margin:6px 0 0;font:500 14px/1.6 var(--kr);color:#24361A}
+.s6-rail b{display:block;margin-top:4px;font:800 17px/1.3 var(--kr);letter-spacing:-.03em}
+.s6-rail p{margin:6px 0 0;font:500 13.5px/1.6 var(--kr);color:#24361A}
 .s6-low{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:clamp(40px,4.6vw,64px);border-top:1.5px solid #11111133;padding-top:clamp(24px,2.6vw,36px)}
 .s6-items{grid-column:1/8}
 .s6-items h3,.s6-steps b{margin:0;font:800 18px var(--kr);letter-spacing:-.03em}
@@ -2034,39 +2034,17 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <section class="s6" id="s6" aria-labelledby="s6-h">
 <div class="head">
 <span class="k">(06)<small>신규 기능</small><b class="nw">NEW</b></span>
-<h2 id="s6-h"><span class="s6-brand">inninglog SWING</span>폰으로 찍은 스윙,<br>15가지로 측정해요.</h2>
+<h2 id="s6-h">내 스윙,<br>이제 감 말고 숫자로 봐요.</h2>
 <p>옆에서 찍은 스윙 영상 하나면 돼요. 앱이 관절을 따라가며 자세를 숫자로 바꾸고, 점수와 고칠 점, 연습 방법까지 알려줘요.</p>
 </div>
 <ol class="s6-rail" aria-label="SWING 앱 화면">
 <li><figure><img src="sw-1.webp" width="540" height="1168" loading="lazy" alt="결과 화면: 고칠 곳이 2가지 보여요, 종합 점수 73점, 좋아요 10 · 조금 아쉬워요 3 · 개선 필요 2, 먼저 고칠 것 회전 순서"></figure><span>01</span><b>결과와 종합 점수</b><p>좋아요 · 조금 아쉬워요 · 개선 필요 개수와 종합 점수, 먼저 고칠 것을 첫 화면에 보여줘요.</p></li>
-<li><figure><img src="sw-2.webp" width="540" height="1168" loading="lazy" alt="타격 능력치 카드: 임팩트 사진, 종합 점수, 6개 영역 점수와 15개 항목 점수 막대"></figure><span>02</span><b>타격 능력치 카드</b><p>6개 영역과 15개 항목 점수를 카드 한 장에. 이미지로 저장해 단톡방에 공유해요.</p></li>
-<li><figure><img src="sw-3.webp" width="540" height="1168" loading="lazy" alt="항목 상세 화면: 앞어깨 열림 21도, 이상적인 수치 15도 이내, 사진 위 어깨 선이 빨간색으로 표시"></figure><span>03</span><b>어디를 쟀는지 한눈에</b><p>측정한 부위를 사진 위에 선과 각도로 표시해요. 개선이 필요한 곳은 빨간색이에요.</p></li>
-<li><figure><img src="sw-4.webp" width="540" height="1168" loading="lazy" alt="회전 순서 화면: 어깨, 손, 골반, 뒷발, 앞발이 움직이기 시작한 순서와 시간, 순서가 어긋난 부위는 빨간색"></figure><span>04</span><b>회전 순서</b><p>앞발 · 골반 · 어깨 · 손이 움직인 순서와 시간을 보여줘요. 순서가 어긋난 곳은 빨간색이에요.</p></li>
-<li><figure><img src="sw-5.webp" width="540" height="960" loading="lazy" alt="분석 영상 화면: 스윙 위에 관절 선과 팔꿈치 · 무릎 각도, 스탠스 선, 골반 · 어깨 회전 숫자"></figure><span>05</span><b>분석 영상</b><p>관절 선과 팔꿈치 · 무릎 각도가 스윙을 따라 움직이는 세로 영상. 인스타그램에 바로 올려요.</p></li>
+<li><figure><img src="sw-6.webp" width="540" height="1168" loading="lazy" alt="측정 결과 목록: 체중 모으기 85점, 보폭 · 착지 83점, 앞어깨 열림 67점 등 항목마다 내 수치와 이상적인 수치, 판정"></figure><span>02</span><b>측정 결과 한눈에 보기</b><p>15가지 항목의 내 수치와 이상적인 수치, 점수와 판정을 한 화면에서 훑어봐요.</p></li>
+<li><figure><img src="sw-2.webp" width="540" height="1168" loading="lazy" alt="타격 능력치 카드: 임팩트 사진, 종합 점수, 6개 영역 점수와 15개 항목 점수 막대"></figure><span>03</span><b>타격 능력치 카드</b><p>6개 영역과 15개 항목 점수를 카드 한 장에. 이미지로 저장해 단톡방에 공유해요.</p></li>
+<li><figure><img src="sw-3.webp" width="540" height="1168" loading="lazy" alt="항목 상세 화면: 앞어깨 열림 21도, 이상적인 수치 15도 이내, 사진 위 어깨 선이 빨간색으로 표시"></figure><span>04</span><b>어디를 측정했는지 한눈에</b><p>측정한 부위를 사진 위에 선과 각도로 표시해요. 개선이 필요한 곳은 빨간색이에요.</p></li>
+<li><figure><img src="sw-4.webp" width="540" height="1168" loading="lazy" alt="항목 상세 화면: 회전 순서, 어깨 · 손 · 골반 · 뒷발 · 앞발이 움직이기 시작한 순서와 시간"></figure><span>05</span><b>항목별 자세한 분석</b><p>회전 순서, 앞어깨 열림, 체중 옮기기 등 15가지 항목마다 내 수치와 이유, 연습 방법을 알려줘요.</p></li>
+<li><figure><img src="sw-5.webp" width="540" height="960" loading="lazy" alt="분석 영상 화면: 스윙 위에 관절 선과 팔꿈치 · 무릎 각도, 스탠스 선, 골반 · 어깨 회전 숫자"></figure><span>06</span><b>분석 영상</b><p>관절 선과 팔꿈치 · 무릎 각도가 스윙을 따라 움직이는 세로 영상. 인스타그램에 바로 올려요.</p></li>
 </ol>
-<div class="s6-low">
-<div class="s6-items">
-<h3>측정하는 15가지</h3>
-<dl>
-<div><dt>준비</dt><dd>준비 자세</dd><dd>스탠스</dd></div>
-<div><dt>힘 모으기</dt><dd>체중 모으기</dd><dd>보폭 · 착지</dd></div>
-<div><dt>꼬임</dt><dd>앞어깨 열림</dd><dd>꼬임 각도</dd><dd>뒷팔꿈치</dd></div>
-<div><dt>회전</dt><dd>회전 순서</dd><dd>머리 이동</dd></div>
-<div><dt>임팩트</dt><dd>앞무릎</dd><dd>체중 옮기기</dd><dd>몸 높이 변화</dd><dd>앞팔 펴짐</dd></div>
-<div><dt>피니시</dt><dd>뒷발 회전</dd><dd>피니시 균형</dd></div>
-</dl>
-</div>
-<div class="s6-r">
-<ol class="s6-steps">
-<li><b>옆에서 찍기</b><span>폰을 고정하고, 머리부터 발끝까지 3~10초</span></li>
-<li><b>영상 고르기</b><span>일반 영상도, 슬로모션도 돼요</span></li>
-<li><b>결과 보기</b><span>30초~1분이면 끝나요</span></li>
-</ol>
-<p class="s6-more">그 밖에 먼저 고칠 2가지와 15분 연습 순서, 가로형 PDF 리포트, 연습 전후 비교도 돼요.</p>
-<a class="s6-go" href="app/" target="_blank" rel="noopener">내 스윙 분석해 보기<span aria-hidden="true">↗</span></a>
-<p class="s6-note">영상은 서버로 올라가지 않고 내 폰 안에서만 분석해요. 점수와 수치는 영상 한 개로 추정한 참고값이라 찍는 방향에 따라 조금 달라질 수 있어요.</p>
-</div>
-</div>
 </section>
 <section class="s7" id="s7" aria-labelledby="s7-h">
 <div class="head">
