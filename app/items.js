@@ -85,12 +85,12 @@ export const ITEMS = [
     drill2: ['벽 앞 빈 스윙', '벽에서 배트 길이만큼 떨어져 뒷팔꿈치를 몸 쪽으로 붙여 스윙 · 3세트 × 10번'],
   },
   {
-    key: 'seq', part: '먼저 돌기 시작한 부위', at: L => [11, 12], refs: ['W95', 'E09'], name: '회전 순서', phase: 'hit', unit: '초', lo: 0.008, hi: 0.08, ideal: '앞발 → 골반 → 어깨 → 손', noGauge: true, timeline: true,
+    key: 'seq', part: '먼저 돌기 시작한 부위', at: L => [11, 12], refs: ['W95', 'E09'], name: '회전 순서', phase: 'hit', unit: '초', lo: 0.008, hi: 0.08, ideal: '골반 → 어깨 → 손', noGauge: true, timeline: true,
     show: m => (m.raw || m.c) === 'mid' ? '거의 동시' : m.g1 > 0 ? '골반 먼저' : (m.up === 'h' ? '손' : '어깨') + ' 먼저',
     cmp: m => Math.abs(m.g1) < 0.01 ? '거의 동시' : (m.g1 > 0 ? '골반 ' : (m.up === 'h' ? '손 ' : '어깨 ')) + Math.abs(m.g1).toFixed(2) + '초 먼저', delta: '초',
     frame: 'contact', hl: L => [[L.s, L.bs], [L.h, 24 + 23 - L.h]], basis: '범위는 코칭 참고값', acc: true,
-    how: '앞발이 땅을 디딘 순간과 골반 · 뒷발 · 어깨 · 손이 각각 움직이기 시작한 순간을 찾아 순서를 측정했어요. 가장 많이 감긴 자세에서 조금(15%) 움직인 순간을 출발로 봤어요.',
-    why: '힘은 뒷발로 땅을 밀며 만들어지고, 앞발이 땅을 디디면 골반 → 어깨 → 손 순서로 돌며 배트 끝까지 전달돼요. 뒷발은 골반과 함께 돌아요.',
+    how: '골반 · 어깨 · 손 세 부위가 각각 움직이기 시작한 순간을 찾아 순서를 측정했어요. 가장 많이 감긴 자세에서 조금(15%) 움직인 순간을 출발로 봤어요.',
+    why: '골반 → 어깨 → 손 순서로 돌아야 힘이 끊기지 않고 배트 끝까지 전달돼요.',
     tip: (m) => { const u = m.up === 'h' ? '손이' : '어깨가', g = Math.abs(m.g1).toFixed(2);
       if (m.rf) return ((m.raw || 'ok') === 'ok' ? '골반이 먼저 출발하고 ' + g + '초 뒤 ' + u + ' 따라온 것 같아요.' : (m.raw === 'mid' || m.raw === 'ref') ? '골반과 상체가 거의 같이 출발한 것 같아요.' : u + ' 골반보다 ' + g + '초 먼저 출발한 것 같아요.') + ' 일반 영상은 장면 사이가 0.03초라' + REF_TAIL.replace(' 폰 영상으로는 정확히 재기 어려워서', '');
       if (m.c === 'ref') return (m.g1 > 0 ? '골반이 먼저 출발한 것 같지만' : m.g1 < 0 ? u + ' 먼저 출발한 것 같지만' : '골반과 상체가 거의 같이 출발했고,') + ' 차이(' + g + '초)가 사진 한 장 간격(0.03초)보다 작아 참고로만 봐 주세요.';
@@ -189,15 +189,16 @@ export { sgn };
 // 판정과 맞춰요 (예전 기록에 없는 항목은 점수 없음): 좋아요 85~100 · 조금 아쉬워요 70~84 · 개선 필요 40~69 · 참고는 점수 없음
 export const AREAS = [['준비', ['ready', 'stance']], ['힘 모으기', ['load', 'stride', 'sep']], ['꼬임', ['shoulder', 'xfactor', 'elbow']], ['회전', ['seq', 'head']], ['임팩트', ['knee', 'wt', 'height', 'arm']], ['피니시', ['foot', 'finish']]];
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-// 회전 순서에서 순서보다 먼저 움직인 부위 (기준: 앞발 → 골반 → 어깨 → 손, 뒷발은 제외)
+// 회전 순서에서 순서보다 먼저 움직인 부위 (기준: 골반 → 어깨 → 손 세 부위만)
 // 뒤에 와야 할 부위보다 사진 한 장 간격(thr초) 넘게 먼저 출발했으면 true
+export const SEQ_R = { p: 1, s: 2, h: 3 };
 export function seqBad(ord, thr = 1 / 30) {
-  const R = { pl: 0, p: 1, s: 2, h: 3 };
+  const R = SEQ_R;
   return (ord || []).map((e, i, a) => e.k in R && a.slice(i + 1).some(f => f.k in R && R[f.k] < R[e.k] && f.t - e.t > thr + 1e-9));
 }
 // 폰 영상으로는 흔들림이 커서 '참고'로만 보여 주고 총점에서 빼는 항목 (몸이 도는 각도 · 시간 차이)
 export const REF_KEYS = ['shoulder', 'xfactor', 'elbow', 'seq'];
-export function refMark(m) { if (!m) return m; REF_KEYS.forEach(k => { const x = m[k]; if (x && !x.rf) { if (x.raw == null) x.raw = x.c; x.c = 'ref'; x.rf = 1; } }); return m; }
+export function refMark(m) { if (!m) return m; if (m.seq && m.seq.ord) m.seq.ord = m.seq.ord.filter(e => e.k in SEQ_R); REF_KEYS.forEach(k => { const x = m[k]; if (x && !x.rf) { if (x.raw == null) x.raw = x.c; x.c = 'ref'; x.rf = 1; } }); return m; }
 const REF_TAIL = ' 폰 영상으로는 정확히 재기 어려워서 참고로만 봐 주세요.';
 // 참고 항목은 원래 판정으로 점수를 매기되, 총점에는 보통 항목의 30%만 반영해요
 export const REF_W = 0.3;

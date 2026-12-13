@@ -709,12 +709,12 @@ function gauge(v,lo,hi,mn,mx,was){const P=x=>Math.max(0,Math.min(100,(x-mn)/(mx-
   const hiL=hi>=mx?'':'<span style="left:'+P(hi)+'%">'+hi+'</span>';
   const me=was!=null?'<b class="slide" style="--from:'+P(was)+'%;--to:'+P(v)+'%"><i class="me"></i></b>':'<i class="me" style="left:'+P(v)+'%"></i>';
   return '<div class="gb" aria-hidden="true"><i class="ok" style="left:'+P(lo)+'%;width:'+(P(Math.min(hi,mx))-P(lo))+'%"></i>'+gap+(was!=null?'<i class="was" style="left:'+P(was)+'%"></i>':'')+me+'<span style="left:'+P(lo)+'%">'+lo+'</span>'+hiL+'</div>'}
-// 회전 순서: 실제로 움직이기 시작한 순서 (예전 기록은 앞발 · 골반 · 어깨 · 손 4단계)
+// 회전 순서: 골반 · 어깨 · 손이 움직이기 시작한 순서
 function seqSteps(rec){const o=rec.res.m.seq&&rec.res.m.seq.ord;
-  if(o&&o.length){const st=o.map(e=>({k:e.k,n:e.k==='pl'?'앞발 착지':e.k==='b'?'뒷발 들림':e.n+' 출발',t:e.t})),R={pl:0,p:1,s:2,h:3};
+  if(o&&o.length){const st=o.map(e=>({k:e.k,n:e.n+' 출발',t:e.t}));
     // 순서보다 먼저 움직인 부위는 빨간색 (사진 한 장 간격보다 작은 차이는 표시 안 함)
     const bad=seqBad(o,1/(30*(rec.slow||1)));st.forEach((e,i)=>{e.bad=bad[i]});return st}
-  const t=rec.res.seqT||{};const ev=[{n:'앞발 착지',t:t.pl},{n:'골반',t:t.p},{n:'어깨',t:t.s}].filter(e=>e.t!=null).sort((a,b)=>a.t-b.t);
+  const t=rec.res.seqT||{};const ev=[{n:'골반',t:t.p},{n:'어깨',t:t.s}].filter(e=>e.t!=null).sort((a,b)=>a.t-b.t);
   ev.push({n:'손',t:0,est:true});return ev}
 const fmtT=v=>v==null?'':Math.abs(v)<0.005?'임팩트 순간':Math.abs(v).toFixed(2)+'초 '+(v<0?'전':'후');
 function seqLine(x){const u=x.up==='h'?'손':'어깨',g=Math.abs(x.g1).toFixed(2);

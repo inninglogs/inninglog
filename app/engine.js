@@ -151,7 +151,7 @@ export function analyze(F0, W, H, opt = {}) {
   // 골반이 상체(어깨 · 손)보다 얼마나 먼저 출발했나. 잴 수 없으면 가장 빠른 회전 순간 차이로 대신해요
   const g1 = on.p != null && up.length ? Math.min(...up) - on.p : ts.t - tp.t;
   const firstUp = on.h != null && (on.s == null || on.h < on.s) ? 'h' : 's';
-  const NM = { pl: '앞발 착지', p: '골반', b: '뒷발', s: '어깨', h: '손' };
+  const NM = { p: '골반', s: '어깨', h: '손' };
   const ord = Object.keys(NM).filter(k => on[k] != null).map(k => ({ k, n: NM[k], t: Math.round((on[k] - tHit) * 100) / 100 })).sort((a, b) => a.t - b.t || 0);
 
   // 꼬임: 착지 앞뒤에서 어깨가 골반보다 덜 돈 정도
