@@ -235,7 +235,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 
 /* ===== 아래 메뉴 ===== */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0B0B0BF2;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .nav button{border:0;background:transparent;border-radius:12px;padding:8px 4px;font-weight:800;font-size:13px;color:var(--mute);cursor:pointer;display:grid;justify-items:center;gap:3px}
 .nav button svg{width:22px;height:22px}
 .nav button[aria-current=page]{color:var(--dk);background:var(--lemon)}
@@ -496,7 +496,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <div class="card guide">
 <h2>이렇게 찍어주세요</h2>
 <ol>
-<li><div>옆에서 찍어요<small>타자 정면이나 등 뒤 말고, 옆모습이 보이게</small></div></li>
+<li><div>홈플레이트 건너편에서 찍어요<small>오른손 타자는 1루 쪽, 왼손 타자는 3루 쪽에서 · 투수 쪽이나 포수 뒤 말고</small></div></li>
 <li><div>폰을 고정해요<small>삼각대나 펜스에 기대서, 화면이 움직이지 않게</small></div></li>
 <li><div>머리부터 발끝까지<small>발이 잘리지 않게, 스윙 한 번만 담긴 3~10초 영상</small></div></li>
 </ol>
@@ -543,6 +543,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button class="vtile" type="button" id="goVid"><canvas id="vtC" aria-hidden="true"></canvas><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="vt-tx"><b>분석 영상 만들기</b></span></button>
 <p class="outro" id="outro"></p>
 <div class="tools"><button class="btn lemon" type="button" id="pdfBtn">상세 리포트 (PDF)</button><button class="btn lemon" type="button" id="shareBtn">친구에게 공유</button></div>
+<button class="btn ghost" type="button" id="goCmp" hidden style="margin-top:8px">지난 분석과 비교하기</button>
 </div>
 <div class="pg" id="resTeam" data-t="우리 팀 홈페이지">
 <h2 class="tt">우리 팀 홈페이지에선<br><em>선수마다 카드가 생겨요</em></h2>
@@ -590,6 +591,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button type="button" data-go="start" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>분석하기</button>
 <button type="button" data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>내 기록</button>
 <button type="button" data-go="vid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 10l4-2.5v9L17 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>분석 영상</button>
+<button type="button" data-go="cmp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>전후 비교</button>
 </div></nav>
 
 <script type="module">
@@ -791,7 +793,7 @@ function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);SC=score
   const root=$('v-res');root.querySelectorAll('.pg.gen').forEach(e=>e.remove());$('resCard').insertAdjacentHTML('beforebegin',pg);
   root.querySelectorAll('.pg.gen [data-i]').forEach(b=>b.addEventListener('click',()=>openItem(+b.dataset.i)));
   paint($('heroC'),rec.frames.contact,rec.res.poses.contact);playerCard(rec);statCard(rec);
-
+  $('goCmp').hidden=load().length<2;
   resGo=pager(root);show('res');resGo(page,true)}
 
 // 손이 빠르게 움직인 시간(영상 속 사진 장수): 손 속도가 최고 속도의 절반을 넘은 구간
@@ -909,6 +911,7 @@ function openItem(i){const N=ITEMS.length;curItem=(i+N)%N;$('detail').innerHTML=
   show('item')}
 $('backSum').addEventListener('click',()=>{openResult(cur,pageOfItem(curItem));const t=document.querySelector('#sumGrid [data-i="'+curItem+'"].it');if(t)t.scrollIntoView({block:'center'})});
 $('prevI').addEventListener('click',()=>openItem(curItem-1));$('nextI').addEventListener('click',()=>openItem(curItem+1));
+$('goCmp').addEventListener('click',()=>{const l=load();renderCmp(l[1]&&l[1].id,cur&&cur.id);show('cmp')});
 $('outro').textContent=OUTRO;
 
 /* ---------- PDF: 가로 슬라이드 리포트 (1920×1080) ---------- */
@@ -1080,7 +1083,7 @@ function renderCmp(bid,aid){const l=load();cancelAnimationFrame(anim);
   let h='<div class="pick"><label class="b"><i style="background:var(--before)"></i>연습 전<select id="selB">'+opts(bid)+'</select></label><label class="a"><i style="background:var(--after)"></i>연습 후<select id="selA">'+opts(aid)+'</select></label></div>';
   if(bid==aid){$('cmpBody').innerHTML=h+'<div class="empty">서로 다른 두 분석을 골라 주세요.</div>';bindSel();return}
   const res=ITEMS.map(it=>{const b=B.res.m[it.key],a=A.res.m[it.key],ob=offBy(it,b),oa=offBy(it,a),tol=(it.hi-it.lo)*.05;
-    const mv=(a.na||b.na)?'same':oa<ob-tol?'up':oa>ob+tol?'down':'same';return{it,b,a,mv}});
+    const mv=(!a||!b||a.na||b.na)?'same':oa<ob-tol?'up':oa>ob+tol?'down':'same';return{it,b,a,mv}});
   const up=res.filter(r=>r.mv==='up').length,down=res.filter(r=>r.mv==='down').length,same=res.length-up-down;
   h+='<div class="csum"><div class="up">좋아졌어요<b>'+up+'</b></div><div>그대로<b>'+same+'</b></div><div class="down">나빠졌어요<b>'+down+'</b></div></div>';
   h+='<div class="motion"><div class="seg sc" role="group" aria-label="장면">'+SCENES.map(([k,n])=>'<button type="button" data-sc="'+k+'" aria-pressed="'+(k==='contact')+'">'+n+'</button>').join('')+'</div>'+
@@ -1088,7 +1091,7 @@ function renderCmp(bid,aid){const l=load();cancelAnimationFrame(anim);
     '<button type="button" class="play" id="playM">▶ 전 → 후 움직여 보기</button></div>';
   h+='<div class="clist">';
   PHASES.forEach(ph=>{h+='<div class="phl">'+ph.name+'</div>';
-    res.filter(r=>r.it.phase===ph.id).forEach(({it,b,a,mv})=>{
+    res.filter(r=>r.it.phase===ph.id&&r.a&&r.b).forEach(({it,b,a,mv})=>{
       let d=a.v-b.v;const step=it.unit==='초'?100:it.unit==='배'?10:1;d=Math.round(d*step)/step;
       const unit=it.delta||it.unit,ds=d===0?'변화 없음':(d>0?'+':'')+(it.unit==='초'?d.toFixed(2):d)+unit;
       const g=it.key==='seq'?'':gauge(a.v,it.lo,Math.min(it.hi,it.gmax),it.gmin,it.gmax,b.v);
