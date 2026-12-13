@@ -245,9 +245,17 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .iwh b{font-family:Archivo,sans-serif;color:var(--ink)}
 .iwb{height:3px;border-radius:9px;background:#FFFFFF1A;margin-top:10px;overflow:hidden}
 .iwb i{display:block;height:100%;background:var(--lemon);transform-origin:left;transform:scaleX(0)}
-.isc{position:relative;min-height:430px;margin-top:16px}
-.isc>div{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
-.isc>div.on{opacity:1;transform:none}
+.isc{position:relative;min-height:490px;margin-top:16px}
+.isc>div{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(10px);visibility:hidden;pointer-events:none;transition:opacity .5s,transform .5s,visibility 0s .5s}
+.isc>div.on{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .5s,transform .5s,visibility 0s}
+.isc .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.isc .teams img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid #FFFFFF22}
+.isc>div.on .teams img{animation:tmIn .5s ease-out backwards}.isc .teams img:nth-child(2){animation-delay:.15s!important}.isc .teams img:nth-child(3){animation-delay:.3s!important}.isc .teams img:nth-child(4){animation-delay:.45s!important}
+@keyframes tmIn{from{opacity:0;transform:scale(.92)}}
+.isc .sxw{margin-top:4px;border-radius:12px;overflow:hidden;border:1px solid #FFFFFF22;background:#0F1418}
+.isc .sx-fd{display:block;width:100%;height:auto}
+.isc .sx-fd text{font-family:Pretendard,"Pretendard Variable",sans-serif}.isc .sx-n{font-family:Archivo,sans-serif!important;font-weight:700}.isc .sx-k{font-size:10px;font-weight:800}
+.isc .sx-pl{opacity:0}
 .isc .k{font-size:13px;font-weight:800;color:var(--lemon)}
 .isc h3{margin:0;font-size:26px;line-height:1.3;font-weight:800;color:var(--ink);letter-spacing:-.02em}
 .isc h3 em{font-style:normal;color:var(--lemon)}
@@ -270,10 +278,10 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .isc .ibig .sq svg{width:48px;height:64px}
 .isc .iml{position:absolute;top:0;right:0;display:flex;align-items:center;gap:4px;opacity:.85}
 .isc .iml svg{width:12px;height:16px}.isc .iml span{font-family:"Chakra Petch",Archivo,sans-serif;font-size:13px;font-weight:700;color:var(--ink)}
-.iwdone{display:grid;gap:4px;margin-top:12px;padding:14px 16px;border-radius:14px;background:#16210F;border:1px solid #9BE56555}
+.iwdone{display:grid;gap:4px;margin-top:16px;padding:14px 16px;border-radius:14px;background:#16210F;border:1px solid #9BE56555}
 .iwdone b{color:var(--lemon);font-size:16px}.iwdone span{font-size:13px;color:var(--sub);font-weight:600}
-.iwdone .btn{margin-top:8px}
-@media (prefers-reduced-motion:reduce){.isc>div{transition:none;transform:none}.isc>div.on .shot img{animation:none}}
+.iwdone .btn{margin-top:0}
+@media (prefers-reduced-motion:reduce){.isc>div{transition:none;transform:none}.isc>div.on .shot img,.isc>div.on .teams img{animation:none}.isc .sx-pl{opacity:1}}
 .cmpGo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .nav button[aria-current=page]{color:var(--dk);background:var(--lemon)}
 
@@ -561,14 +569,15 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 
 <!-- 분석 중 -->
 <section id="v-run" hidden>
-<h1>스윙을<br><em>측정하는 중이에요</em></h1>
+<h1 id="runH">스윙을<br><em>측정하는 중이에요</em></h1>
 <p class="lead" id="runMsg">분석 도구를 준비하고 있어요.</p>
 <div class="prog"><div class="h"><span id="progT">준비 중</span><b id="progN">0%</b></div><div class="bar"><i id="progB"></i></div></div>
+<div class="iwdone" id="iwDone" hidden><button class="btn lemon" type="button" id="iwGo">결과 보기</button><button class="btn ghost" type="button" id="iwNew">다시 분석하기</button></div>
 <div class="iw" id="intro">
 <div class="iwh"><span>우리 팀만의 프로 같은 기록실, 이닝로그</span><b id="iwN">01 / 10</b></div>
 <div class="iwb"><i id="iwB"></i></div>
 <div class="isc" id="iwS"></div>
-<div class="iwdone" id="iwDone" hidden><b>분석이 끝났어요</b><span>소개가 끝나면 결과로 넘어가요</span><button class="btn lemon" type="button" id="iwGo">결과 바로 보기</button></div>
+
 </div>
 <div class="stage sm"><video id="vid" playsinline muted preload="auto"></video><canvas id="ov"></canvas></div>
 
@@ -638,10 +647,12 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button type="button" data-go="cmp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>전후 비교</button>
 </div></nav>
 
+<script src="sxfly.js"></script>
 <script type="module">
 import {FilesetResolver,PoseLandmarker} from '../swing/vision_bundle.mjs';
 import {analyze,SAMPLE_FPS} from './engine.js';
 import {drawMark} from './mark.js';
+import {SX_HTML} from './sxscene.js';
 import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy,scores,band,seqBad,refMark} from './items.js';
 const $=id=>document.getElementById(id);
 const KEY='inninglog_app_history_v1',MAXD=20,MAXSAVE=10;
@@ -654,7 +665,7 @@ function show(v){VIEWS.forEach(id=>$('v-'+id).hidden=id!==v);
   const nav={start:'start',run:'start',res:'hist',item:'hist',hist:'hist',cmp:'cmp',vid:'vid'}[v];
   document.querySelectorAll('.nav button').forEach(b=>b.dataset.go===nav?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   scrollTo(0,0)}
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='hist')renderHist();if(g==='cmp')renderCmp();if(g==='vid')renderVid();show(g)}));
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='start'&&runState){show('run');return}if(g==='hist')renderHist();if(g==='cmp')renderCmp();if(g==='vid')renderVid();show(g)}));
 document.querySelectorAll('#v-start .seg button').forEach(b=>b.addEventListener('click',()=>{slow=+b.dataset.slow;document.querySelectorAll('#v-start .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   $('kindP').textContent=slow===1?'휴대폰 기본 촬영이면 일반 영상이에요.':'몇 배 느린 영상인지 알아내서 실제 시간으로 바꿔 측정해요. 장면이 많아서 분석이 몇 분 걸릴 수 있어요.';
   $('upNote').textContent=slow===1?'휴대폰 기본 카메라로 찍은 20초 이하 영상 · 분석은 30초~1분쯤 걸려요':'스윙 한 번만 담긴 짧은 슬로우 모션 영상 · 분석은 몇 분 걸릴 수 있어요'}));
@@ -670,8 +681,9 @@ const counts=m=>{const c={ok:0,mid:0,bad:0,ref:0};ITEMS.forEach(it=>c[m[it.key].
 /* ---------- 분석 ---------- */
 $('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)run(f);e.target.value=''});
-function fail(msg){cancelAnimationFrame(introRaf);introEnd=null;show('start');goStart(5);const el=$('err');el.textContent=msg;el.hidden=false}
-function prog(p,t){$('progB').style.transform='scaleX('+p+')';$('progN').textContent=Math.round(p*100)+'%';if(t)$('progT').textContent=t}
+function fail(msg){introStop();runState=null;show('start');goStart(5);const el=$('err');el.textContent=msg;el.hidden=false}
+function prog(p,t){realP=p;realT=t||realT;}
+function progShow(p,t){$('progB').style.transform='scaleX('+p+')';$('progN').textContent=Math.round(p*100)+'%';if(t)$('progT').textContent=t}
 let landmarker=null,visionFs=null;
 // 분석할 때마다 새로 만들어요. 이전 영상의 추적 기억이 남아 있으면 같은 영상도 값이 조금씩 달라져요.
 async function getLandmarker(){if(landmarker){try{landmarker.close()}catch(e){}landmarker=null}
@@ -706,32 +718,38 @@ function openMsg(r){if(inApp)return '카카오톡 · 인스타그램 안에서�
 const INTRO=[
  ['','<span class="logo">inninglog</span><h3>사회인 야구팀<br><em>기록 홈페이지</em>를 만들어요</h3><p>분석이 끝날 때까지 잠깐 소개해 드릴게요.</p>'],
  ['야구 끝나고 드는 생각','<h3>이런 생각,<br>해 본 적 있죠?</h3><div class="q"><span>리그 옮기기 전 기록, 다 어디 갔지?</span><span>두 리그 합치면 내 타율 몇이지?</span><span>내 통산 안타, 몇 개더라?</span></div><p>흩어진 기록은 한 곳에, 리그가 바뀌어도 그대로.</p>'],
- ['01 · Home','<h3>프로 구단 못지않은<br>웹 디자인</h3><p>링크를 열면 영문 팀명이 크게 뜨는 첫 화면. 팀 컬러와 엠블럼까지.</p><div class="shot"><img src="img/hp-1.jpg" alt=""></div>'],
+ ['01 · Home','<h3>프로 구단 못지않은<br>웹 디자인</h3><p>팀마다 다른 컬러와 엠블럼. 링크를 열면 영문 팀명이 크게 뜨는 첫 화면이에요.</p><div class="teams"><img src="img/tm-bw.jpg" alt=""><img src="img/tm-rf.jpg" alt=""><img src="img/tm-gs.jpg" alt=""><img src="img/tm-ge.jpg" alt=""></div>'],
  ['02 · Players','<h3>선수 기록실</h3><p>우리 팀 선수 전원의 기록을 한 화면에. 시즌별 · 통산, 커리어 하이까지.</p><div class="shot"><img src="img/hp-2.jpg" alt=""></div>'],
  ['03 · Ranking','<h3>우리 팀 기록왕은<br>누구지?</h3><p>타율 · 안타 · 홈런 · 타점 · 도루, 기록별 팀 TOP 5. 경기 기록이 올라오면 순위도 바로 바뀌어요.</p><div class="shot"><img src="img/hp-3.jpg" alt=""></div>'],
  ['04 · Compare','<h3>1:1 선수 비교</h3><p>두 선수의 육각형 능력치를 겹쳐 보고, 누가 앞서는지 한눈에.</p><div class="shot"><img src="img/hp-4.jpg" alt=""></div>'],
- ['05 · Spray','<h3>타구 방향</h3><p>친 공이 어느 쪽으로 갔는지 야구장 그림 위에 보여줘요.</p><div class="shot"><img src="img/hp-5.jpg" alt=""></div>'],
+ ['05 · Spray','<h3>타구 방향</h3><p>친 공이 어느 쪽으로 날아갔는지 야구장 그림 위에 보여줘요.</p>'+SX_HTML],
  ['06 · Locker','<h3>선수 락커룸</h3><p>유니폼을 고르면 선수 소개와 능력치, 시즌 각오까지.</p><div class="shot"><img src="img/hp-6.jpg" alt=""></div>'],
  ['07 · Goals','<h3>개인 목표 달성률</h3><p>시즌 목표를 정하면 경기 기록이 쌓일 때마다 달성률이 올라가요.</p><div class="shot"><img src="img/hp-7.jpg" alt=""></div>'],
  ['08 · Rival','<h3>팀원끼리<br>시즌 1:1 대결</h3><p>누가 더 많이 치는지, 경기마다 대결 상황이 업데이트돼요.</p><div class="shot"><img src="img/hp-8.jpg" alt=""></div>'],
  ['선수 카드','<h3>우리 팀 선수도,<br><em>카드 한 장이 됩니다</em></h3><p>기록이 쌓이면 카드가 완성돼요. 이미지로 저장해 단톡방에 바로 자랑할 수 있어요.</p><div class="shot"><img src="img/hp-9.jpg" alt=""></div>'],
  ['우리 팀도 만들어 볼까요?','<h3>열정은 이미 프로.<br><em>이제 기록도 프로처럼.</em></h3><p>우리 팀 홈페이지, 이닝로그가 만들어 드려요.</p><div class="cta"><div class="ibig"><div class="sq"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg></div></div><a class="g" href="https://inninglog.co.kr/?from=app-intro" target="_blank" rel="noopener">이닝로그 홈페이지<span>inninglog.co.kr</span></a><a href="https://inninglog.co.kr/redfoxes/?from=app-intro" target="_blank" rel="noopener">팀 홈페이지 샘플 보기<span>레드폭스</span></a></div>']];
 const IMARK='<svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg><span>inninglog</span>';
-const INTRO_SEC=4.5;let introT0=0,introRaf=0,introEnd=null;
+// 소개는 계속 반복돼요. 분석 진행률은 소개 한 바퀴(약 43초)에 맞춰 올라가고, 둘 다 끝나면 '분석이 끝났어요'가 나와요 (자동으로 넘어가지 않아요)
+const INTRO_SEC=3.6,INTRO_TOT=INTRO.length*INTRO_SEC*1000;
+let introT0=0,introRaf=0,realP=0,realT='',runState=null,runRec=null;
+function introStop(){cancelAnimationFrame(introRaf);introRaf=0}
 function introStart(){const S=$('iwS');S.innerHTML=INTRO.map(([k,h],i)=>'<div>'+(i&&i<INTRO.length-1?'<span class="iml" aria-hidden="true">'+IMARK+'</span>':'')+(k?'<span class="k">'+k+'</span>':'')+h+'</div>').join('');
-  $('iwDone').hidden=true;introT0=performance.now();let last=-1;const N=INTRO.length,tot=N*INTRO_SEC*1000;
-  const tick=()=>{const el=performance.now()-introT0,i=Math.min(N-1,Math.floor(el/(INTRO_SEC*1000)));
-    if(i!==last){[...S.children].forEach((d,j)=>d.classList.toggle('on',j===i));$('iwN').textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');last=i}
-    $('iwB').style.transform='scaleX('+Math.min(1,el/tot)+')';
-    if(el>=tot){introFinish();return}introRaf=requestAnimationFrame(tick)};
-  cancelAnimationFrame(introRaf);introRaf=requestAnimationFrame(tick)}
-function introFinish(){cancelAnimationFrame(introRaf);if(introEnd){const f=introEnd;introEnd=null;f()}}
-// 분석이 먼저 끝나면 소개가 끝날 때까지 기다려요 (바로 보기 버튼으로 건너뛸 수 있어요)
-function introGate(){const left=INTRO.length*INTRO_SEC*1000-(performance.now()-introT0);if(left<=0)return Promise.resolve();
-  $('iwDone').hidden=false;prog(1,'분석 완료');return new Promise(r=>{introEnd=r})}
-$('iwGo').addEventListener('click',introFinish);
+  $('iwDone').hidden=true;introT0=performance.now();let last=-1;const N=INTRO.length;
+  const tick=()=>{const el=performance.now()-introT0,lap=el%INTRO_TOT,i=Math.floor(lap/(INTRO_SEC*1000))%N;
+    if(i!==last){[...S.children].forEach((d,j)=>d.classList.toggle('on',j===i));$('iwN').textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');last=i;
+      const sv=S.children[i].querySelector('.sx-fd');if(sv&&window.sxFly)window.sxFly(sv,1.25)}
+    $('iwB').style.transform='scaleX('+Math.min(1,lap/INTRO_TOT)+')';
+    // 진행률: 실제 분석과 소개 시간 중 느린 쪽에 맞춰요
+    if(runState==='run'){const tp=Math.min(1,el/INTRO_TOT),p=Math.min(realP,tp);
+      if(realP>=1&&tp>=1)runFinish();else progShow(Math.min(p,.99),realP>tp?(p<.35?'관절 찾는 중':p<.8?'자세 계산 중':'결과 정리 중'):realT)}
+    introRaf=requestAnimationFrame(tick)};
+  introStop();introRaf=requestAnimationFrame(tick)}
+function runFinish(){runState='done';$('runH').innerHTML='스윙 측정이<br><em>끝났어요</em>';progShow(1,'분석 완료');$('runMsg').textContent='결과를 확인해 보세요. 아래 이닝로그 소개는 계속 볼 수 있어요.';$('iwDone').hidden=false}
+function newSwing(){introStop();runState=null;runRec=null;$('err').hidden=true;show('start');goStart(4)}
+$('iwGo').addEventListener('click',()=>{if(runRec)openResult(runRec)});
+$('iwNew').addEventListener('click',newSwing);
 async function run(file){
-  $('err').hidden=true;show('run');prog(0,'영상 여는 중');introStart();
+  $('err').hidden=true;runState='run';runRec=null;realP=0;$('runH').innerHTML='스윙을<br><em>측정하는 중이에요</em>';realT='영상 여는 중';progShow(0,realT);show('run');introStart();
   const v=$('vid'),or=await openVid(v,URL.createObjectURL(file));
   if(!or.ok)return fail(openMsg(or));
   const maxD=MAXD*(slow!==1?3:1);
@@ -750,7 +768,7 @@ async function run(file){
       prevHip=hipOf(r.landmarks[best])}
     if(best>=0){const L=r.landmarks[best],Wl=r.worldLandmarks[best];F.push({img:L.map(p=>[p.x*W,p.y*H]),vis:L.map(p=>p.visibility??1),w:Wl.map(p=>[p.x,p.y,p.z])})}else F.push(null);
     ctx.clearRect(0,0,W,H);if(F[i])drawSkel(ctx,F[i].img,W/1080);
-    prog((i+1)/n,'관절 찾는 중 '+(i+1)+' / '+n)}
+    prog((i+1)/n*.95,'관절 찾는 중 '+(i+1)+' / '+n)}
   $('runMsg').textContent='16가지 자세를 계산하고 있어요.';
   // 슬로모션은 배속을 자동으로 골라요: 손이 빠르게 움직인 구간이 일반 영상(약 3.5장)보다 몇 배 긴지로 1/2 · 1/4 · 1/8 중 선택
   let res,useSlow=slow||1;
@@ -764,7 +782,7 @@ async function run(file){
   const rec={id:Date.now(),at:Date.now(),slow:useSlow,res:{m:res.m,lead:res.lead,poses:res.poses,headPlant:res.headPlant,seqT:res.seqT,swing:res.swing,rot:res.rot,ix:{si:res.si,pl:res.pl,ci:res.ci,fi:res.fi,keys:res.keys}},frames};
   const list=load();list.unshift(rec);list.length=Math.min(list.length,MAXSAVE);save(list);
   try{await putMedia(rec.id,{file,W,H,lm:F.map(f=>f?f.img.map(p=>[Math.round(p[0]),Math.round(p[1])]):null)})}catch(e){console.warn(e)}
-  await introGate();openResult(rec)}
+  runRec=rec;prog(1,'분석 완료')}
 
 /* ---------- 그리기 ---------- */
 function drawSkel(c,p,s,col,noDots){c.lineCap='round';c.lineJoin='round';c.lineWidth=Math.max(1.2,7*s);c.strokeStyle=col||'#9BE564';
@@ -1105,7 +1123,7 @@ let vidUrl=null,vidFile=null;
 async function renderVid(sel){const l=load(),ids=await mediaIds(),ok=l.filter(r=>ids.includes(r.id)&&r.res.ix);
   const box=$('vidBody');
   if(!ok.length){box.innerHTML='<div class="empty">영상을 만들 수 있는 분석이 없어요.<br>원본 영상은 이 기기에 최근 '+MKEEP+'개까지만 보관돼요.<br>스윙을 새로 분석하면 바로 만들 수 있어요.</div><button class="btn" type="button" id="vidGo">스윙 분석하러 가기</button>';
-    $('vidGo').addEventListener('click',()=>show('start'));return}
+    $('vidGo').addEventListener('click',newSwing);return}
   const pick=sel||((cur&&ok.find(r=>r.id===cur.id))||ok[0]).id;
   box.innerHTML='<label>어떤 분석으로 만들까요?<select id="vidSel">'+ok.map(r=>'<option value="'+r.id+'"'+(r.id==pick?' selected':'')+'>'+fmt(r.at)+' 분석</option>').join('')+'</select></label>'+
     '<button class="btn" type="button" id="vidMake">영상 만들기</button>'+
@@ -1149,7 +1167,7 @@ function renderHist(){const l=load();
 const SCENES=[['setup','준비'],['plant','앞발 착지'],['contact','임팩트'],['finish','피니시']];
 let anim=0;
 function renderCmp(bid,aid){const l=load();cancelAnimationFrame(anim);
-  if(l.length<2){$('cmpBody').innerHTML='<div class="empty">비교하려면 분석이 2개 이상 필요해요.<br>연습 전에 한 번, 연습 후에 한 번 찍어 보세요.</div><button class="btn" type="button" id="cmpGo">스윙 분석하러 가기</button>';$('cmpGo').addEventListener('click',()=>show('start'));return}
+  if(l.length<2){$('cmpBody').innerHTML='<div class="empty">비교하려면 분석이 2개 이상 필요해요.<br>연습 전에 한 번, 연습 후에 한 번 찍어 보세요.</div><button class="btn" type="button" id="cmpGo">스윙 분석하러 가기</button>';$('cmpGo').addEventListener('click',newSwing);return}
   aid=aid||l[0].id;bid=bid||l.find(r=>r.id!=aid).id;
   const opts=sel=>l.map(r=>'<option value="'+r.id+'"'+(r.id==sel?' selected':'')+'>'+fmt(r.at)+'</option>').join('');
   const B=l.find(r=>r.id==bid),A=l.find(r=>r.id==aid);
@@ -1173,7 +1191,7 @@ function renderCmp(bid,aid){const l=load();cancelAnimationFrame(anim);
   h+='</div><p class="fine">주황 막대가 연습 전, 파란 막대가 연습 후예요. 초록 칸 안으로 들어올수록 좋아요. 같은 장소, 같은 각도로 찍어야 정확하게 비교할 수 있어요.</p>'+
     '<div class="cmpGo"><button class="btn ghost" type="button" data-to="hist">내 기록 보기</button><button class="btn lemon" type="button" data-to="start">새 스윙 분석하기</button></div>';
   $('cmpBody').innerHTML=h;bindSel();
-  $('cmpBody').querySelectorAll('.cmpGo [data-to]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.to;if(g==='hist')renderHist();show(g)}));
+  $('cmpBody').querySelectorAll('.cmpGo [data-to]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.to;if(g==='start')return newSwing();if(g==='hist')renderHist();show(g)}));
   let scene='contact';
   const draw=()=>paint($('cvM'),A.frames[scene],A.res.poses[scene],{ghost:B.res.poses[scene]});
   draw();

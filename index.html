@@ -2732,5 +2732,12 @@ draw();if(document.fonts)document.fonts.ready.then(draw);window.addEventListener
 })();
 </script>
 
+<script src="app/sxfly.js"></script>
+<script>
+/* 타구 방향 패널: 화면에 들어오면 홈에서 공이 날아가요 */
+(function(){var pnl=document.getElementById('f-spray');if(!pnl||!window.sxFly)return;var svg=pnl.querySelector('.sx-fd'),done=false;
+function chk(){if(!done&&pnl.classList.contains('in')){done=true;sxFly(svg)}}
+new MutationObserver(chk).observe(pnl,{attributes:true,attributeFilter:['class']});chk()})();
+</script>
 </body>
 </html>
