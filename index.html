@@ -444,6 +444,10 @@ a{color:inherit}
 .hm-strip div:first-child{border-left:0}
 .hm-strip b{display:block;font:800 19px/1 var(--en);letter-spacing:-.02em}
 .hm-strip b small{font-size:11px;color:#A3A3A3;margin:0 2px}
+.hm-shot{position:relative;flex:1;min-height:clamp(200px,28vw,420px);background:#0B0B0B;overflow:hidden}
+.hm-shot img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.04);opacity:.4;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity .9s}
+.pnl.in .hm-shot img{transform:none;opacity:1}
+@media (max-width:900px){.hm-shot{min-height:0}.hm-shot img{position:static;height:auto}}
 .hm-strip span{display:block;margin-top:5px;font:600 10.5px var(--kr);color:#A3A3A3}
 
 
@@ -1242,7 +1246,7 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){.cc,.cc .ccw{transition:none;animation:none}.cc{opacity:1;transform:translate(-50%,-50%) rotate(var(--r))}}
 @media (max-width:1100px){.ggrid{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.hm-word{font-size:12.5vw}.hm-nav span:not(.hm-logo){display:none}.hm-strip{grid-template-columns:1fr 1fr}.hm-strip div:nth-child(3){border-left:0}.hm-hero{min-height:260px}}
-@media (prefers-reduced-motion:reduce){.hm-word span{transition:none;transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hm-word span{transition:none;transform:none;opacity:1}.hm-shot img{transition:none;transform:none;opacity:1}}
 
 
 .vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1B3A4A,#161616 60%),#161616;display:grid;place-items:center;margin-bottom:12px}
@@ -1919,17 +1923,10 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 <div class="stk">
 <article class="pnl" id="f-home" style="--i:0">
 <div class="l"><div class="top"><span>01</span></div>
-<p class="w" lang="en">Home</p><h3>프로 구단 못지않은 웹 디자인</h3><p class="d">링크를 열면 가장 먼저 영문 팀명이 크게 뜨는 첫 화면. 팀 컬러와 엠블럼으로, 프로 구단 홈페이지 같은 첫인상을 만들어요.</p><ul><li>영문 팀명 첫 화면</li><li>팀 컬러 · 엠블럼</li><li>시즌 성적 · 최근 경기</li></ul></div>
+<p class="w" lang="en">Home</p><h3>프로 구단 못지않은 웹 디자인</h3><p class="d">링크를 열면 가장 먼저 영문 팀명이 크게 뜨는 첫 화면. 팀 컬러와 엠블럼으로, 프로 구단 홈페이지 같은 첫인상을 만들어요.</p><ul><li>영문 팀명 첫 화면</li><li>팀 컬러 · 엠블럼</li><li>시즌 성적 · 통산 기록</li></ul></div>
 <div class="r hm" aria-hidden="true">
-<div class="hm-bar"><i></i><i></i><i></i><span>bluewhales.inninglog.kr</span></div>
-<div class="hm-hero">
-<nav class="hm-nav"><span class="hm-logo"><svg viewBox="0 0 40 40" width="22" height="22"><circle cx="20" cy="20" r="19" fill="#0E2A47" stroke="#7FD4FF" stroke-width="1.5"/><path d="M20 27c-1-5-2-8-7-11 4 0 6 2 7 4 1-2 3-4 7-4-5 3-6 6-7 11z" fill="#7FD4FF"/></svg>BW</span><span>PLAYERS</span><span>RECORDS</span><span>GAMES</span><span>HISTORY</span></nav>
-<span class="hm-est">EST. 2024 — SEOUL · SATURDAY LEAGUE</span>
-<div class="hm-word"><span>BLUE</span><span class="o">WHALES</span></div>
-<svg class="hm-tail" viewBox="0 0 200 120"><path d="M100 118c-6-34-14-56-60-84 30 2 48 14 60 34 12-20 30-32 60-34-46 28-54 50-60 84z" fill="none" stroke="#7FD4FF" stroke-width="2"/></svg>
-<span class="hm-num">26</span>
-</div>
-<div class="hm-strip"><div><b>19<small>W</small> 9<small>L</small></b><span>2026 시즌</span></div><div><b>471</b><span>팀 안타</span></div><div><b class="lime">W 8:7</b><span>최근 · vs 그린샤크</span></div><div><b>05.24</b><span>다음 경기</span></div></div>
+<div class="hm-bar"><i></i><i></i><i></i><span>inninglog.co.kr/redfoxes</span></div>
+<div class="hm-shot"><img src="rf-home.webp" width="1600" height="789" alt="" loading="lazy" decoding="async"></div>
 </div>
 </article>
 <article class="pnl" id="f-players" style="--i:1">
