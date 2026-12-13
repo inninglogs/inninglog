@@ -56,6 +56,9 @@ export async function makeVideo(opt) {
   const cfg = await pickCodec(); if (!cfg) throw new Error('codec');
   await Promise.all(['800 40px ' + KR, '800 40px Archivo', '700 40px "Chakra Petch"'].map(f => document.fonts.load(f).catch(() => null)));
   const cv = document.createElement('canvas'); cv.width = OW; cv.height = OH; const c = cv.getContext('2d');
+  // 레드폭스 샘플 홈페이지 화면 (못 불러오면 이 장면은 건너뛰어요)
+  const RF = (await Promise.all(['rf-1.jpg', 'rf-3.jpg'].map(n => fetch(new URL('./img/' + n, import.meta.url)).then(r => r.ok ? r.blob() : null).then(b => b && createImageBitmap(b)).catch(() => null)))).filter(Boolean);
+  const RFN = RF.length === 2 ? 120 : 0;
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
   { const ok = await new Promise(res => { let fin = false; const E = ['loadedmetadata', 'loadeddata', 'canplay', 'error'];
     const done = x => { if (fin) return; fin = true; clearTimeout(t); E.forEach(e => v.removeEventListener(e, h)); try { v.pause(); } catch (e) {} res(x); };
@@ -160,7 +163,7 @@ export async function makeVideo(opt) {
   let fno = 0;
   // 영상 길이를 약 1분 20초(80초)에 맞춰요: 멈춤 화면 길이를 늘리거나 줄여서 맞춰요
   const TARGET = 80 * FPS, pauseBase = opt.items.reduce((t, it) => t + (it.c === 'ok' ? 66 : 90), 0);
-  const fixedLen = 60 + Math.ceil(n / Math.max(1, Math.ceil(n / 600))) * Math.max(1, Math.ceil(n / 600)) + 15 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + 210 + 180 + ((opt.fixes || []).length ? 210 : 0) + 90;
+  const fixedLen = 60 + Math.ceil(n / Math.max(1, Math.ceil(n / 600))) * Math.max(1, Math.ceil(n / 600)) + 15 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + 210 + 180 + ((opt.fixes || []).length ? 210 : 0) + RFN + 90;
   const PS = Math.min(2, Math.max(0.6, (TARGET - fixedLen) / pauseBase));
   const pauseLen = it => Math.round((it.c === 'ok' ? 66 : 90) * PS);
   const total = fixedLen + opt.items.reduce((t, it) => t + pauseLen(it), 0);
@@ -362,6 +365,26 @@ export async function makeVideo(opt) {
       c.fillStyle = GR; c.font = '800 30px ' + KR; wrap(c, list.map((e, i) => (i + 1) + '. ' + e.d[0] + ' ' + mins + '분').join(' → '), 920).slice(0, 2).forEach((l, i) => c.fillText(l, 80, y + 112 + i * 42));
       c.globalAlpha = 1; await emit();
     }
+  }
+
+  // 6-2) 우리 팀 홈페이지 샘플: 레드폭스 화면 두 장
+  for (let f = 0; f < RFN; f++) {
+    c.fillStyle = BG; c.fillRect(0, 0, OW, OH);
+    const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3), a1 = ease(f / 16);
+    c.globalAlpha = a1; c.textAlign = 'center';
+    c.fillStyle = SUB; c.font = '700 40px ' + KR; c.fillText('방금 측정한 내 기록,', OW / 2, 250);
+    c.fillStyle = TX; c.font = '800 60px ' + KR; c.fillText('우리 팀 홈페이지에선', OW / 2, 340); c.fillText('이렇게 쌓여요', OW / 2, 420);
+    const pw = 430, ph = Math.round(pw * 933 / 520);
+    [[90, 0, '팀 메인'], [560, 10, '선수 개인 페이지']].forEach(([x, d, cap], i) => {
+      const e = ease((f - 8 - d) / 20), y = 520 + 80 * (1 - e);
+      c.globalAlpha = e; c.fillStyle = '#2A2A28'; rr(c, x - 8, y - 8, pw + 16, ph + 16, 44); c.fill();
+      c.save(); rr(c, x, y, pw, ph, 36); c.clip(); c.drawImage(RF[i], x, y, pw, ph); c.restore();
+      c.fillStyle = TX; c.font = '800 34px ' + KR; c.fillText(cap, x + pw / 2, y + ph + 64);
+    });
+    c.globalAlpha = ease((f - 30) / 16);
+    c.fillStyle = '#FF8A6B'; c.font = '800 40px ' + KR; c.fillText('레드폭스 샘플 홈페이지', OW / 2, 1640);
+    c.fillStyle = GR; c.font = '700 40px ' + BR; c.fillText('inninglog.co.kr/redfoxes', OW / 2, 1710);
+    c.textAlign = 'left'; c.globalAlpha = 1; await emit();
   }
 
   // 7) 맺음말: 이닝로그 로고 + SWING by inninglog + 주소
