@@ -84,9 +84,12 @@ export function analyze(F0, W, H, opt = {}) {
     : { a: 28, k: 26, h: 24, s: 12, e: 14, w: 16, ba: 27, bk: 25, bh: 23, bs: 11, be: 13, bw: 15, bheel: 29, btoe: 31 };
 
   // ---- 앞발 착지 ----
-  const asp = [0]; for (let k = 1; k < n; k++) asp.push(dist(pt(L.a, k), pt(L.a, k - 1)) / DT / T0);
-  let pl = si; for (let k = ci; k > sEnd; k--) { if (asp[k] > 0.6) { pl = Math.min(ci - 1, k + 1); break; } }
-  if (pl > ci - 1) pl = ci - 1;
+  // 착지 = 앞발목이 임팩트 때 자리에 들어와서 계속 머무르기 시작한 첫 장면
+  // (예전처럼 '움직이는 속도'로 보면, 딛고 있는 발의 작은 흔들림도 움직임으로 잡혀서 착지가 임팩트 직전으로 밀렸어요)
+  const ank3 = k => { const a = pt(L.a, clampK(k - 1)), b = pt(L.a, k), c = pt(L.a, clampK(k + 1)); return [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3]; };
+  const aEnd = ank3(ci), near = k => dist(ank3(k), aEnd) < T0 * 0.08;
+  let pl = ci - 1; while (pl - 1 > sEnd && near(pl - 1)) pl--;
+  pl = Math.max(sEnd + 1, Math.min(ci - 1, pl));
 
   // ---- 체중 (0 = 뒷발, 100 = 앞발) ----
   const frac = (k, r) => { const b = pt(L.ba, r)[0], f = pt(L.a, r)[0], hc = mid(pt(23, k), pt(24, k))[0]; return (hc - b) / (f - b) * 100; };

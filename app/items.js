@@ -80,7 +80,7 @@ export const ITEMS = [
     frame: 'plant', hl: L => [[L.bs, L.be, L.bw]], basis: '범위는 코칭 참고값',
     how: '앞발을 디딜 때 뒷팔의 팔꿈치 각도를 측정했어요. 180°가 쭉 편 팔이에요.',
     why: '뒷팔꿈치가 알맞게 굽어 있어야 손이 몸 가까이에서 짧고 빠르게 나와요.',
-    tip: (m) => m.c === 'ok' ? '뒷팔꿈치가 알맞게 굽어 있어 손이 짧게 나올 준비가 됐어요.' : m.v < 70 ? '뒷팔꿈치를 많이 접었어요. 손이 몸에 갇혀 스윙이 막힐 수 있어요.' : '뒷팔이 많이 펴져 있어요. 배트가 크게 돌아 나와 늦어지기 쉬워요.',
+    tip: (m) => ((m.raw || m.c) === 'ok' ? '뒷팔꿈치가 알맞게 굽어 있는 것 같아요.' : m.v < 70 ? '뒷팔꿈치를 많이 접은 것 같아요. 손이 몸에 갇혀 스윙이 막힐 수 있어요.' : '뒷팔이 많이 펴져 있는 것 같아요. 배트가 크게 돌아 나와 늦어지기 쉬워요.') + (m.rf ? ' 옆에서 찍으면 뒷팔이 몸에 가려서 정확히 재기 어려워요. 참고로만 봐 주세요.' : ''),
     drill: ['뒷팔꿈치 붙여 빈 스윙', '수건을 뒷겨드랑이에 끼우고 떨어뜨리지 않게 빈 스윙 · 3세트 × 10번'],
     drill2: ['벽 앞 빈 스윙', '벽에서 배트 길이만큼 떨어져 뒷팔꿈치를 몸 쪽으로 붙여 스윙 · 3세트 × 10번'],
   },
@@ -196,7 +196,7 @@ export function seqBad(ord, thr = 1 / 30) {
   return (ord || []).map((e, i, a) => e.k in R && a.slice(i + 1).some(f => f.k in R && R[f.k] < R[e.k] && f.t - e.t > thr + 1e-9));
 }
 // 폰 영상으로는 흔들림이 커서 '참고'로만 보여 주고 총점에서 빼는 항목 (몸이 도는 각도 · 시간 차이)
-export const REF_KEYS = ['shoulder', 'xfactor', 'seq'];
+export const REF_KEYS = ['shoulder', 'xfactor', 'elbow', 'seq'];
 export function refMark(m) { if (!m) return m; REF_KEYS.forEach(k => { const x = m[k]; if (x && !x.rf) { if (x.raw == null) x.raw = x.c; x.c = 'ref'; x.rf = 1; } }); return m; }
 const REF_TAIL = ' 폰 영상으로는 정확히 재기 어려워서 참고로만 봐 주세요.';
 // 참고 항목은 원래 판정으로 점수를 매기되, 총점에는 보통 항목의 30%만 반영해요
