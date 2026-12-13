@@ -617,6 +617,13 @@ async function getLandmarker(){if(landmarker){try{landmarker.close()}catch(e){}l
   try{landmarker=await PoseLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){landmarker=await PoseLandmarker.createFromOptions(fs,opt('CPU'))}
   return landmarker}
 const once=(el,ev,ms)=>new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;el.removeEventListener(ev,f);r(true)}};el.addEventListener(ev,f);if(ms)setTimeout(()=>{if(!done){done=true;el.removeEventListener(ev,f);r(false)}},ms)});
+// 영상 위치를 옮긴 뒤, 그 위치의 화면이 실제로 그려질 때까지 기다려요 (폰에서 이전 화면을 읽는 문제 방지)
+const seekFrame=(v,t,ms=3000)=>new Promise(res=>{const rv=!!v.requestVideoFrameCallback;let sk=false,fr=!rv,done=false,T2=null;
+  const fin=ok=>{if(done)return;done=true;v.removeEventListener('seeked',os);clearTimeout(T);clearTimeout(T2);(window.__SF=window.__SF||{n:0,late:0,to:0}).n++;res(ok)};
+  const chk=()=>{if(sk&&fr)fin(true)};
+  const os=()=>{sk=true;if(!fr)T2=setTimeout(()=>{window.__SF&&window.__SF.late++;fr=true;chk()},400);chk()};
+  if(rv)v.requestVideoFrameCallback(()=>{fr=true;chk()});
+  v.addEventListener('seeked',os);const T=setTimeout(()=>{window.__SF&&window.__SF.to++;fin(false)},ms);v.currentTime=t});
 // 아이폰 사파리는 재생을 한 번 시작해야 영상 내용을 읽어요. 그래서 열 때 잠깐 재생했다가 멈춰요.
 const openVid=(v,src,ms=20000)=>new Promise(res=>{v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
   const E=['loadedmetadata','loadeddata','canplay','error'];let fin=false,t=null;
@@ -643,7 +650,7 @@ async function run(file){
   $('runMsg').textContent='영상 속 관절 위치를 한 장씩 찾고 있어요.';
   const n=Math.max(1,Math.floor(v.duration*SAMPLE_FPS)),F=[];let prevHip=null;tsBase=0;
   for(let i=0;i<n;i++){
-    v.currentTime=(i+.5)/SAMPLE_FPS;await once(v,'seeked',3000);
+    await seekFrame(v,(i+.5)/SAMPLE_FPS);
     const r=lmk.detectForVideo(v,tsBase+Math.round((i+1)*1000/SAMPLE_FPS));let best=-1;
     if(r.landmarks&&r.landmarks.length){const hipOf=L=>[(L[23].x+L[24].x)/2,(L[23].y+L[24].y)/2];
       if(prevHip){let d=1e9;r.landmarks.forEach((L,j)=>{const h=hipOf(L),dd=Math.hypot(h[0]-prevHip[0],h[1]-prevHip[1]);if(dd<d){d=dd;best=j}})}
@@ -660,8 +667,8 @@ async function run(file){
   res=tryA(useSlow);
   if(res.error)return fail(res.error);
   const frames={};
-  for(const [k,fi] of Object.entries(res.keys)){v.currentTime=(fi+.5)/SAMPLE_FPS;await once(v,'seeked',3000);frames[k]=cropFrame(v,res.poses[k],W,H)}
-  v.currentTime=(res.keys.contact+.5)/SAMPLE_FPS;await once(v,'seeked',3000);frames.wide=wideFrame(v,W,H);
+  for(const [k,fi] of Object.entries(res.keys)){await seekFrame(v,(fi+.5)/SAMPLE_FPS);frames[k]=cropFrame(v,res.poses[k],W,H)}
+  await seekFrame(v,(res.keys.contact+.5)/SAMPLE_FPS);frames.wide=wideFrame(v,W,H);
   const rec={id:Date.now(),at:Date.now(),slow:useSlow,res:{m:res.m,lead:res.lead,poses:res.poses,headPlant:res.headPlant,seqT:res.seqT,swing:res.swing,rot:res.rot,ix:{si:res.si,pl:res.pl,ci:res.ci,fi:res.fi,keys:res.keys}},frames};
   const list=load();list.unshift(rec);list.length=Math.min(list.length,MAXSAVE);save(list);
   try{await putMedia(rec.id,{file,W,H,lm:F.map(f=>f?f.img.map(p=>[Math.round(p[0]),Math.round(p[1])]):null)})}catch(e){console.warn(e)}
@@ -929,7 +936,7 @@ function deckHTML(rec){const m=rec.res.m,cnt=counts(m),FL=flowData(rec),N=ITEMS.
   return s}
 async function hiFrames(rec){const md=await getMedia(rec.id),K=rec.res.ix&&rec.res.ix.keys;if(!md||!md.file||!K)return{};
   const v=document.createElement('video'),u=URL.createObjectURL(md.file),out={};
-  try{if(!(await openVid(v,u,10000)).ok)return out;for(const k of Object.keys(rec.res.poses)){if(K[k]==null)continue;v.currentTime=(K[k]+.5)/SAMPLE_FPS;await once(v,'seeked',3000);
+  try{if(!(await openVid(v,u,10000)).ok)return out;for(const k of Object.keys(rec.res.poses)){if(K[k]==null)continue;await seekFrame(v,(K[k]+.5)/SAMPLE_FPS);
     out[k]=cropFrame(v,rec.res.poses[k],md.W||v.videoWidth,md.H||v.videoHeight,{pad:1.9,max:1080,q:.86})}}catch(e){console.warn(e)}finally{URL.revokeObjectURL(u)}return out}
 async function buildDeck(box){box.innerHTML=deckHTML(cur);const FL=flowData(cur),R={...cur,frames:{...cur.frames,...await hiFrames(cur)}};
   await Promise.all([...box.querySelectorAll('canvas[data-k]')].map(cv=>{const k=cv.dataset.k;

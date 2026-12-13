@@ -63,7 +63,13 @@ export async function makeVideo(opt) {
     E.forEach(e => v.addEventListener(e, h)); const t = setTimeout(() => done(!!(v.videoWidth && v.readyState >= 2)), 20000); v.src = URL.createObjectURL(opt.file); v.load(); });
     if (!ok) throw new Error('video'); }
   const { lm, ix, sfps } = opt, n = lm.length;
-  const seek = async k => { v.currentTime = Math.min(v.duration - 0.01, (k + 0.5) / sfps); await once(v, 'seeked', 3000); };
+  // 위치를 옮긴 뒤 그 화면이 실제로 그려질 때까지 기다려요
+  const seek = k => new Promise(res => { const rv = !!v.requestVideoFrameCallback; let sk = false, fr = !rv, done = false, T2 = null;
+    const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', os); clearTimeout(T); clearTimeout(T2); res(); };
+    const chk = () => { if (sk && fr) fin(); };
+    const os = () => { sk = true; if (!fr) T2 = setTimeout(() => { fr = true; chk(); }, 400); chk(); };
+    if (rv) v.requestVideoFrameCallback(() => { fr = true; chk(); });
+    v.addEventListener('seeked', os); const T = setTimeout(fin, 3000); v.currentTime = Math.min(v.duration - 0.01, (k + 0.5) / sfps); });
 
   // 영상 구간 · 자르기 상자
   let st = Math.max(0, Math.min(ix.keys.setup, ix.keys.load - Math.round(1.2 * sfps * opt.slow))); const en = Math.min(n - 1, ix.fi);
