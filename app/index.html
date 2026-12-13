@@ -238,23 +238,40 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .nav button{border:0;background:transparent;border-radius:12px;padding:8px 4px;font-weight:800;font-size:13px;color:var(--mute);cursor:pointer;display:grid;justify-items:center;gap:3px}
 .nav button svg{width:22px;height:22px}
-.rfw{margin-top:18px;padding:18px;border-radius:20px;background:#1A0F0D;border:1px solid #FF5A3D33}
-.rft{display:grid;gap:4px}
-.rft span{font-size:13px;font-weight:700;color:#FF8A6B}
-.rft b{font-size:20px;font-weight:800;color:var(--ink)}
-.rft small{font-size:13px;font-weight:600;color:var(--sub)}
-.rfs{display:grid;margin-top:14px}
-.rfs figure{grid-area:1/1;margin:0;opacity:0;animation:rfx 20s infinite}
-.rfs figure:nth-child(2),.rfs figure:nth-child(2) img{animation-delay:4s}.rfs figure:nth-child(3),.rfs figure:nth-child(3) img{animation-delay:8s}.rfs figure:nth-child(4),.rfs figure:nth-child(4) img{animation-delay:12s}.rfs figure:nth-child(5),.rfs figure:nth-child(5) img{animation-delay:16s}
-.rfi{aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:1px solid #FFFFFF22;background:#000}
-.rfi img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transform-origin:30% 20%;animation:rfz 20s infinite}
-.rfs figcaption{display:grid;gap:2px;margin-top:12px}
-.rfs figcaption b{font-size:18px;font-weight:800;color:var(--ink)}
-.rfs figcaption span{font-size:14px;font-weight:600;color:var(--sub)}
-@keyframes rfx{0%{opacity:0}3%{opacity:1}20%{opacity:1}23%{opacity:0}100%{opacity:0}}
-@keyframes rfz{0%{transform:scale(1)}23%{transform:scale(1.08)}100%{transform:scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.rfs figure,.rfi img{animation:none}.rfs figure:first-child{opacity:1}}
-.rfn{margin:12px 0 0;font-size:13px;color:var(--sub);text-align:center;font-weight:600}
+.stage.sm{margin-top:14px}
+.stage.sm video{height:200px;object-fit:contain}.stage.sm canvas{object-fit:contain}
+.iw{margin-top:16px;padding:18px 18px 14px;border-radius:20px;background:#121212;border:1px solid #FFFFFF1A}
+.iwh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--sub)}
+.iwh b{font-family:Archivo,sans-serif;color:var(--ink)}
+.iwb{height:3px;border-radius:9px;background:#FFFFFF1A;margin-top:10px;overflow:hidden}
+.iwb i{display:block;height:100%;background:var(--lemon);transform-origin:left;transform:scaleX(0)}
+.isc{position:relative;min-height:400px;margin-top:16px}
+.isc>div{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.isc>div.on{opacity:1;transform:none}
+.isc .k{font-size:13px;font-weight:800;color:var(--lemon)}
+.isc h3{margin:0;font-size:26px;line-height:1.3;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.isc h3 em{font-style:normal;color:var(--lemon)}
+.isc p{margin:0;font-size:15px;line-height:1.55;color:var(--sub);font-weight:600}
+.isc .shot{margin-top:6px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:1px solid #FFFFFF22;background:#000}
+.isc .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transform-origin:30% 20%}
+.isc>div.on .shot img{animation:rfz 5s linear forwards}
+@keyframes rfz{from{transform:scale(1)}to{transform:scale(1.08)}}
+.isc .q{display:grid;gap:8px;margin-top:6px}
+.isc .q span{padding:14px 16px;border-radius:14px;background:#1E1E1E;font-size:16px;font-weight:800;color:var(--ink)}
+.isc .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.isc .chips span{padding:8px 12px;border-radius:99px;background:#1E1E1E;font-family:Archivo,sans-serif;font-size:14px;font-weight:700;color:var(--ink)}
+.isc .logo{font-family:"Chakra Petch",Archivo,sans-serif;font-size:44px;font-weight:700;color:var(--ink)}
+.isc .price{display:grid;gap:4px;margin-top:6px;padding:16px;border-radius:14px;background:#1E1E1E}
+.isc .price b{font-family:Archivo,sans-serif;font-size:34px;color:var(--ink)}
+.isc .price small{font-size:13px;color:var(--sub);font-weight:600}
+.isc .cta{display:grid;gap:8px;margin-top:6px}
+.isc .cta a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:#1E1E1E;color:var(--ink);font-weight:800;text-decoration:none}
+.isc .cta a.y{background:#FEE500;color:#191919}
+.iwdone{display:grid;gap:4px;margin-top:12px;padding:14px 16px;border-radius:14px;background:#16210F;border:1px solid #9BE56555}
+.iwdone b{color:var(--lemon);font-size:16px}.iwdone span{font-size:13px;color:var(--sub);font-weight:600}
+.iwdone .btn{margin-top:8px}
+.iwf{margin:10px 0 0;font-size:12px;color:var(--mute);text-align:center}
+@media (prefers-reduced-motion:reduce){.isc>div{transition:none;transform:none}.isc>div.on .shot img{animation:none}}
 .cmpGo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .nav button[aria-current=page]{color:var(--dk);background:var(--lemon)}
 
@@ -544,19 +561,16 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <section id="v-run" hidden>
 <h1>스윙을<br><em>측정하는 중이에요</em></h1>
 <p class="lead" id="runMsg">분석 도구를 준비하고 있어요.</p>
-<div class="stage"><video id="vid" playsinline muted preload="auto"></video><canvas id="ov"></canvas></div>
 <div class="prog"><div class="h"><span id="progT">준비 중</span><b id="progN">0%</b></div><div class="bar"><i id="progB"></i></div></div>
-<div class="rfw">
-<div class="rft"><span>분석하는 동안 구경해 보세요</span><b>우리 팀 전용 홈페이지 샘플</b><small>레드폭스 · 리그가 바뀌어도 이어지는 팀 기록</small></div>
-<div class="rfs" aria-hidden="true">
-<figure><div class="rfi"><img src="img/rfd-1.jpg" alt="" loading="lazy"></div><figcaption><b>우리 팀만의 홈페이지</b><span>팀 이름 · 로고 · 창단부터 지금까지</span></figcaption></figure>
-<figure><div class="rfi"><img src="img/rfd-2.jpg" alt="" loading="lazy"></div><figcaption><b>선수 기록실</b><span>시즌별 · 리그별 · 통산 기록을 한 화면에</span></figcaption></figure>
-<figure><div class="rfi"><img src="img/rfd-3.jpg" alt="" loading="lazy"></div><figcaption><b>선수마다 개인 페이지</b><span>리그가 바뀌어도 기록이 이어져요</span></figcaption></figure>
-<figure><div class="rfi"><img src="img/rfd-4.jpg" alt="" loading="lazy"></div><figcaption><b>팀 내 순위</b><span>기록을 올리면 순위가 바로 바뀌어요</span></figcaption></figure>
-<figure><div class="rfi"><img src="img/rfd-5.jpg" alt="" loading="lazy"></div><figcaption><b>경기 기록</b><span>이닝별 점수부터 경기 MVP까지</span></figcaption></figure>
+<div class="iw" id="intro">
+<div class="iwh"><span>분석하는 동안 · 이닝로그 소개</span><b id="iwN">01 / 10</b></div>
+<div class="iwb"><i id="iwB"></i></div>
+<div class="isc" id="iwS"></div>
+<div class="iwdone" id="iwDone" hidden><b>분석이 끝났어요</b><span>소개가 끝나면 결과로 넘어가요</span><button class="btn lemon" type="button" id="iwGo">결과 바로 보기</button></div>
+<p class="iwf">화면 속 팀은 샘플 팀 '레드폭스'(가상 팀)예요.</p>
 </div>
-<p class="rfn">분석이 끝나면 '우리 팀 홈페이지' 화면에서 직접 들어가 볼 수 있어요.</p>
-</div>
+<div class="stage sm"><video id="vid" playsinline muted preload="auto"></video><canvas id="ov"></canvas></div>
+
 </section>
 
 <!-- 결과 요약 -->
@@ -655,7 +669,7 @@ const counts=m=>{const c={ok:0,mid:0,bad:0,ref:0};ITEMS.forEach(it=>c[m[it.key].
 /* ---------- 분석 ---------- */
 $('pick').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)run(f);e.target.value=''});
-function fail(msg){show('start');goStart(4);const el=$('err');el.textContent=msg;el.hidden=false}
+function fail(msg){cancelAnimationFrame(introRaf);introEnd=null;show('start');goStart(5);const el=$('err');el.textContent=msg;el.hidden=false}
 function prog(p,t){$('progB').style.transform='scaleX('+p+')';$('progN').textContent=Math.round(p*100)+'%';if(t)$('progT').textContent=t}
 let landmarker=null,visionFs=null;
 // 분석할 때마다 새로 만들어요. 이전 영상의 추적 기억이 남아 있으면 같은 영상도 값이 조금씩 달라져요.
@@ -686,8 +700,34 @@ function openMsg(r){if(inApp)return '카카오톡 · 인스타그램 안에서�
   return '영상을 여는 데 시간이 너무 오래 걸렸어요. 20초 이하 영상으로 다시 해 주세요. 그래도 안 되면 사파리(아이폰)나 크롬(안드로이드)에서 해 주세요.'}
 
 
+
+/* ---------- 분석하는 동안 이닝로그 소개 (약 45초) ---------- */
+const INTRO=[
+ ['','<span class="logo">inninglog</span><h3>사회인 야구팀<br><em>기록 홈페이지</em>를 만들어요</h3><p>분석이 끝날 때까지 잠깐 소개해 드릴게요.</p>'],
+ ['야구 끝나고 드는 생각','<h3>이런 생각,<br>해 본 적 있죠?</h3><div class="q"><span>리그 옮기기 전 기록, 다 어디 갔지?</span><span>두 리그 합치면 내 타율 몇이지?</span><span>내 통산 안타, 몇 개더라?</span></div>'],
+ ['이닝로그가 모아드려요','<h3>흩어진 기록은 한 곳에,<br><em>리그가 바뀌어도 그대로.</em></h3><div class="shot"><img src="img/rfd-1.jpg" alt=""></div>'],
+ ['01 · 선수 기록실','<h3>팀원 전체 기록을<br>한 화면에</h3><p>시즌별 · 리그별 · 통산 기록. 정리와 업데이트는 이닝로그가 해요.</p><div class="shot"><img src="img/rfd-2.jpg" alt=""></div>'],
+ ['02 · 선수 개인 페이지','<h3>첫 경기부터 지금까지,<br>내 야구 커리어</h3><p>리그를 옮겨도 기록이 이어서 쌓여요.</p><div class="shot"><img src="img/rfd-3.jpg" alt=""></div>'],
+ ['03 · 팀 내 순위','<h3>우리 팀 기록왕은<br>누구지?</h3><p>타율 · 안타 · 홈런 · 도루 · 타점, 경기 기록이 올라오면 순위도 바로 바뀌어요.</p><div class="shot"><img src="img/rfd-4.jpg" alt=""></div>'],
+ ['04 · 경기 기록','<h3>경기는 끝나도,<br>기록은 계속 쌓여요</h3><p>이닝별 점수부터 그날의 MVP까지.</p><div class="shot"><img src="img/rfd-5.jpg" alt=""></div>'],
+ ['기능 10가지, 링크 하나','<h3>프로 구단 홈페이지처럼<br><em>우리 팀만의 기록실</em></h3><div class="chips"><span>Home</span><span>Players</span><span>Ranking</span><span>Compare</span><span>Spray</span><span>Locker</span><span>Goals</span><span>Games</span><span>Rival</span><span>History</span></div><p>선수 카드, 타구 방향, 1:1 비교, 라이벌 매치, 팀 역사까지.</p>'],
+ ['요금 안내','<h3>요금제는 딱 하나</h3><div class="price"><small>팀 전체</small><b>월 29,800원</b><small>팀원 20명이면 1인당 월 1,490원 · VAT 별도</small></div><p>첫 제작비 할인 이벤트 중이에요.</p>'],
+ ['우리 팀도 만들어 볼까요?','<h3>열정은 이미 프로.<br><em>이제 기록도 프로처럼.</em></h3><div class="cta"><a class="y" href="https://pf.kakao.com/_PuCxmX" target="_blank" rel="noopener">카카오톡 상담<span>→</span></a><a href="tel:010-5799-2996">전화 상담<span>010-5799-2996</span></a></div><p>링크를 누르면 새 창으로 열려요.</p>']];
+const INTRO_SEC=4.5;let introT0=0,introRaf=0,introEnd=null;
+function introStart(){const S=$('iwS');S.innerHTML=INTRO.map(([k,h])=>'<div>'+(k?'<span class="k">'+k+'</span>':'')+h+'</div>').join('');
+  $('iwDone').hidden=true;introT0=performance.now();let last=-1;const N=INTRO.length,tot=N*INTRO_SEC*1000;
+  const tick=()=>{const el=performance.now()-introT0,i=Math.min(N-1,Math.floor(el/(INTRO_SEC*1000)));
+    if(i!==last){[...S.children].forEach((d,j)=>d.classList.toggle('on',j===i));$('iwN').textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');last=i}
+    $('iwB').style.transform='scaleX('+Math.min(1,el/tot)+')';
+    if(el>=tot){introFinish();return}introRaf=requestAnimationFrame(tick)};
+  cancelAnimationFrame(introRaf);introRaf=requestAnimationFrame(tick)}
+function introFinish(){cancelAnimationFrame(introRaf);if(introEnd){const f=introEnd;introEnd=null;f()}}
+// 분석이 먼저 끝나면 소개가 끝날 때까지 기다려요 (바로 보기 버튼으로 건너뛸 수 있어요)
+function introGate(){const left=INTRO.length*INTRO_SEC*1000-(performance.now()-introT0);if(left<=0)return Promise.resolve();
+  $('iwDone').hidden=false;prog(1,'분석 완료');return new Promise(r=>{introEnd=r})}
+$('iwGo').addEventListener('click',introFinish);
 async function run(file){
-  $('err').hidden=true;show('run');prog(0,'영상 여는 중');
+  $('err').hidden=true;show('run');prog(0,'영상 여는 중');introStart();
   const v=$('vid'),or=await openVid(v,URL.createObjectURL(file));
   if(!or.ok)return fail(openMsg(or));
   const maxD=MAXD*(slow!==1?3:1);
@@ -720,7 +760,7 @@ async function run(file){
   const rec={id:Date.now(),at:Date.now(),slow:useSlow,res:{m:res.m,lead:res.lead,poses:res.poses,headPlant:res.headPlant,seqT:res.seqT,swing:res.swing,rot:res.rot,ix:{si:res.si,pl:res.pl,ci:res.ci,fi:res.fi,keys:res.keys}},frames};
   const list=load();list.unshift(rec);list.length=Math.min(list.length,MAXSAVE);save(list);
   try{await putMedia(rec.id,{file,W,H,lm:F.map(f=>f?f.img.map(p=>[Math.round(p[0]),Math.round(p[1])]):null)})}catch(e){console.warn(e)}
-  openResult(rec)}
+  await introGate();openResult(rec)}
 
 /* ---------- 그리기 ---------- */
 function drawSkel(c,p,s,col,noDots){c.lineCap='round';c.lineJoin='round';c.lineWidth=Math.max(1.2,7*s);c.strokeStyle=col||'#9BE564';
