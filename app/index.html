@@ -266,8 +266,8 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .isc .cta a.g{background:var(--lemon);color:var(--dk)}
 .isc .cta a span{font-weight:700;font-size:14px;opacity:.75}
 .isc .ibig{display:flex;justify-content:center;padding:8px 0 6px}
-.isc .ibig{gap:10px;align-items:center}
-.isc .ibig svg{width:26px;height:35px}.isc .ibig span{font-family:"Chakra Petch",Archivo,sans-serif;font-size:28px;font-weight:700;color:var(--ink)}
+.isc .ibig .sq{width:112px;height:112px;border-radius:26px;background:#121212;border:1px solid #FFFFFF2E;display:flex;align-items:center;justify-content:center}
+.isc .ibig .sq svg{width:48px;height:64px}
 .isc .iml{position:absolute;top:0;right:0;display:flex;align-items:center;gap:4px;opacity:.85}
 .isc .iml svg{width:12px;height:16px}.isc .iml span{font-family:"Chakra Petch",Archivo,sans-serif;font-size:13px;font-weight:700;color:var(--ink)}
 .iwdone{display:grid;gap:4px;margin-top:12px;padding:14px 16px;border-radius:14px;background:#16210F;border:1px solid #9BE56555}
@@ -715,7 +715,7 @@ const INTRO=[
  ['07 · Goals','<h3>개인 목표 달성률</h3><p>시즌 목표를 정하면 경기 기록이 쌓일 때마다 달성률이 올라가요.</p><div class="shot"><img src="img/hp-7.jpg" alt=""></div>'],
  ['08 · Rival','<h3>팀원끼리<br>시즌 1:1 대결</h3><p>누가 더 많이 치는지, 경기마다 대결 상황이 업데이트돼요.</p><div class="shot"><img src="img/hp-8.jpg" alt=""></div>'],
  ['선수 카드','<h3>우리 팀 선수도,<br><em>카드 한 장이 됩니다</em></h3><p>기록이 쌓이면 카드가 완성돼요. 이미지로 저장해 단톡방에 바로 자랑할 수 있어요.</p><div class="shot"><img src="img/hp-9.jpg" alt=""></div>'],
- ['우리 팀도 만들어 볼까요?','<h3>열정은 이미 프로.<br><em>이제 기록도 프로처럼.</em></h3><p>우리 팀 홈페이지, 이닝로그가 만들어 드려요.</p><div class="cta"><div class="ibig"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg><span>inninglog</span></div><a class="g" href="https://inninglog.co.kr/?from=app-intro" target="_blank" rel="noopener">이닝로그 홈페이지<span>inninglog.co.kr</span></a><a href="https://inninglog.co.kr/redfoxes/?from=app-intro" target="_blank" rel="noopener">팀 홈페이지 샘플 보기<span>레드폭스</span></a></div>']];
+ ['우리 팀도 만들어 볼까요?','<h3>열정은 이미 프로.<br><em>이제 기록도 프로처럼.</em></h3><p>우리 팀 홈페이지, 이닝로그가 만들어 드려요.</p><div class="cta"><div class="ibig"><div class="sq"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg></div></div><a class="g" href="https://inninglog.co.kr/?from=app-intro" target="_blank" rel="noopener">이닝로그 홈페이지<span>inninglog.co.kr</span></a><a href="https://inninglog.co.kr/redfoxes/?from=app-intro" target="_blank" rel="noopener">팀 홈페이지 샘플 보기<span>레드폭스</span></a></div>']];
 const IMARK='<svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg><span>inninglog</span>';
 const INTRO_SEC=4.5;let introT0=0,introRaf=0,introEnd=null;
 function introStart(){const S=$('iwS');S.innerHTML=INTRO.map(([k,h],i)=>'<div>'+(i&&i<INTRO.length-1?'<span class="iml" aria-hidden="true">'+IMARK+'</span>':'')+(k?'<span class="k">'+k+'</span>':'')+h+'</div>').join('');
