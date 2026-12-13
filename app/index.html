@@ -651,7 +651,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <section id="v-il" hidden>
 <h1>우리 팀만의<br><em>프로 같은 기록실</em></h1>
 <p class="lead">이닝로그는 사회인 야구팀 기록 홈페이지를 만들어요.</p>
-<div class="ilc iltop"><div class="cta"><a class="g" href="https://inninglog.co.kr/?from=app-tab" target="_blank" rel="noopener">이닝로그 홈페이지<span>inninglog.co.kr</span></a><a href="https://inninglog.co.kr/redfoxes/?from=app-tab" target="_blank" rel="noopener">팀 홈페이지 샘플 보기<span>레드폭스</span></a></div></div>
+<div class="ilc iltop"><div class="cta"><a class="g" href="https://inninglog.co.kr/?from=app-tab" target="_blank" rel="noopener">이닝로그 홈페이지<span>inninglog.co.kr</span></a><a href="https://inninglog.co.kr/redfoxes/?from=app-tab" target="_blank" rel="noopener">레드폭스 팀 홈페이지 샘플<span>보기</span></a><a href="https://pf.kakao.com/_PuCxmX" target="_blank" rel="noopener">카카오톡 문의<span>채널 열기</span></a><a href="https://www.instagram.com/inninglog_official/" target="_blank" rel="noopener">인스타그램<span>@inninglog_official</span></a></div></div>
 <div id="ilList"></div>
 </section>
 </main>
@@ -661,8 +661,8 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button type="button" data-go="start" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>분석하기</button>
 <button type="button" data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>내 기록</button>
 <button type="button" data-go="vid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 10l4-2.5v9L17 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>분석 영상</button>
-<button type="button" data-go="il"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="currentColor"/></svg>이닝로그</button>
 <button type="button" data-go="cmp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>전후 비교</button>
+<button type="button" data-go="il"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#121212" stroke="#FFFFFF33"/><g transform="translate(4.6 3.4) scale(.25)"><path d="M10 38 L14 62 Q16 70 22 62 L36 16 Q39 6 42 16 L38 58 Q38 70 50 62" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="24" r="6" fill="#9BE564"/></g></svg>이닝로그</button>
 </div></nav>
 
 <script src="sxfly.js"></script>
@@ -774,7 +774,7 @@ function introStart(){const S=$('iwS');S.innerHTML=INTRO.map(([k,h],i)=>'<div>'+
 // 이닝로그 탭: 소개 장면을 카드로 한 번에 보여줘요 (홈페이지 링크는 위 · 아래 두 곳)
 let ilDone=false,ilLk=null;
 function renderIl(){if(ilDone)return;ilDone=true;const L=$('ilList');
-  L.innerHTML=INTRO.slice(1).map(([k,h],j)=>{const last=j===INTRO.length-2;return '<div class="ilc">'+(last?'':'<span class="iml" aria-hidden="true">'+IMARK+'</span>')+(k?'<span class="k">'+k+'</span>':'')+h.replace(/from=app-intro/g,'from=app-tab')+'</div>'}).join('');
+  L.innerHTML=INTRO.slice(1).map(([k,h],j)=>{const last=j===INTRO.length-2;return '<div class="ilc">'+(last?'':'<span class="iml" aria-hidden="true">'+IMARK+'</span>')+(k?'<span class="k">'+k+'</span>':'')+(last?h.replace(/<a class="g"[\s\S]*<\/a>/,$('v-il').querySelector('.iltop .cta').innerHTML):h)+'</div>'}).join('');
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;
     if(t.classList.contains('sx-fd')&&window.sxFly)window.sxFly(t,1);
