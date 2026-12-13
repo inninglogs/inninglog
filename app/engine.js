@@ -42,8 +42,8 @@ export function analyze(F0, W, H, opt = {}) {
   const slow = opt.slow || 1;
   const DT = 1 / (SAMPLE_FPS * slow);          // 사진 한 장 사이 실제 시간(초)
   const n = F0.length, got = F0.filter(Boolean).length;
-  if (n < 15) return { error: '영상이 너무 짧아요. 준비 자세부터 스윙이 끝날 때까지 담아 주세요.' };
-  if (got < n * 0.6) return { error: '몸이 잘 보이지 않는 장면이 많아요. 머리부터 발끝까지 다 나오게 옆에서 다시 찍어 주세요.' };
+  if (n < 15) return { error: '영상이 너무 짧아요. 준비 자세부터 스윙이 끝날 때까지 담아 주세요' };
+  if (got < n * 0.6) return { error: '몸이 잘 보이지 않는 장면이 많아요. 머리부터 발끝까지 다 나오게 옆에서 다시 찍어 주세요' };
   const F = F0.slice();
   for (let i = 0; i < n; i++) if (!F[i]) { let j = i - 1; while (j >= 0 && !F[j]) j--; let k = i + 1; while (k < n && !F[k]) k++; F[i] = F[j >= 0 ? j : k]; }
   fixSides(F);
@@ -56,7 +56,7 @@ export function analyze(F0, W, H, opt = {}) {
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const clampK = k => Math.max(0, Math.min(n - 1, k));
   const vis = F.reduce((s, f) => s + [0, 11, 12, 23, 24, 25, 26, 27, 28].reduce((a, j) => a + f.vis[j], 0) / 9, 0) / n;
-  if (vis < 0.45) return { error: '관절이 잘 보이지 않아요. 밝은 곳에서, 몸 전체가 나오게 옆에서 다시 찍어 주세요.' };
+  if (vis < 0.45) return { error: '관절이 잘 보이지 않아요. 밝은 곳에서, 몸 전체가 나오게 옆에서 다시 찍어 주세요' };
   const torso = k => dist(mid(pt(11, k), pt(12, k)), mid(pt(23, k), pt(24, k)));
   const ang3 = (a, b, c) => { const u = a.map((x, i) => x - b[i]), w = c.map((x, i) => x - b[i]); return Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / Math.hypot(...u) / Math.hypot(...w)))) * 180 / Math.PI; };
   const medOf = arr => { const s = arr.slice().sort((a, b) => a - b); return s[s.length >> 1]; };
@@ -67,7 +67,7 @@ export function analyze(F0, W, H, opt = {}) {
   sp = sp.map((_, k) => { let s = 0, c = 0; for (let j = k - 2; j <= k + 2; j++) if (j >= 0 && j < n) { s += sp[j]; c++; } return s / c; });
   let pk = 0; for (let k = 3; k < n - 1; k++) if (sp[k] > sp[pk]) pk = k;
   const ci = Math.min(n - 1, pk + 1);
-  if (ci < 6) return { error: '스윙 전 준비 자세가 거의 없어요. 준비 자세부터 1~2초 더 담아 주세요.' };
+  if (ci < 6) return { error: '스윙 전 준비 자세가 거의 없어요. 준비 자세부터 1~2초 더 담아 주세요' };
   let si = pk; while (si > 0 && sp[si] > sp[pk] * 0.25) si--;
 
   // ---- 준비 구간 ----
@@ -198,7 +198,7 @@ export function analyze(F0, W, H, opt = {}) {
 
   const r1 = x => Math.round(x), r10 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
   const judge = (v, lo, hi) => { if (v >= lo && v <= hi) return 'ok'; const g = v < lo ? lo - v : v - hi; return g <= (hi - lo) * 0.3 + 1e-9 ? 'mid' : 'bad'; };
-  // 범위 끝자락(안쪽 15%)은 '조금 아쉬워요'. gmin/gmax에 닿은 쪽(0° 같은 바닥, 상한 없는 쪽)은 끝자락으로 보지 않아요.
+  // 범위 끝자락(안쪽 15%)은 '조금 아쉬워요'. gmin/gmax에 닿은 쪽(0° 같은 바닥, 상한 없는 쪽)은 끝자락으로 보지 않아요
   const J = (v, lo, hi, gmin, gmax) => { const c = judge(v, lo, hi); if (c !== 'ok') return { v, c };
     const e = 0.15 * (Math.min(hi, gmax) - Math.max(lo, gmin));
     if (lo > gmin && v < lo + e) return { v, c: 'mid', edge: 'lo' };
