@@ -245,25 +245,22 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .iwh b{font-family:Archivo,sans-serif;color:var(--ink)}
 .iwb{height:3px;border-radius:9px;background:#FFFFFF1A;margin-top:10px;overflow:hidden}
 .iwb i{display:block;height:100%;background:var(--lemon);transform-origin:left;transform:scaleX(0)}
-.isc{position:relative;min-height:400px;margin-top:16px}
+.isc{position:relative;min-height:430px;margin-top:16px}
 .isc>div{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
 .isc>div.on{opacity:1;transform:none}
 .isc .k{font-size:13px;font-weight:800;color:var(--lemon)}
 .isc h3{margin:0;font-size:26px;line-height:1.3;font-weight:800;color:var(--ink);letter-spacing:-.02em}
 .isc h3 em{font-style:normal;color:var(--lemon)}
 .isc p{margin:0;font-size:15px;line-height:1.55;color:var(--sub);font-weight:600}
-.isc .shot{margin-top:6px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:1px solid #FFFFFF22;background:#000}
-.isc .shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transform-origin:30% 20%}
+.isc .shot{margin-top:6px;border-radius:12px;overflow:hidden;border:1px solid #FFFFFF22;background:#000}
+.isc .shot img{width:100%;height:auto;display:block;transform-origin:50% 50%}
 .isc>div.on .shot img{animation:rfz 5s linear forwards}
-@keyframes rfz{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes rfz{from{transform:scale(1)}to{transform:scale(1.05)}}
 .isc .q{display:grid;gap:8px;margin-top:6px}
 .isc .q span{padding:14px 16px;border-radius:14px;background:#1E1E1E;font-size:16px;font-weight:800;color:var(--ink)}
 .isc .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .isc .chips span{padding:8px 12px;border-radius:99px;background:#1E1E1E;font-family:Archivo,sans-serif;font-size:14px;font-weight:700;color:var(--ink)}
 .isc .logo{font-family:"Chakra Petch",Archivo,sans-serif;font-size:44px;font-weight:700;color:var(--ink)}
-.isc .price{display:grid;gap:4px;margin-top:6px;padding:16px;border-radius:14px;background:#1E1E1E}
-.isc .price b{font-family:Archivo,sans-serif;font-size:34px;color:var(--ink)}
-.isc .price small{font-size:13px;color:var(--sub);font-weight:600}
 .isc .cta{display:grid;gap:8px;margin-top:6px}
 .isc .cta a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:#1E1E1E;color:var(--ink);font-weight:800;text-decoration:none}
 .isc .cta a.y{background:#FEE500;color:#191919}
@@ -567,7 +564,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <div class="iwb"><i id="iwB"></i></div>
 <div class="isc" id="iwS"></div>
 <div class="iwdone" id="iwDone" hidden><b>분석이 끝났어요</b><span>소개가 끝나면 결과로 넘어가요</span><button class="btn lemon" type="button" id="iwGo">결과 바로 보기</button></div>
-<p class="iwf">화면 속 팀은 샘플 팀 '레드폭스'(가상 팀)예요.</p>
+<p class="iwf">화면 속 팀과 선수는 샘플(가상)이에요.</p>
 </div>
 <div class="stage sm"><video id="vid" playsinline muted preload="auto"></video><canvas id="ov"></canvas></div>
 
@@ -704,15 +701,17 @@ function openMsg(r){if(inApp)return '카카오톡 · 인스타그램 안에서�
 /* ---------- 분석하는 동안 이닝로그 소개 (약 45초) ---------- */
 const INTRO=[
  ['','<span class="logo">inninglog</span><h3>사회인 야구팀<br><em>기록 홈페이지</em>를 만들어요</h3><p>분석이 끝날 때까지 잠깐 소개해 드릴게요.</p>'],
- ['야구 끝나고 드는 생각','<h3>이런 생각,<br>해 본 적 있죠?</h3><div class="q"><span>리그 옮기기 전 기록, 다 어디 갔지?</span><span>두 리그 합치면 내 타율 몇이지?</span><span>내 통산 안타, 몇 개더라?</span></div>'],
- ['이닝로그가 모아드려요','<h3>흩어진 기록은 한 곳에,<br><em>리그가 바뀌어도 그대로.</em></h3><div class="shot"><img src="img/rfd-1.jpg" alt=""></div>'],
- ['01 · 선수 기록실','<h3>팀원 전체 기록을<br>한 화면에</h3><p>시즌별 · 리그별 · 통산 기록. 정리와 업데이트는 이닝로그가 해요.</p><div class="shot"><img src="img/rfd-2.jpg" alt=""></div>'],
- ['02 · 선수 개인 페이지','<h3>첫 경기부터 지금까지,<br>내 야구 커리어</h3><p>리그를 옮겨도 기록이 이어서 쌓여요.</p><div class="shot"><img src="img/rfd-3.jpg" alt=""></div>'],
- ['03 · 팀 내 순위','<h3>우리 팀 기록왕은<br>누구지?</h3><p>타율 · 안타 · 홈런 · 도루 · 타점, 경기 기록이 올라오면 순위도 바로 바뀌어요.</p><div class="shot"><img src="img/rfd-4.jpg" alt=""></div>'],
- ['04 · 경기 기록','<h3>경기는 끝나도,<br>기록은 계속 쌓여요</h3><p>이닝별 점수부터 그날의 MVP까지.</p><div class="shot"><img src="img/rfd-5.jpg" alt=""></div>'],
- ['기능 10가지, 링크 하나','<h3>프로 구단 홈페이지처럼<br><em>우리 팀만의 기록실</em></h3><div class="chips"><span>Home</span><span>Players</span><span>Ranking</span><span>Compare</span><span>Spray</span><span>Locker</span><span>Goals</span><span>Games</span><span>Rival</span><span>History</span></div><p>선수 카드, 타구 방향, 1:1 비교, 라이벌 매치, 팀 역사까지.</p>'],
- ['요금 안내','<h3>요금제는 딱 하나</h3><div class="price"><small>팀 전체</small><b>월 29,800원</b><small>팀원 20명이면 1인당 월 1,490원 · VAT 별도</small></div><p>첫 제작비 할인 이벤트 중이에요.</p>'],
- ['우리 팀도 만들어 볼까요?','<h3>열정은 이미 프로.<br><em>이제 기록도 프로처럼.</em></h3><div class="cta"><a class="y" href="https://pf.kakao.com/_PuCxmX" target="_blank" rel="noopener">카카오톡 상담<span>→</span></a><a href="tel:010-5799-2996">전화 상담<span>010-5799-2996</span></a></div><p>링크를 누르면 새 창으로 열려요.</p>']];
+ ['야구 끝나고 드는 생각','<h3>이런 생각,<br>해 본 적 있죠?</h3><div class="q"><span>리그 옮기기 전 기록, 다 어디 갔지?</span><span>두 리그 합치면 내 타율 몇이지?</span><span>내 통산 안타, 몇 개더라?</span></div><p>흩어진 기록은 한 곳에, 리그가 바뀌어도 그대로.</p>'],
+ ['01 · Home','<h3>프로 구단 못지않은<br>웹 디자인</h3><p>링크를 열면 영문 팀명이 크게 뜨는 첫 화면. 팀 컬러와 엠블럼까지.</p><div class="shot"><img src="img/hp-1.jpg" alt=""></div>'],
+ ['02 · Players','<h3>선수 기록실</h3><p>우리 팀 선수 전원의 기록을 한 화면에. 시즌별 · 통산, 커리어 하이까지.</p><div class="shot"><img src="img/hp-2.jpg" alt=""></div>'],
+ ['03 · Ranking','<h3>우리 팀 기록왕은<br>누구지?</h3><p>타율 · 안타 · 홈런 · 타점 · 도루, 기록별 팀 TOP 5. 경기 기록이 올라오면 순위도 바로 바뀌어요.</p><div class="shot"><img src="img/hp-3.jpg" alt=""></div>'],
+ ['04 · Compare','<h3>1:1 선수 비교</h3><p>두 선수의 육각형 능력치를 겹쳐 보고, 누가 앞서는지 한눈에.</p><div class="shot"><img src="img/hp-4.jpg" alt=""></div>'],
+ ['05 · Spray','<h3>타구 방향</h3><p>친 공이 어느 쪽으로 갔는지 야구장 그림 위에 보여줘요.</p><div class="shot"><img src="img/hp-5.jpg" alt=""></div>'],
+ ['06 · Locker','<h3>선수 락커룸</h3><p>유니폼을 고르면 선수 소개와 능력치, 시즌 각오까지.</p><div class="shot"><img src="img/hp-6.jpg" alt=""></div>'],
+ ['07 · Goals','<h3>개인 목표 달성률</h3><p>시즌 목표를 정하면 경기 기록이 쌓일 때마다 달성률이 올라가요.</p><div class="shot"><img src="img/hp-7.jpg" alt=""></div>'],
+ ['08 · Rival','<h3>팀원끼리<br>시즌 1:1 대결</h3><p>누가 더 많이 치는지, 경기마다 대결 상황이 업데이트돼요.</p><div class="shot"><img src="img/hp-8.jpg" alt=""></div>'],
+ ['선수 카드','<h3>우리 팀 선수도,<br><em>카드 한 장이 됩니다</em></h3><p>기록이 쌓이면 카드가 완성돼요. 이미지로 저장해 단톡방에 바로 자랑할 수 있어요.</p><div class="shot"><img src="img/hp-9.jpg" alt=""></div>'],
+ ['우리 팀도 만들어 볼까요?','<h3>열정은 이미 프로.<br><em>이제 기록도 프로처럼.</em></h3><p>우리 팀 홈페이지, 이닝로그가 만들어 드려요.</p><div class="cta"><a class="y" href="https://pf.kakao.com/_PuCxmX" target="_blank" rel="noopener">카카오톡 상담<span>→</span></a><a href="tel:010-5799-2996">전화 상담<span>010-5799-2996</span></a></div>']];
 const INTRO_SEC=4.5;let introT0=0,introRaf=0,introEnd=null;
 function introStart(){const S=$('iwS');S.innerHTML=INTRO.map(([k,h])=>'<div>'+(k?'<span class="k">'+k+'</span>':'')+h+'</div>').join('');
   $('iwDone').hidden=true;introT0=performance.now();let last=-1;const N=INTRO.length,tot=N*INTRO_SEC*1000;
