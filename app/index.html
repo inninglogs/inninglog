@@ -49,9 +49,14 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .seg button{border:0;background:transparent;border-radius:9px;padding:10px 4px;font-weight:800;font-size:14px;color:var(--sub);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--lemon);color:var(--dk)}
 .kind p{margin:10px 2px 0;font-size:13.5px;color:var(--sub);font-weight:600}
+.kind h2{font-size:19px;line-height:1.4;margin-bottom:14px}
+.kind .seg button{padding:16px 4px;font-size:16px}
+.tipbox{margin-top:10px;padding:16px 18px;border-radius:16px;background:#1d3a14;display:flex;flex-direction:column;gap:6px}
+.tipbox b{color:var(--lemon);font-size:15px;font-weight:800}
+.tipbox span{color:var(--ink);font-size:14px;line-height:1.55;font-weight:600}
 .safe{margin-top:10px;display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;background:var(--okbg);color:#CFF3B5;border-radius:14px;padding:12px 14px}
 .safe svg{flex:none;margin-top:2px}
-.uptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;aspect-ratio:1/1;max-height:340px;margin-top:12px;border:3px solid var(--lemon);border-radius:24px;background:radial-gradient(ellipse 80% 60% at 50% 40%,#1d3a14 0%,#111 75%);color:var(--ink);cursor:pointer;text-align:center}
+.uptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;aspect-ratio:1/1;max-height:420px;margin-top:6px;border:3px solid var(--lemon);border-radius:24px;background:radial-gradient(ellipse 80% 60% at 50% 40%,#1d3a14 0%,#111 75%);color:var(--ink);cursor:pointer;text-align:center}
 .uptile .up-ic{width:104px;height:104px;border-radius:50%;background:var(--lemon);color:var(--dk);display:grid;place-items:center;box-shadow:0 10px 30px #0008;transition:transform .15s ease}
 .uptile .up-ic svg{width:48px;height:48px}
 .uptile b{margin-top:8px;font-size:26px;font-weight:900;letter-spacing:-.02em}.uptile small{font-size:14px;font-weight:600;color:var(--sub)}
@@ -497,15 +502,18 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 </ol>
 </div>
 </div>
-<div class="pg" data-t="영상 올리기" hidden>
+<div class="pg" data-t="영상 종류" hidden>
 <div class="card kind">
-<h2>찍은 영상이 슬로모션인가요?</h2>
+<h2>촬영한 영상이 일반 영상인가요?<br>슬로우 모션인가요?</h2>
 <div class="seg" role="group" aria-label="영상 종류">
-<button type="button" data-slow="1" aria-pressed="true">아니요 · 일반 영상</button>
-<button type="button" data-slow="0" aria-pressed="false">네 · 슬로모션</button>
+<button type="button" data-slow="1" aria-pressed="true">일반 영상</button>
+<button type="button" data-slow="0" aria-pressed="false">슬로우 모션</button>
 </div>
-<p id="kindP">휴대폰 기본 촬영이면 일반 영상이에요. 슬로모션으로 찍으면 회전 순서 같은 시간 항목이 더 정확해요.</p>
+<p id="kindP">휴대폰 기본 촬영이면 일반 영상이에요.</p>
 </div>
+<div class="tipbox"><b>슬로우 모션으로 찍으면 더 정확해요</b><span>슬로우 모션 영상은 움직임을 더 잘게 나눠 볼 수 있어서, 회전 순서처럼 짧은 시간을 재는 항목의 정확도가 높아져요.</span></div>
+</div>
+<div class="pg" data-t="영상 올리기" hidden>
 <label class="uptile" id="pick" tabindex="0" role="button"><span class="up-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M6.5 9.5L12 4l5.5 5.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>스윙 영상 업로드</b><small>여기를 눌러 영상을 골라 주세요</small><input type="file" id="file" accept="video/*" hidden></label>
 <p class="note" id="upNote">휴대폰 기본 카메라로 찍은 20초 이하 영상 · 분석은 30초~1분쯤 걸려요</p>
 <div class="safe"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>영상은 서버로 올라가지 않아요. 지금 쓰는 기기 안에서만 분석하고, 결과도 이 기기에만 저장돼요.</span></div>
@@ -602,8 +610,8 @@ function show(v){VIEWS.forEach(id=>$('v-'+id).hidden=id!==v);
   scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='hist')renderHist();if(g==='cmp')renderCmp();if(g==='vid')renderVid();show(g)}));
 document.querySelectorAll('#v-start .seg button').forEach(b=>b.addEventListener('click',()=>{slow=+b.dataset.slow;document.querySelectorAll('#v-start .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $('kindP').textContent=slow===1?'휴대폰 기본 촬영이면 일반 영상이에요. 슬로모션으로 찍으면 회전 순서 같은 시간 항목이 더 정확해요.':'몇 배 느린 영상인지 알아내서 실제 시간으로 바꿔 측정해요. 장면이 많아서 분석이 몇 분 걸릴 수 있어요.';
-  $('upNote').textContent=slow===1?'휴대폰 기본 카메라로 찍은 20초 이하 영상 · 분석은 30초~1분쯤 걸려요':'스윙 한 번만 담긴 짧은 슬로모션 영상 · 분석은 몇 분 걸릴 수 있어요'}));
+  $('kindP').textContent=slow===1?'휴대폰 기본 촬영이면 일반 영상이에요.':'몇 배 느린 영상인지 알아내서 실제 시간으로 바꿔 측정해요. 장면이 많아서 분석이 몇 분 걸릴 수 있어요.';
+  $('upNote').textContent=slow===1?'휴대폰 기본 카메라로 찍은 20초 이하 영상 · 분석은 30초~1분쯤 걸려요':'스윙 한 번만 담긴 짧은 슬로우 모션 영상 · 분석은 몇 분 걸릴 수 있어요'}));
 
 /* ---------- 저장 ---------- */
 const load=()=>{let a;try{a=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){a=[]}
@@ -766,7 +774,7 @@ function tileHTML(it,x,wide){const i=ITEMS.indexOf(it);
 function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);SC=scores(m);
   {const fr=rec.frames&&(rec.frames.contact||rec.frames.wide);if(fr)paint($('vtC'),fr,rec.res.poses.contact||rec.res.poses[Object.keys(rec.res.poses)[0]],{s:.8}).catch(()=>{})}
   const order={bad:0,mid:1,ok:2,ref:3},worst=ITEMS.slice().sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo))[0],wm=m[worst.key];
-  let h='<div class="t wide hero"><span class="date">'+fmt(rec.at)+' 분석'+(rec.slow>1?' · 슬로모션 (약 1/'+rec.slow+' 속도로 판단)':'')+'</span><h1>'+
+  let h='<div class="t wide hero"><span class="date">'+fmt(rec.at)+' 분석'+(rec.slow>1?' · 슬로우 모션 (약 1/'+rec.slow+' 속도로 판단)':'')+'</span><h1>'+
     (cnt.bad?'고칠 곳이<br><em>'+cnt.bad+'가지 보여요</em>':cnt.ok>=11?'좋은 점이<br><em>더 많은 스윙이에요</em>':'조금만 다듬으면<br><em>더 좋아져요</em>')+'</h1>'+
     (SC.total!=null?'<div class="tot"><span>종합 점수<small>참고</small></span><b class="s-'+band(SC.total)+'">'+SC.total+'<u>점</u></b></div>':'')+'<div class="cnt"><div class="ok">좋아요<b>'+cnt.ok+'</b></div><div class="mid">조금 아쉬워요<b>'+cnt.mid+'</b></div><div class="bad">개선 필요<b>'+cnt.bad+'</b></div></div></div>';
   h+='<div class="t shot"><canvas id="heroC" aria-label="임팩트 순간 자세"></canvas></div>';
