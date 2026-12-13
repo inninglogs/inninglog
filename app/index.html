@@ -115,7 +115,15 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .steps i{flex:1;height:8px;border-radius:3px;background:#FFFFFF22}
 .steps i.on{background:var(--ok)}
 .ref .steps i.on{background:#8A8A84}
-.endb{margin-top:16px;padding:24px 20px;font-size:21px;border-radius:18px}.endb svg{width:24px;height:24px}
+.vtile{position:relative;display:block;width:100%;aspect-ratio:1/1;margin-top:16px;padding:0;border:3px solid var(--lemon);border-radius:24px;overflow:hidden;background:#111;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.vtile canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.vtile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0B0B0B33 0%,#0B0B0B00 35%,#0B0B0BE6 100%)}
+.vt-play{position:absolute;left:50%;top:44%;z-index:1;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--lemon);color:var(--dk);display:grid;place-items:center;box-shadow:0 10px 30px #0008;transition:transform .15s ease}
+.vt-play svg{width:38px;height:38px;margin-left:5px}
+.vt-tx{position:absolute;left:20px;right:20px;bottom:18px;z-index:1;display:grid;gap:4px}
+.vt-tx b{font-size:24px;font-weight:900;letter-spacing:-.02em}.vt-tx small{font-size:14px;font-weight:600;color:#D9D9D2}
+.vtile:active .vt-play{transform:scale(.94)}.vtile:focus-visible{outline:2px solid var(--lemon);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.vt-play{transition:none}}
 .outro{margin:26px 4px 0;font-size:14px;font-weight:600;color:var(--sub);line-height:1.75;text-align:center}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
 .tools .btn{margin:0;font-size:15px;padding:14px 10px}
@@ -518,7 +526,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <p class="note">참고 점수예요. 찍은 방향에 따라 조금 달라질 수 있어요.</p>
 </div>
 <div class="pg" id="resEnd" data-t="저장 · 공유">
-<button class="btn endb" type="button" id="goVid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17 10l4-2.5v9L17 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>분석 영상 만들기</button>
+<button class="vtile" type="button" id="goVid"><canvas id="vtC" aria-hidden="true"></canvas><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="vt-tx"><b>분석 영상 만들기</b><small>내 스윙을 1분 20초 영상으로 만들어요</small></span></button>
 <p class="outro" id="outro"></p>
 <div class="tools"><button class="btn lemon" type="button" id="pdfBtn">상세 리포트 (PDF)</button><button class="btn lemon" type="button" id="shareBtn">친구에게 공유</button></div>
 </div>
@@ -742,6 +750,7 @@ function tileHTML(it,x,wide){const i=ITEMS.indexOf(it);
     '<span class="nm">'+it.name+'</span>'+(it.acc&&x.acc?'<span class="acc">정확도 보통</span>':'')+
     '<span class="vv'+(isTxt(it)?' txt':'')+'">'+showVal(it,x).replace(' → ','→')+'<u>'+showUnit(it,x)+'</u></span>'+(it.key==='load'&&cmOf(x)!=null?'<span class="cm">골반 약 '+cmOf(x)+'cm 뒤로</span>':'')+mini(it,x)+'<span class="rg"><b>이상적인 수치</b>'+it.ideal+'</span></button>'}
 function openResult(rec,page=0){cur=rec;const m=rec.res.m,cnt=counts(m);SC=scores(m);
+  {const fr=rec.frames&&(rec.frames.contact||rec.frames.wide);if(fr)paint($('vtC'),fr,rec.res.poses.contact||rec.res.poses[Object.keys(rec.res.poses)[0]],{s:.8}).catch(()=>{})}
   const order={bad:0,mid:1,ok:2,ref:3},worst=ITEMS.slice().sort((a,b)=>order[m[a.key].c]-order[m[b.key].c]||offBy(b,m[b.key])/(b.hi-b.lo)-offBy(a,m[a.key])/(a.hi-a.lo))[0],wm=m[worst.key];
   let h='<div class="t wide hero"><span class="date">'+fmt(rec.at)+' 분석'+(rec.slow>1?' · 슬로모션 (약 1/'+rec.slow+' 속도로 판단)':'')+'</span><h1>'+
     (cnt.bad?'고칠 곳이<br><em>'+cnt.bad+'가지 보여요</em>':cnt.ok>=11?'좋은 점이<br><em>더 많은 스윙이에요</em>':'조금만 다듬으면<br><em>더 좋아져요</em>')+'</h1>'+
