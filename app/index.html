@@ -491,18 +491,10 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 </ol>
 </div>
 </div>
-<div class="pg" data-t="영상 고르기" hidden>
-<div class="card kind">
-<h2>어떤 영상인가요?</h2>
-<div class="seg" role="group" aria-label="영상 종류">
-<button type="button" data-slow="1" aria-pressed="true">일반 영상</button>
-<button type="button" data-slow="0" aria-pressed="false">슬로모션</button>
-</div>
-<p id="kindP">휴대폰 기본 촬영이면 일반 영상이에요. 회전 순서 · 꼬임 각도는 슬로모션일 때 더 정확해요.</p>
-</div>
+<div class="pg" data-t="영상 올리기" hidden>
 <div class="safe"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>영상은 서버로 올라가지 않아요. 지금 쓰는 기기 안에서만 분석하고, 결과도 이 기기에만 저장돼요.</span></div>
-<label class="btn" id="pick" tabindex="0" role="button">스윙 영상 고르기<input type="file" id="file" accept="video/*" hidden></label>
-<p class="note">20초 이하 영상 · 분석은 30초~1분쯤 걸려요</p>
+<label class="btn" id="pick" tabindex="0" role="button">스윙 영상 업로드<input type="file" id="file" accept="video/*" hidden></label>
+<p class="note">휴대폰 기본 카메라로 찍은 20초 이하 영상 · 분석은 30초~1분쯤 걸려요</p>
 <div class="err" id="err" hidden></div>
 <a class="plink" href="privacy.html">개인정보 처리방침</a>
 </div>
@@ -919,7 +911,7 @@ function deckHTML(rec){const m=rec.res.m,cnt=counts(m),FL=flowData(rec),N=ITEMS.
       '<div class="r"><span class="lb">'+String(i+1).padStart(2,'0')+' / '+ITEMS.length+' · '+PHASES.find(p=>p.id===it.phase).name+'</span><div class="hrow"><h2>'+it.name+'</h2><span class="chp '+x.c+'">'+VT[x.c]+'</span></div>'+
       '<div class="vrow"><div class="big '+x.c+'-c'+(isTxt(it)||it.key==='load'||it.key==='wt'?' txt':'')+'">'+showVal(it,x)+'<u>'+showUnit(it,x)+'</u></div>'+
       '<div class="idl">'+(cm!=null?'<small>골반 이동</small><b style="color:#F5F5F0">약 '+cm+'cm</b><small style="margin-top:14px">':'<small>')+'이상적인 수치</small><b>'+it.ideal+'</b></div></div>'+
-      (it.acc&&x.acc&&x.c!=='ref'?'<div class="acc">정확도 보통 · 슬로모션으로 찍으면 더 정확해요</div>':'')+viz+
+      (it.acc&&x.acc&&x.c!=='ref'?'<div class="acc">정확도 보통 · 빠른 동작이라 오차가 조금 있을 수 있어요</div>':'')+viz+
       '<p class="res">'+it.tip(x)+'</p>'+
       '<div class="cards"><div class="why"><span class="lb">무엇을 측정했나요</span><p>'+it.how+'</p></div><div class="why"><span class="lb">왜 중요한가요</span><p>'+it.why+'</p></div>'+
       '<div class="drl"><span class="lb">'+((x.c==='ok'||x.c==='ref')?'유지 연습':'이렇게 연습해요')+'</span><b>'+it.drill[0]+'</b><p>'+it.drill[1]+'</p></div></div></div>'+
