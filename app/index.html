@@ -809,7 +809,7 @@ async function statCard(rec){const cv=$('scC');if(!cv)return;const c=cv.getConte
     c.fillStyle='#A9A9A2';c.font='800 24px '+KR;c.fillText(a.n,x+20,y+36);c.fillStyle=BAND_C[band(a.v)];c.font='800 40px '+EN;c.fillText(a.v==null?'-':String(a.v),x+20,y+78)});
   c.fillStyle='#FFFFFF14';c.fillRect(56,772,W-112,2);
   ITEMS.forEach((it,i)=>{const col=i<8?0:1,row=i<8?i:i-8,x=56+col*500,y=800+row*58,w=468,v=sc.by[it.key],b=band(v);
-    c.fillStyle='#E6E6E0';c.font='800 25px '+KR;c.fillText(it.name,x,y+26);
+    c.fillStyle='#E6E6E0';c.font='800 25px '+KR;c.fillText(it.name,x,y+26);if(rec.res.m[it.key]&&rec.res.m[it.key].rf){const nw=c.measureText(it.name).width;c.fillStyle='#8A8A84';c.font='700 19px '+KR;c.fillText('참고',x+nw+10,y+25)}
     c.textAlign='right';c.fillStyle=BAND_C[b];c.font=(v==null?'800 22px '+KR:'800 28px '+EN);c.fillText(v==null?'참고':String(v),x+w,y+28);c.textAlign='left';
     c.fillStyle='#FFFFFF14';rr(x,y+38,w,9,5);c.fill();if(v!=null){c.fillStyle=BAND_C[b];rr(x,y+38,Math.max(10,w*v/100),9,5);c.fill()}});
   c.fillStyle='#6F6F69';c.font='700 22px '+KR;c.fillText('참고 점수 · 찍은 방향에 따라 달라질 수 있어요',56,H-58);

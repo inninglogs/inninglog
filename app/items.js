@@ -199,8 +199,13 @@ export function seqBad(ord, thr = 1 / 30) {
 export const REF_KEYS = ['shoulder', 'xfactor', 'seq'];
 export function refMark(m) { if (!m) return m; REF_KEYS.forEach(k => { const x = m[k]; if (x && !x.rf) { if (x.raw == null) x.raw = x.c; x.c = 'ref'; x.rf = 1; } }); return m; }
 const REF_TAIL = ' 폰 영상으로는 정확히 재기 어려워서 참고로만 봐 주세요.';
+// 참고 항목은 원래 판정으로 점수를 매기되, 총점에는 보통 항목의 30%만 반영해요
+export const REF_W = 0.3;
 export function scoreOf(it, m) {
-  if (REF_KEYS.includes(it.key)) return null;
+  if (m && m.rf && REF_KEYS.includes(it.key)) {
+    if (it.key === 'seq' && (m.raw === 'ref' || m.raw == null)) { if (!m.ord || !m.ord.length) return null; const n = seqBad(m.ord).filter(Boolean).length; return Math.max(45, 90 - 10 * n); }
+    return scoreOf(it, { ...m, c: m.raw, rf: 0 });
+  }
   if (!m || m.c === 'ref' || m.na) return null;
   if (it.key === 'seq') { const g = m.g1 ?? 0; return m.c === 'ok' ? Math.round(88 + cl((g - 0.01) / 0.05) * 12) : m.c === 'mid' ? 76 : Math.round(66 - cl(-g / 0.12) * 26); }
   const { lo, hi, gmin, gmax } = it, v = m.v;
@@ -222,10 +227,13 @@ export function scoreOf(it, m) {
 }
 export function scores(m) {
   const by = {}; ITEMS.forEach(it => { by[it.key] = scoreOf(it, m[it.key]); });
-  const avg = a => { const b = a.filter(x => x != null); return b.length ? Math.round(b.reduce((s, x) => s + x, 0) / b.length) : null; };
-  // 엄하게: 평균에서 '개선 필요' 하나당 4점, '조금 아쉬워요' 하나당 1.5점을 빼요
-  const mean = avg(Object.values(by)), nb = ITEMS.filter(it => m[it.key] && m[it.key].c === 'bad').length, nm = ITEMS.filter(it => m[it.key] && m[it.key].c === 'mid').length;
-  const total = mean == null ? null : Math.max(0, Math.round(mean - 4 * nb - 1.5 * nm));
-  return { by, total, areas: AREAS.map(([n, ks]) => ({ n, v: avg(ks.map(k => by[k])) })) };
+  const wOf = k => (m[k] && m[k].rf && REF_KEYS.includes(k)) ? REF_W : 1;
+  const avg = ks => { let s = 0, w = 0; ks.forEach(k => { if (by[k] != null) { s += by[k] * wOf(k); w += wOf(k); } }); return w ? Math.round(s / w) : null; };
+  // 엄하게: 평균에서 '개선 필요' 하나당 4점, '조금 아쉬워요' 하나당 1.5점을 빼요 (참고 항목은 30%만)
+  const verdict = k => { const x = m[k]; return x ? (x.rf ? x.raw : x.c) : null; };
+  const pen = ITEMS.reduce((t, it) => { const v = verdict(it.key); return t + (v === 'bad' ? 4 : v === 'mid' ? 1.5 : 0) * wOf(it.key); }, 0);
+  const mean = avg(ITEMS.map(it => it.key));
+  const total = mean == null ? null : Math.max(0, Math.round(mean - pen));
+  return { by, total, areas: AREAS.map(([n, ks]) => ({ n, v: avg(ks) })) };
 }
 export const band = s => s == null ? 'ref' : s >= 85 ? 'ok' : s >= 70 ? 'mid' : 'bad';
