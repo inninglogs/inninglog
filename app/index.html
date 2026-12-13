@@ -238,9 +238,17 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
 .ilc{position:relative;display:flex;flex-direction:column;gap:10px;margin-top:14px;padding:18px;border-radius:20px;background:#121212;border:1px solid #FFFFFF1A}
 #ilList .ilc .iml{top:18px;right:18px}
+.ilcta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ilcta a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:14px;background:#fff;color:#161616;text-decoration:none;font-weight:800;font-size:16px}
+.ilcta a.wm,.ilcta a.tx{grid-column:1/-1}
+.ilcta a.wm svg{width:20px;height:27px}.ilcta a.wm span{font-family:"Chakra Petch",Archivo,sans-serif;font-size:24px;font-weight:700}
+.ilcta a.ic svg{width:34px;height:34px}
+.ilcta a:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.ilc .ilcta{margin-top:6px}
 .ilc.iltop{background:none;border:0;padding:0;margin-top:16px}
 .nav button{border:0;background:transparent;border-radius:12px;padding:8px 4px;font-weight:800;font-size:13px;color:var(--mute);cursor:pointer;display:grid;justify-items:center;gap:3px}
 .nav button svg{width:22px;height:22px}
+.nav button.ilnav{align-content:center}.nav button.ilnav svg{width:34px;height:34px}
 .stage.sm{margin-top:14px}
 .stage.sm video{height:200px;object-fit:contain}.stage.sm canvas{object-fit:contain}
 .iw{margin-top:16px;padding:18px 18px 14px;border-radius:20px;background:#121212;border:1px solid #FFFFFF1A}
@@ -651,7 +659,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <section id="v-il" hidden>
 <h1>우리 팀만의<br><em>프로 같은 기록실</em></h1>
 <p class="lead">이닝로그는 사회인 야구팀 기록 홈페이지를 만들어요.</p>
-<div class="ilc iltop"><div class="cta"><a class="g" href="https://inninglog.co.kr/?from=app-tab" target="_blank" rel="noopener">이닝로그 홈페이지<span>inninglog.co.kr</span></a><a href="https://inninglog.co.kr/redfoxes/?from=app-tab" target="_blank" rel="noopener">레드폭스 팀 홈페이지 샘플<span>보기</span></a><a href="https://pf.kakao.com/_PuCxmX" target="_blank" rel="noopener">카카오톡 문의<span>채널 열기</span></a><a href="https://www.instagram.com/inninglog_official/" target="_blank" rel="noopener">인스타그램<span>@inninglog_official</span></a></div></div>
+<div class="ilc iltop"><div class="ilcta"><a class="wm" href="https://inninglog.co.kr/?from=app-tab" target="_blank" rel="noopener" aria-label="이닝로그 홈페이지"><svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#161616" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#7DC94A"/></svg><span>inninglog</span></a><a class="tx" href="https://inninglog.co.kr/redfoxes/?from=app-tab" target="_blank" rel="noopener">팀 홈페이지 샘플</a><a class="ic" href="https://pf.kakao.com/_PuCxmX" target="_blank" rel="noopener" aria-label="카카오톡 문의"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#FEE500"/><path d="M20 10c-6.6 0-12 4.2-12 9.4 0 3.4 2.3 6.3 5.7 8l-1.2 4.4c-.1.4.3.7.7.5l5.2-3.4c.5.1 1.1.1 1.6.1 6.6 0 12-4.2 12-9.4S26.6 10 20 10z" fill="#191919"/></svg></a><a class="ic" href="https://www.instagram.com/inninglog_official/" target="_blank" rel="noopener" aria-label="인스타그램"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset=".85" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#igg)"/><rect x="10" y="10" width="20" height="20" rx="6" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="20" cy="20" r="4.8" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="26.2" cy="13.8" r="1.4" fill="#fff"/></svg></a></div></div>
 <div id="ilList"></div>
 </section>
 </main>
@@ -662,7 +670,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button type="button" data-go="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>내 기록</button>
 <button type="button" data-go="vid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 10l4-2.5v9L17 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>분석 영상</button>
 <button type="button" data-go="cmp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>전후 비교</button>
-<button type="button" data-go="il"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#121212" stroke="#FFFFFF33"/><g transform="translate(4.6 3.4) scale(.25)"><path d="M10 38 L14 62 Q16 70 22 62 L36 16 Q39 6 42 16 L38 58 Q38 70 50 62" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="24" r="6" fill="#9BE564"/></g></svg>이닝로그</button>
+<button type="button" data-go="il" aria-label="이닝로그" class="ilnav"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#121212" stroke="#FFFFFF33"/><g transform="translate(4.6 3.4) scale(.25)"><path d="M10 38 L14 62 Q16 70 22 62 L36 16 Q39 6 42 16 L38 58 Q38 70 50 62" fill="none" stroke="#F5F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="24" r="6" fill="#9BE564"/></g></svg></button>
 </div></nav>
 
 <script src="sxfly.js"></script>
@@ -774,7 +782,7 @@ function introStart(){const S=$('iwS');S.innerHTML=INTRO.map(([k,h],i)=>'<div>'+
 // 이닝로그 탭: 소개 장면을 카드로 한 번에 보여줘요 (홈페이지 링크는 위 · 아래 두 곳)
 let ilDone=false,ilLk=null;
 function renderIl(){if(ilDone)return;ilDone=true;const L=$('ilList');
-  L.innerHTML=INTRO.slice(1).map(([k,h],j)=>{const last=j===INTRO.length-2;return '<div class="ilc">'+(last?'':'<span class="iml" aria-hidden="true">'+IMARK+'</span>')+(k?'<span class="k">'+k+'</span>':'')+(last?h.replace(/<a class="g"[\s\S]*<\/a>/,$('v-il').querySelector('.iltop .cta').innerHTML):h)+'</div>'}).join('');
+  L.innerHTML=INTRO.slice(1).map(([k,h],j)=>{const last=j===INTRO.length-2;return '<div class="ilc">'+(last?'':'<span class="iml" aria-hidden="true">'+IMARK+'</span>')+(k?'<span class="k">'+k+'</span>':'')+(last?h.replace(/<a class="g"[\s\S]*<\/a>/,'</div>'+$('v-il').querySelector('.iltop').innerHTML.replace('id="igg"','id="igg2"').replace('url(#igg)','url(#igg2)')+'<div>'):h)+'</div>'}).join('');
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;
     if(t.classList.contains('sx-fd')&&window.sxFly)window.sxFly(t,1);
