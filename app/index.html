@@ -234,10 +234,11 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 .fine{margin-top:16px;font-size:12.5px;color:var(--sub);line-height:1.6}
 
 /* ===== 아래 메뉴 ===== */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0B0B0BF2;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateZ(0);-webkit-transform:translateZ(0);background:#0B0B0BF2;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 .nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .nav button{border:0;background:transparent;border-radius:12px;padding:8px 4px;font-weight:800;font-size:13px;color:var(--mute);cursor:pointer;display:grid;justify-items:center;gap:3px}
 .nav button svg{width:22px;height:22px}
+.cmpGo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .nav button[aria-current=page]{color:var(--dk);background:var(--lemon)}
 
 /* ===== 분석 영상 ===== */
@@ -1097,8 +1098,10 @@ function renderCmp(bid,aid){const l=load();cancelAnimationFrame(anim);
       const g=it.key==='seq'?'':gauge(a.v,it.lo,Math.min(it.hi,it.gmax),it.gmin,it.gmax,b.v);
       h+='<div class="cc'+(g?'':' noG')+'"><div class="ct"><b>'+it.name+'</b><span class="mv '+mv+'">'+({up:'좋아짐',down:'나빠짐',same:'그대로'})[mv]+'</span></div>'+
         '<div class="cv"><span class="bf">'+cmpVal(it,b)+'</span><span class="ar">→</span><span class="af">'+cmpVal(it,a)+'</span><small>'+ds+' · 지금 '+VT[a.c]+'</small></div>'+g+'</div>'})});
-  h+='</div><p class="fine">주황 막대가 연습 전, 파란 막대가 연습 후예요. 초록 칸 안으로 들어올수록 좋아요. 같은 장소, 같은 각도로 찍어야 정확하게 비교할 수 있어요.</p>';
+  h+='</div><p class="fine">주황 막대가 연습 전, 파란 막대가 연습 후예요. 초록 칸 안으로 들어올수록 좋아요. 같은 장소, 같은 각도로 찍어야 정확하게 비교할 수 있어요.</p>'+
+    '<div class="cmpGo"><button class="btn ghost" type="button" data-to="hist">내 기록 보기</button><button class="btn lemon" type="button" data-to="start">새 스윙 분석하기</button></div>';
   $('cmpBody').innerHTML=h;bindSel();
+  $('cmpBody').querySelectorAll('.cmpGo [data-to]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.to;if(g==='hist')renderHist();show(g)}));
   let scene='contact';
   const draw=()=>paint($('cvM'),A.frames[scene],A.res.poses[scene],{ghost:B.res.poses[scene]});
   draw();
