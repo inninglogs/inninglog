@@ -580,7 +580,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 import {FilesetResolver,PoseLandmarker} from '../swing/vision_bundle.mjs';
 import {analyze,SAMPLE_FPS} from './engine.js';
 import {drawMark} from './mark.js';
-import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy,scores,band,seqBad} from './items.js';
+import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy,scores,band,seqBad,refMark} from './items.js';
 const $=id=>document.getElementById(id);
 const KEY='inninglog_app_history_v1',MAXD=20,MAXSAVE=10;
 const VIEWS=['start','run','res','item','hist','cmp','vid'];
@@ -599,7 +599,7 @@ document.querySelectorAll('#v-start .seg button').forEach(b=>b.addEventListener(
 /* ---------- 저장 ---------- */
 const load=()=>{let a;try{a=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){a=[]}
   // 예전 기록에는 상/하체 분리가 없어서 '참고'로 채워요
-  a.forEach(r=>{const m=r&&r.res&&r.res.m;if(m&&!m.sep)m.sep={v:0,c:'ref',na:1,hb:0}});return a};
+  a.forEach(r=>{const m=r&&r.res&&r.res.m;if(m&&!m.sep)m.sep={v:0,c:'ref',na:1,hb:0};refMark(m)});return a};
 function save(list){while(list.length){try{localStorage.setItem(KEY,JSON.stringify(list));return true}catch(e){list.pop()}}localStorage.removeItem(KEY);return false}
 const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const counts=m=>{const c={ok:0,mid:0,bad:0,ref:0};ITEMS.forEach(it=>c[m[it.key].c]++);return c};
@@ -664,7 +664,7 @@ async function run(file){
   let res,useSlow=slow||1;
   const tryA=f=>{try{return analyze(F,W,H,{slow:f})}catch(e){console.error(e);return{error:'계산 중 문제가 생겼어요. 다른 영상으로 다시 해 주세요.'}}};
   if(slow===0){const est=handWidth(F)/3.5;useSlow=est<2.83?2:est<5.66?4:8}
-  res=tryA(useSlow);
+  res=tryA(useSlow);if(res&&res.m)refMark(res.m);
   if(res.error)return fail(res.error);
   const frames={};
   for(const [k,fi] of Object.entries(res.keys)){await seekFrame(v,(fi+.5)/SAMPLE_FPS);frames[k]=cropFrame(v,res.poses[k],W,H)}

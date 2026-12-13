@@ -62,7 +62,7 @@ export const ITEMS = [
     frame: 'plant', hl: L => [[L.s, L.bs]], basis: '범위는 코칭 참고값',
     how: '체중을 가장 많이 모은 순간부터 앞발을 디딜 때까지 어깨가 먼저 돌아간 각도를 측정했어요.',
     why: '앞어깨가 일찍 열리면 몸이 먼저 돌아서 바깥쪽 공에 힘이 빠지고 타구가 한쪽으로만 가요.',
-    tip: (m) => m.c === 'ok' ? '앞발을 디딜 때까지 앞어깨를 잘 닫아 뒀어요.' : '앞발을 딛기 전에 어깨가 먼저 ' + m.v + '° 돌았어요. 바깥쪽 공에 약해질 수 있어요.',
+    tip: (m) => ((m.raw || m.c) === 'ok' ? '앞발을 디딜 때까지 앞어깨를 잘 닫아 둔 것 같아요.' : '앞발을 딛기 전에 어깨가 먼저 ' + m.v + '° 돈 것 같아요. 바깥쪽 공에 약해질 수 있어요.') + (m.rf ? REF_TAIL : ''),
     drill: ['앞어깨 닫고 딛기', '앞어깨 너머로 투수를 보며 딛고 1초 멈춘 뒤 스윙 · 3세트 × 10번'],
     drill2: ['턱 앞어깨 붙이기', '앞발 디딜 때까지 턱을 앞어깨에 붙인 채 빈 스윙 · 3세트 × 10번'],
   },
@@ -71,7 +71,7 @@ export const ITEMS = [
     frame: 'xf', hl: L => [[L.s, L.bs], [L.h, 24 + 23 - L.h]], basis: '범위는 코칭 참고값', acc: true,
     how: '체중을 모을 때부터 임팩트 전까지, 골반과 어깨가 돌아간 각도 차이 중 가장 큰 값을 측정했어요.',
     why: '골반이 먼저 돌고 어깨가 늦게 따라오면 몸이 고무줄처럼 꼬였다가 풀리면서 배트 스피드가 올라가요.',
-    tip: (m) => m.c === 'ok' ? '골반과 어깨가 알맞게 꼬였다가 풀렸어요.' : m.v < 10 ? '골반과 어깨가 거의 같이 돌아요. 꼬임에서 나오는 힘을 덜 쓰고 있어요.' : '꼬임이 아주 커요. 타이밍이 늦어지거나 허리에 무리가 갈 수 있어요.',
+    tip: (m) => ((m.raw || m.c) === 'ok' ? '골반과 어깨가 알맞게 꼬였다가 풀린 것 같아요.' : m.v < 10 ? '골반과 어깨가 거의 같이 도는 것 같아요. 꼬임에서 나오는 힘을 덜 쓰고 있을 수 있어요.' : '꼬임이 아주 큰 것 같아요. 타이밍이 늦어지거나 허리에 무리가 갈 수 있어요.') + (m.rf ? REF_TAIL : ''),
     drill: ['골반 먼저 돌리기', '배트를 어깨에 메고 앞발 딛으며 골반만 먼저 돌리기 · 3세트 × 10번'],
     drill2: ['배트 등 뒤로 걸고 골반 회전', '어깨는 두고 배꼽이 투수 쪽을 먼저 보게 돌리기 · 3세트 × 15번'],
   },
@@ -92,6 +92,7 @@ export const ITEMS = [
     how: '앞발이 땅을 디딘 순간과 골반 · 뒷발 · 어깨 · 손이 각각 움직이기 시작한 순간을 찾아 순서를 측정했어요. 가장 많이 감긴 자세에서 조금(15%) 움직인 순간을 출발로 봤어요.',
     why: '힘은 뒷발로 땅을 밀며 만들어지고, 앞발이 땅을 디디면 골반 → 어깨 → 손 순서로 돌며 배트 끝까지 전달돼요. 뒷발은 골반과 함께 돌아요.',
     tip: (m) => { const u = m.up === 'h' ? '손이' : '어깨가', g = Math.abs(m.g1).toFixed(2);
+      if (m.rf) return ((m.raw || 'ok') === 'ok' ? '골반이 먼저 출발하고 ' + g + '초 뒤 ' + u + ' 따라온 것 같아요.' : (m.raw === 'mid' || m.raw === 'ref') ? '골반과 상체가 거의 같이 출발한 것 같아요.' : u + ' 골반보다 ' + g + '초 먼저 출발한 것 같아요.') + ' 일반 영상은 장면 사이가 0.03초라' + REF_TAIL.replace(' 폰 영상으로는 정확히 재기 어려워서', '');
       if (m.c === 'ref') return (m.g1 > 0 ? '골반이 먼저 출발한 것 같지만' : m.g1 < 0 ? u + ' 먼저 출발한 것 같지만' : '골반과 상체가 거의 같이 출발했고,') + ' 차이(' + g + '초)가 사진 한 장 간격(0.03초)보다 작아 참고로만 봐 주세요.';
       return (m.raw || m.c) === 'ok' ? '골반이 먼저 출발하고 ' + g + '초 뒤 ' + u + ' 따라왔어요. 이상적인 순서예요.' : (m.raw || m.c) === 'mid' ? '골반과 상체가 거의 같이 출발했어요. 골반이 조금 먼저 출발하면 힘이 더 이어져요.' : u + ' 골반보다 ' + g + '초 먼저 출발했어요. 팔로만 치는 스윙이 되기 쉬워요.'; },
     drill: ['멈춤 회전', '앞발 딛고 골반만 돌린 뒤 잠깐 멈췄다가 어깨 · 팔 순서로 스윙 · 3세트 × 10번'],
@@ -194,8 +195,12 @@ export function seqBad(ord, thr = 1 / 30) {
   const R = { pl: 0, p: 1, s: 2, h: 3 };
   return (ord || []).map((e, i, a) => e.k in R && a.slice(i + 1).some(f => f.k in R && R[f.k] < R[e.k] && f.t - e.t > thr + 1e-9));
 }
+// 폰 영상으로는 흔들림이 커서 '참고'로만 보여 주고 총점에서 빼는 항목 (몸이 도는 각도 · 시간 차이)
+export const REF_KEYS = ['shoulder', 'xfactor', 'seq'];
+export function refMark(m) { if (!m) return m; REF_KEYS.forEach(k => { const x = m[k]; if (x && !x.rf) { if (x.raw == null) x.raw = x.c; x.c = 'ref'; x.rf = 1; } }); return m; }
+const REF_TAIL = ' 폰 영상으로는 정확히 재기 어려워서 참고로만 봐 주세요.';
 export function scoreOf(it, m) {
-  if (it.key === 'seq' && m && m.c === 'ref') { if (!m.ord || !m.ord.length) return null; const n = seqBad(m.ord).filter(Boolean).length; return Math.max(45, 90 - 10 * n); }
+  if (REF_KEYS.includes(it.key)) return null;
   if (!m || m.c === 'ref' || m.na) return null;
   if (it.key === 'seq') { const g = m.g1 ?? 0; return m.c === 'ok' ? Math.round(88 + cl((g - 0.01) / 0.05) * 12) : m.c === 'mid' ? 76 : Math.round(66 - cl(-g / 0.12) * 26); }
   const { lo, hi, gmin, gmax } = it, v = m.v;
