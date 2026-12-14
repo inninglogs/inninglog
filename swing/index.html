@@ -777,8 +777,10 @@ function introStart(){const S=$('iwS');S.innerHTML=INTRO.map(([k,h],i)=>'<div>'+
       const lk=sc.querySelector('.lkf');if(lk&&!matchMedia('(prefers-reduced-motion: reduce)').matches)lockerPlay(lk)}
     $('iwB').style.transform='scaleX('+Math.min(1,el/INTRO_TOT)+')';
     // 진행률: 실제 분석과 소개 시간 중 느린 쪽에 맞춰요
-    if(runState==='run'){const tp=Math.min(1,el/INTRO_TOT),p=Math.min(realP,tp);
-      if(realP>=1&&tp>=1)runFinish();else progShow(Math.min(p,.99),realP>tp?(p<.35?'관절 찾는 중':p<.8?'자세 계산 중':'결과 정리 중'):realT)}
+    if(runState==='run'){const tp=Math.min(1,el/INTRO_TOT);
+      // 초반엔 빠르게, 끝으로 갈수록 천천히 (소개 화면 끝과 함께 마무리)
+      let p=(1-Math.pow(1-tp,2))*.97;if(tp>=1&&realP<1)p=.97+.02*(1-Math.exp(-(el-INTRO_TOT)/8000));
+      if(realP>=1&&tp>=1)runFinish();else progShow(Math.min(p,.99),p<.35?'관절 찾는 중':p<.8?'자세 계산 중':'결과 정리 중')}
     // 소개는 한 번만 재생하고 마지막 장면에 멈춰요
     if(el<INTRO_TOT||runState==='run')introRaf=requestAnimationFrame(tick);else introRaf=0};
   introStop();introRaf=requestAnimationFrame(tick)}
