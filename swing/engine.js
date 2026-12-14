@@ -79,6 +79,7 @@ export function analyze(F0, W, H, opt = {}) {
   const mv = j => Math.abs(pt(j, ci)[0] - avg(k => pt(j, k)[0]));
   let lead = mv(27) >= mv(28) ? 'L' : 'R';
   if (Math.max(mv(27), mv(28)) < T0 * 0.12) { const hv = hand(ci)[0] - hand(Math.max(0, ci - 3))[0]; lead = (pt(27, ci)[0] > pt(28, ci)[0]) === (hv > 0) ? 'L' : 'R'; }
+  if (opt.lead === 'L' || opt.lead === 'R') lead = opt.lead; // 개발용: 프로 데이터를 만들 때 앞발을 직접 지정
   const L = lead === 'L'
     ? { a: 27, k: 25, h: 23, s: 11, e: 13, w: 15, ba: 28, bk: 26, bh: 24, bs: 12, be: 14, bw: 16, bheel: 30, btoe: 32 }
     : { a: 28, k: 26, h: 24, s: 12, e: 14, w: 16, ba: 27, bk: 25, bh: 23, bs: 11, be: 13, bw: 15, bheel: 29, btoe: 31 };
@@ -230,6 +231,9 @@ export function analyze(F0, W, H, opt = {}) {
   // 프로 비교용 순간: 테이크백(손과 앞발이 가장 벌어진 순간), 골반 회전(착지 → 임팩트 사이 골반이 절반쯤 돈 순간)
   let pvk = pl; { const half = (rotP[pl] + rotP[ci]) / 2; while (pvk < ci - 1 && rotP[pvk] < half) pvk++; if (ci - pl >= 2) pvk = Math.max(pl + 1, pvk); }
   const keys = { setup: Math.floor(sEnd / 2), load: ldk || Math.floor(sEnd / 2), take: sk, plant: pl, pelv: pvk, xf: xfk, contact: ci, finish: fi };
+  // 개발용: 프로 데이터를 만들 때 6구간 장면을 직접 지정할 수 있어요 (opt.proKeys)
+  const PK = opt.proKeys || null;
+  if (PK) Object.keys(PK).forEach(k => { if (PK[k] != null) keys[k] = clampK(PK[k]); });
   const lead3 = { a: L.a, k: L.k, h: L.h, s: L.s, e: L.e, w: L.w, ba: L.ba, bs: L.bs, be: L.be, bw: L.bw, bheel: L.bheel, btoe: L.btoe };
   // 프로 비교: 6구간마다 관절 각도와 임팩트 기준 시간
   const PRO_K = ['load', 'take', 'plant', 'pelv', 'contact', 'finish'];
@@ -239,7 +243,8 @@ export function analyze(F0, W, H, opt = {}) {
     // 배트는 관절 인식에 안 잡혀요: 앞팔(팔꿈치 → 손목)이 바닥과 이루는 각도를 참고값으로만 써요
     bat: r1(Math.abs(Math.atan2(pt(L.e, k)[1] - pt(L.w, k)[1], Math.abs(pt(L.w, k)[0] - pt(L.e, k)[0])) * 180 / Math.PI)),
   });
-  const pro = Object.fromEntries(PRO_K.map(nm => { const k = clampK(keys[nm]); return [nm, { t: r2(k * DT - tHit), a: angAt(k) }]; }));
+  const tHitP = PK && PK.contact != null ? keys.contact * DT : tHit;
+  const pro = Object.fromEntries(PRO_K.map(nm => { const k = clampK(keys[nm]); return [nm, { t: r2(k * DT - tHitP), a: angAt(k) }]; }));
   return {
     ci, pl, si, fi, pro, lead: lead3, side: lead, m, keys, slow, dt: DT,
     swing: r10((ci - si) * DT), tHit: r2(tHit),
