@@ -525,6 +525,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
 </style>
+<script src="../ga.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -793,12 +794,12 @@ function renderIl(){if(ilDone)return;ilDone=true;const L=$('ilList');
     if(t.classList.contains('sx-fd')&&window.sxFly)window.sxFly(t,1);
     if(t.classList.contains('lkf')&&!rm&&$('v-run').hidden)lockerPlay(t)}),{threshold:.5});
   L.querySelectorAll('.sx-fd,.lkf').forEach(x=>io.observe(x))}
-function runFinish(){runState='done';$('runH').innerHTML='스윙 측정이<br><em>끝났어요</em>';progShow(1,'분석 완료');$('runMsg').textContent='결과를 확인해 보세요';$('iwDone').hidden=false}
+function runFinish(){runState='done';window.ev&&ev('analyze_done');$('runH').innerHTML='스윙 측정이<br><em>끝났어요</em>';progShow(1,'분석 완료');$('runMsg').textContent='결과를 확인해 보세요';$('iwDone').hidden=false}
 function newSwing(){introStop();runState=null;runRec=null;$('err').hidden=true;show('start');goStart(4)}
 $('iwGo').addEventListener('click',()=>{if(runRec)openResult(runRec)});
 $('iwNew').addEventListener('click',newSwing);
 async function run(file){
-  $('err').hidden=true;runState='run';runRec=null;realP=0;$('runH').innerHTML='스윙을<br><em>측정하는 중이에요</em>';realT='영상 여는 중';progShow(0,realT);show('run');introStart();
+  $('err').hidden=true;runState='run';window.ev&&ev('analyze_start');runRec=null;realP=0;$('runH').innerHTML='스윙을<br><em>측정하는 중이에요</em>';realT='영상 여는 중';progShow(0,realT);show('run');introStart();
   const v=$('vid'),or=await openVid(v,URL.createObjectURL(file));
   if(!or.ok)return fail(openMsg(or));
   const maxD=MAXD*(slow!==1?3:1);
@@ -1004,7 +1005,7 @@ function playerCard(rec){const m=rec.res.m,cnt=counts(m),el=$('pcard');if(!el)re
     c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0)})}
 
 /* ---------- 공유 · 저장이 끝난 뒤: 다음 행동 권하기 ---------- */
-function done(kind){const d=$('doneDlg');if(!d||d.open)return;$('doneH').textContent=kind==='save'?'저장했어요!':'공유했어요!';try{d.showModal()}catch(e){}}
+function done(kind){if(kind==='save'&&window.ev)ev('save');const d=$('doneDlg');if(!d||d.open)return;$('doneH').textContent=kind==='save'?'저장했어요!':'공유했어요!';try{d.showModal()}catch(e){}}
 $('dClose').addEventListener('click',()=>$('doneDlg').close());
 $('dTeam').addEventListener('click',()=>$('doneDlg').close());
 $('dChal').addEventListener('click',async()=>{const url='https://inninglog.co.kr/swing/?from=challenge',
