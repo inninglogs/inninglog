@@ -79,6 +79,11 @@ export function analyze(F0, W, H, opt = {}) {
   const mv = j => Math.abs(pt(j, ci)[0] - avg(k => pt(j, k)[0]));
   let lead = mv(27) >= mv(28) ? 'L' : 'R';
   if (Math.max(mv(27), mv(28)) < T0 * 0.12) { const hv = hand(ci)[0] - hand(Math.max(0, ci - 3))[0]; lead = (pt(27, ci)[0] > pt(28, ci)[0]) === (hv > 0) ? 'L' : 'R'; }
+  // 다리를 드는 타자: 스윙 시작 전(준비 ~ 손 출발)에 더 크게 움직인 발목이 앞발이에요
+  // (정면 영상에서는 임팩트 뒤 뒷발이 돌아가며 더 많이 움직여 보여서 앞뒤가 바뀌곤 했어요)
+  { const pre = j => { let mx = 0; const b = [avg(k => pt(j, k)[0]), avg(k => pt(j, k)[1])]; for (let k = sEnd; k <= Math.max(sEnd, si); k++) mx = Math.max(mx, dist(pt(j, k), b)); return mx; };
+    const pl27 = pre(27), pl28 = pre(28), big = Math.max(pl27, pl28), sm = Math.min(pl27, pl28);
+    if (big > T0 * 0.15 && big > sm * 1.6) lead = pl27 > pl28 ? 'L' : 'R'; }
   const L = lead === 'L'
     ? { a: 27, k: 25, h: 23, s: 11, e: 13, w: 15, ba: 28, bk: 26, bh: 24, bs: 12, be: 14, bw: 16, bheel: 30, btoe: 32 }
     : { a: 28, k: 26, h: 24, s: 12, e: 14, w: 16, ba: 27, bk: 25, bh: 23, bs: 11, be: 13, bw: 15, bheel: 29, btoe: 31 };
