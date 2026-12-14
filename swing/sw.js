@@ -1,7 +1,7 @@
 // 이닝로그 타격 분석 · 오프라인 캐시
 // 앱 파일은 새 버전을 먼저 받고(인터넷 없으면 저장본), 분석 모델 파일은 저장본을 먼저 써요.
 const C = 'inninglog-app-v2';
-const CORE = ['./', 'engine.js', 'items.js', 'video.js', 'mark.js', 'sxscene.js', 'sxfly.js', 'manifest.webmanifest', 'privacy.html', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const CORE = ['./', 'engine.js', 'items.js', 'video.js', 'mark.js', 'sxscene.js', 'sxfly.js', 'manifest.webmanifest', 'privacy.html', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'pro.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('inninglog-app-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim()));

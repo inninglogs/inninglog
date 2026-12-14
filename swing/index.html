@@ -524,6 +524,71 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 @media (max-width:640px){.wrap{zoom:.9}.nav{padding:7px 10px calc(7px + env(safe-area-inset-bottom))}.nav button{padding:7px 2px;font-size:11.5px;white-space:nowrap}.nav button svg{width:20px;height:20px}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.btn:active{transform:none}}
+/* 프로 선수 비교 */
+#v-pro{--pro:#7DB8FF}
+.px-sc{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:20px}
+.px-ring{position:relative;width:118px;height:118px}
+.px-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.px-ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
+.px-ring .n b{font:900 44px var(--en);letter-spacing:-.04em}
+.px-ring .n small{display:block;font:700 12px var(--kr);color:var(--sub);margin-top:4px}
+.px-sc h3{margin:0;font:800 20px/1.3 var(--kr);letter-spacing:-.03em}
+.px-sc h3 em{font-style:normal;color:var(--lemon)}
+.px-sc p{margin:6px 0 0;color:var(--sub);font-size:14px;font-weight:600}
+.px-card{background:var(--paper);border-radius:18px;padding:18px;margin-top:14px}
+.px-card h2{margin:0 0 12px;font:800 17px var(--kr);letter-spacing:-.02em}
+.px-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.px-stage.over{grid-template-columns:minmax(0,1fr)}
+.px-pane{position:relative;border-radius:14px;overflow:hidden;background:#101410;aspect-ratio:3/4}
+.px-pane canvas{display:block;width:100%;height:100%;object-fit:cover}
+.px-stage.over .px-pane.pr{display:none}
+.px-tag{position:absolute;left:8px;top:8px;font:800 12px var(--kr);padding:3px 8px;border-radius:6px;background:#000000B3}
+.px-tag.me{color:var(--lemon)}.px-tag.pr{color:var(--pro)}
+.px-key{position:absolute;right:8px;top:8px;display:none;gap:6px;font:800 11px var(--kr);padding:3px 8px;border-radius:6px;background:#000000B3}
+.px-stage.over .px-key{display:flex}
+.px-key i{font-style:normal}.px-key .a{color:var(--lemon)}.px-key .b{color:var(--pro)}
+.px-wm{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:4px;opacity:.88}
+.px-wm svg{width:12px;height:16px}
+.px-wm span{font:700 11px 'Chakra Petch',var(--en);color:#fff}
+.px-ph{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+.px-ph b{font:800 16px var(--kr)}
+.px-ph .pc{font:900 20px var(--en)}
+.px-ctl{display:flex;gap:8px;margin-top:10px}
+.px-ctl button{flex:1;border:0;border-radius:12px;padding:12px;background:var(--raise);font:800 14px var(--kr);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.px-ctl button[aria-pressed=true]{background:var(--lemon);color:var(--dk)}
+.px-ctl svg{width:16px;height:16px}
+.px-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px}
+.px-chips button{border:0;background:var(--raise);border-radius:8px;padding:7px 2px;font:700 11px/1.2 var(--kr);color:var(--sub);cursor:pointer}
+.px-chips button[aria-current=true]{background:var(--ink);color:var(--dk)}
+#v-pro button:focus-visible{outline:2px solid var(--lemon);outline-offset:2px}
+.px-rows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.px-rows li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;cursor:pointer}
+.px-rows .nm{font:800 15px var(--kr)}
+.px-rows .nm small{color:var(--mute);font:700 12px var(--en);margin-right:6px}
+.px-rows .v{font:900 17px var(--en);text-align:right}
+.px-rows .bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--raise);overflow:hidden}
+.px-rows .bar i{display:block;height:100%;border-radius:inherit;transform-origin:left;transform:scaleX(var(--w))}
+.px-rows .why{grid-column:1/-1;color:var(--sub);font-size:13px;font-weight:600}
+.px-ok{color:var(--ok)}.px-mid{color:var(--mid)}.px-bad{color:var(--bad)}
+.px-tr{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;height:34px}
+.px-tr>span{font:800 12px var(--kr)}
+.px-ln{position:relative;height:2px;background:#FFFFFF2E}
+.px-ln i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%}
+.px-tr.me i{background:var(--lemon)}.px-tr.pr i{background:var(--pro)}
+.px-ln i.hit{width:3px;height:16px;margin:-8px 0 0 -1.5px;border-radius:2px;background:#fff!important}
+.px-ax{display:grid;grid-template-columns:44px 1fr;gap:8px}
+.px-ax div{display:flex;justify-content:space-between;color:var(--mute);font:600 11px var(--kr)}
+.px-tn{margin:10px 0 0;color:var(--sub);font-size:13px;font-weight:600}
+.px-sh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.px-sh button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:15px 10px;font:800 15px var(--kr);cursor:pointer}
+.px-sh .ig{background:#fff;color:#161616}
+.px-sh .kk{background:#FEE500;color:#191600}
+.px-sh svg{width:20px;height:20px;flex:none}
+.px-ft{margin:14px 2px 0;color:var(--mute);font-size:12px;font-weight:600}
+.px-sample{margin-top:14px;background:var(--midbg);color:var(--mid);border-radius:12px;padding:10px 12px;font:700 13px var(--kr)}
+.px-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:var(--dk);font:800 14px var(--kr);padding:10px 16px;border-radius:12px;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
+.px-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.px-toast{transition:none}}
 </style>
 </head>
 <body>
@@ -616,6 +681,7 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <button class="vtile" type="button" id="goVid"><canvas id="vtC" aria-hidden="true"></canvas><span class="vt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="vt-tx"><b>분석 영상 만들기</b></span></button>
 <p class="outro" id="outro"></p>
 <div class="tools"><button class="btn lemon" type="button" id="pdfBtn">상세 리포트 (PDF)</button><button class="btn lemon" type="button" id="shareBtn">친구에게 공유</button></div>
+<button class="btn ghost" type="button" id="goPro" style="margin-top:8px">프로 선수와 비교하기</button>
 <button class="btn ghost" type="button" id="goCmp" hidden style="margin-top:8px">지난 분석과 비교하기</button>
 </div>
 <div class="pg" id="resTeam" data-t="우리 팀 홈페이지">
@@ -658,6 +724,14 @@ h2{margin:0;font:800 19px/1.35 var(--kr);letter-spacing:-.03em}
 <div id="cmpBody"></div>
 </section>
 
+<!-- 프로 선수 비교 -->
+<section id="v-pro" hidden>
+<button class="btn ghost sm" type="button" id="proBack">← 결과로</button>
+<h1 style="margin-top:14px">프로와<br><em>나란히 비교</em></h1>
+<p class="lead" id="proLead">내 스윙과 프로 A 스윙을 같은 순간끼리 맞춰 봤어요</p>
+<div id="proBody"></div>
+</section>
+
 <!-- 이닝로그 소개 -->
 <section id="v-il" hidden>
 <h1>우리 팀만의<br><em>프로 같은 기록실</em></h1>
@@ -682,16 +756,17 @@ import {FilesetResolver,PoseLandmarker} from './vision_bundle.mjs';
 import {analyze,SAMPLE_FPS} from './engine.js';
 import {drawMark} from './mark.js';
 import {SX_HTML} from './sxscene.js';
+import {PROS,PRO_PH,comparePro,proBand} from './pro.js';
 import {ITEMS,PHASES,ACC_NOTE,REFS,OUTRO,showVal,showUnit,cmpVal,offBy,scores,band,seqBad,refMark} from './items.js';
 const $=id=>document.getElementById(id);
 const KEY='inninglog_app_history_v1',MAXD=20,MAXSAVE=10;
-const VIEWS=['start','run','res','item','hist','cmp','vid','il'];
+const VIEWS=['start','run','res','item','hist','cmp','vid','il','pro'];
 const VT={ok:'좋아요',mid:'조금 아쉬워요',bad:'개선 필요',ref:'참고'};
 const E=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
 let slow=1,cur=null,tsBase=0,curItem=0;
 
 function show(v){VIEWS.forEach(id=>$('v-'+id).hidden=id!==v);
-  const nav={start:'start',run:'start',res:'hist',item:'hist',hist:'hist',cmp:'cmp',vid:'vid',il:'il'}[v];
+  const nav={start:'start',run:'start',res:'hist',item:'hist',hist:'hist',cmp:'cmp',vid:'vid',il:'il',pro:'hist'}[v];
   document.querySelectorAll('.nav button').forEach(b=>b.dataset.go===nav?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='start'&&runState){show('run');return}if(g==='hist')renderHist();if(g==='cmp')renderCmp();if(g==='vid')renderVid();if(g==='il')renderIl();show(g)}));
@@ -826,7 +901,7 @@ async function run(file){
   const frames={};
   for(const [k,fi] of Object.entries(res.keys)){await seekFrame(v,(fi+.5)/SAMPLE_FPS);frames[k]=cropFrame(v,res.poses[k],W,H)}
   await seekFrame(v,(res.keys.contact+.5)/SAMPLE_FPS);frames.wide=wideFrame(v,W,H);
-  const rec={id:Date.now(),at:Date.now(),slow:useSlow,res:{m:res.m,lead:res.lead,poses:res.poses,headPlant:res.headPlant,seqT:res.seqT,swing:res.swing,rot:res.rot,ix:{si:res.si,pl:res.pl,ci:res.ci,fi:res.fi,keys:res.keys}},frames};
+  const rec={id:Date.now(),at:Date.now(),slow:useSlow,res:{m:res.m,lead:res.lead,poses:res.poses,headPlant:res.headPlant,seqT:res.seqT,swing:res.swing,rot:res.rot,pro:res.pro,side:res.side,ix:{si:res.si,pl:res.pl,ci:res.ci,fi:res.fi,keys:res.keys}},frames};
   const list=load();list.unshift(rec);list.length=Math.min(list.length,MAXSAVE);save(list);
   try{await putMedia(rec.id,{file,W,H,lm:F.map(f=>f?f.img.map(p=>[Math.round(p[0]),Math.round(p[1])]):null)})}catch(e){console.warn(e)}
   runRec=rec;prog(1,'분석 완료')}
@@ -856,7 +931,7 @@ async function paint(cv,fr,pose,opt={}){
 function align(src,dst){const hc=p=>[(p[23][0]+p[24][0])/2,(p[23][1]+p[24][1])/2],sc=p=>[(p[11][0]+p[12][0])/2,(p[11][1]+p[12][1])/2];
   const ts=Math.hypot(...[0,1].map(i=>sc(src)[i]-hc(src)[i])),td=Math.hypot(...[0,1].map(i=>sc(dst)[i]-hc(dst)[i])),r=td/ts,a=hc(src),b=hc(dst);
   return src.map(p=>[b[0]+(p[0]-a[0])*r,b[1]+(p[1]-a[1])*r])}
-const FRAME_NAME={setup:'준비 자세',load:'체중을 가장 많이 모은 순간',plant:'앞발 착지',xf:'꼬임이 가장 큰 순간',contact:'임팩트',finish:'피니시'};
+const FRAME_NAME={take:'테이크백',pelv:'골반이 돌아가는 순간',setup:'준비 자세',load:'체중을 가장 많이 모은 순간',plant:'앞발 착지',xf:'꼬임이 가장 큰 순간',contact:'임팩트',finish:'피니시'};
 const tagOf=(it,x)=>it.key==='seq'?cmpVal(it,x):showVal(it,x)+showUnit(it,x);
 const paintItem=(cv,rec,it)=>{const L=rec.res.lead;return paint(cv,rec.frames[it.frame],rec.res.poses[it.frame],{hl:it.hl(L),head:it.head,headFrom:it.key==='head'?rec.res.headPlant:null,tag:tagOf(it,rec.res.m[it.key]),at:it.at(L),part:it.part,arcs:it.arcs?it.arcs(L):null,c:rec.res.m[it.key].c})};
 
@@ -1256,6 +1331,113 @@ function renderCmp(bid,aid){const l=load();cancelAnimationFrame(anim);
       if(t-t0<D*6)anim=requestAnimationFrame(step);else draw()};
     anim=requestAnimationFrame(step)})}
 function bindSel(){$('selB').addEventListener('change',()=>renderCmp($('selB').value,$('selA').value));$('selA').addEventListener('change',()=>renderCmp($('selB').value,$('selA').value))}
+
+/* ---------- 프로 선수 비교 ---------- */
+const PX_LOGO='<svg viewBox="20 8 60 80" aria-hidden="true"><path d="M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="32" r="6" fill="#9BE564"/></svg><span>inninglog</span>';
+const PX_COL='#7DB8FF';
+let pxT=0,pxCur=0,pxOver=false,pxRec=null,pxR=null,pxPro=null,pxSeq=0;
+const pxCls=v=>'px-'+proBand(v);
+const pxJo=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'이':'가'};
+function pxToast(t){let el=$('pxToast');if(!el){el=document.createElement('div');el.id='pxToast';el.className='px-toast';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.textContent=t;el.classList.add('on');clearTimeout(el._h);el._h=setTimeout(()=>el.classList.remove('on'),2200)}
+// 프로 자세를 내 쪽 방향에 맞춰요 (앞발이 다르면 좌우 뒤집기)
+const pxLeadL=rec=>rec.res.side?rec.res.side==='L':rec.res.lead&&rec.res.lead.a===27;
+function pxPose(pro,k,rec){const P=pro.ph[k].pose;return (pro.side==='L')===pxLeadL(rec)?P:P.map(p=>[1-p[0],p[1]])}
+function pxDrawPro(cv,P){const W=480,H=640;cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0F1620');g.addColorStop(1,'#0B0E12');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle='#FFFFFF0D';c.lineWidth=1;for(let x=0;x<=W;x+=W/8){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<=H;y+=W/8){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(W*.8/(x1-x0||1),H*.76/(y1-y0||1)),Q=P.map(p=>[(p[0]-(x0+x1)/2)*k+W/2,(p[1]-y0)*k+H*.15]);
+  drawSkel(c,Q,1.15,PX_COL);const hr=Math.hypot(Q[11][0]-Q[12][0],Q[11][1]-Q[12][1])*.28;
+  c.lineWidth=8;c.strokeStyle=PX_COL;c.beginPath();c.arc(Q[0][0],Q[0][1],Math.max(14,hr),0,7);c.stroke()}
+async function pxDrawMe(cv,rec,k,pro){const fr=rec.frames[k],pose=rec.res.poses[k];if(!fr||!pose)return;
+  await paint(cv,fr,pose);if(!pxOver)return;
+  const c=cv.getContext('2d'),[x,y,w]=fr.crop,kk=fr.size[0]/w,s=fr.size[0]/420;
+  const G=align(pxPose(pro,k,rec),pose).map(p=>[(p[0]-x)*kk,(p[1]-y)*kk]);
+  c.save();c.setLineDash([12*s,8*s]);drawSkel(c,G,s*.85,PX_COL,true);c.restore();
+  drawSkel(c,pose.map(p=>[(p[0]-x)*kk,(p[1]-y)*kk]),s,null)}
+function pxGo(i){pxCur=i;const r=pxR.rows[i],ph=PRO_PH[i],seq=++pxSeq;
+  $('pxName').textContent=r.n;$('pxPc').textContent=r.pc==null?'-':r.pc+'%';$('pxPc').className='pc '+pxCls(r.pc);
+  document.querySelectorAll('#pxChips button').forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const me=$('pxMe');pxDrawMe(me,pxRec,ph.k,pxPro).then(()=>{if(seq!==pxSeq)return});
+  pxDrawPro($('pxPro'),pxPose(pxPro,ph.k,pxRec))}
+function pxStop(){clearInterval(pxT);pxT=0;const b=$('pxPlay');if(!b)return;b.setAttribute('aria-pressed','false');$('pxPlayTx').textContent='재생';$('pxPlayIc').setAttribute('d','M7 4l13 8-13 8z')}
+function pxPlay(){if(pxT){pxStop();return}$('pxPlay').setAttribute('aria-pressed','true');$('pxPlayTx').textContent='멈춤';$('pxPlayIc').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');
+  if(pxCur>=5)pxGo(0);pxT=setInterval(()=>{if(pxCur>=5){pxStop();return}pxGo(pxCur+1)},900)}
+function renderPro(rec){pxStop();pxRec=rec;pxPro=PROS[0];const B=$('proBody'),pro=pxPro;
+  $('proLead').textContent='내 스윙과 '+pro.name+' 스윙을 같은 순간끼리 맞춰 봤어요';
+  if(!rec){B.innerHTML='<div class="empty">먼저 스윙을 분석해 주세요</div>';return}
+  if(!rec.res.pro||!PRO_PH.every(p=>rec.frames&&rec.frames[p.k])){B.innerHTML='<div class="empty">프로 비교는 새로 분석한 스윙부터 볼 수 있어요<br>스윙을 한 번 더 분석해 주세요</div>';return}
+  const R=pxR=comparePro(rec.res.pro,pro),T=R.total;
+  const head=T>=85?['프로 A와','<em>아주 많이 닮았어요</em>']:T>=70?['임팩트까지 흐름이','<em>프로 A와 많이 닮았어요</em>']:['프로 A와','<em>다른 점이 꽤 있어요</em>'];
+  const tip=R.worst?R.worst.n+' 구간을 맞추면 점수가 가장 많이 올라가요':'';
+  const TR=R.rows.filter(r=>r.pc!=null),all=TR.flatMap(r=>[r.t,r.tp]),lo=Math.min(-1,...all),hi=Math.max(.5,...all),pos=t=>((t-lo)/(hi-lo)*100).toFixed(1)+'%';
+  const late=TR.filter(r=>r.k!=='contact').sort((a,b)=>Math.abs(b.dt)-Math.abs(a.dt))[0];
+  const tnote='임팩트 순간을 0초로 맞췄어요'+(late&&Math.abs(late.dt)>=.02?' · '+late.n+pxJo(late.n)+' '+pro.name+'보다 '+Math.abs(late.dt).toFixed(2)+'초 '+(late.dt>0?'늦어요':'빨라요'):' · 구간마다 타이밍이 거의 같아요');
+  B.innerHTML='<div class="px-sc"><div class="px-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#242424" stroke-width="12"/><circle id="pxArc" cx="60" cy="60" r="52" fill="none" stroke="#9BE564" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="'+(326.7*(1-T/100)).toFixed(1)+'"/></svg><div class="n"><div><b>'+T+'</b><small>스윙 점수</small></div></div></div>'+
+    '<div><h3>'+head.join('<br>')+'</h3><p>'+tip+'</p></div></div>'+
+    '<div class="px-card"><div class="px-stage" id="pxStage">'+
+      '<div class="px-pane me"><canvas id="pxMe" aria-label="내 스윙 장면"></canvas><span class="px-tag me">나</span><span class="px-key"><i class="a">실선 나</i><i class="b">점선 '+pro.name+'</i></span><span class="px-wm">'+PX_LOGO+'</span></div>'+
+      '<div class="px-pane pr"><canvas id="pxPro" aria-label="'+pro.name+' 자세"></canvas><span class="px-tag pr">'+pro.name+'</span><span class="px-wm">'+PX_LOGO+'</span></div></div>'+
+    '<div class="px-ph"><b id="pxName"></b><span class="pc" id="pxPc"></span></div>'+
+    '<div class="px-chips" id="pxChips" role="group" aria-label="비교 구간">'+PRO_PH.map((p,i)=>'<button type="button" data-i="'+i+'">'+p.s+'</button>').join('')+'</div>'+
+    '<div class="px-ctl"><button type="button" id="pxPlay" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pxPlayIc" d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span id="pxPlayTx">재생</span></button><button type="button" id="pxOverB" aria-pressed="'+pxOver+'">겹쳐 보기</button></div></div>'+
+    '<div class="px-card"><h2>구간별 일치도</h2><ul class="px-rows" id="pxRows">'+R.rows.map((r,i)=>'<li data-i="'+i+'"><span class="nm"><small>0'+(i+1)+'</small>'+r.n+'</span><span class="v '+pxCls(r.pc)+'">'+(r.pc==null?'-':r.pc+'%')+'</span><span class="bar"><i style="--w:'+((r.pc||0)/100)+';background:var(--'+proBand(r.pc)+')"></i></span><span class="why">'+(r.why||'')+'</span></li>').join('')+'</ul></div>'+
+    '<div class="px-card"><h2>타이밍 비교</h2>'+
+      '<div class="px-tr me"><span style="color:var(--lemon)">나</span><div class="px-ln">'+TR.map(r=>'<i class="'+(r.k==='contact'?'hit':'')+'" style="left:'+pos(r.t)+'"></i>').join('')+'</div></div>'+
+      '<div class="px-tr pr"><span style="color:var(--pro)">'+pro.name+'</span><div class="px-ln">'+TR.map(r=>'<i class="'+(r.k==='contact'?'hit':'')+'" style="left:'+pos(r.tp)+'"></i>').join('')+'</div></div>'+
+      '<div class="px-ax"><span></span><div><span>'+lo.toFixed(1)+'초</span><span>임팩트</span><span>+'+hi.toFixed(1)+'초</span></div></div>'+
+      '<p class="px-tn">'+tnote+'</p></div>'+
+    '<div class="px-sh"><button type="button" class="ig" id="pxIg"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pxig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFC53D"/><stop offset=".5" stop-color="#F0386B"/><stop offset="1" stop-color="#8A3FFC"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#pxig)" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#pxig)" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="#F0386B"/></svg>인스타 공유</button>'+
+      '<button type="button" class="kk" id="pxKk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.3 0 .5.1.8.1 5 0 9-3.1 9-7s-4-7.3-9-7.3z" fill="#191600"/></svg>카카오톡 공유</button></div>'+
+    (pro.sample?'<p class="px-sample">지금 '+pro.name+' 자세는 예시 데이터예요</p>':'')+
+    '<p class="px-ft">'+pro.name+' 자세는 실제 영상 없이 관절 선으로만 보여 드려요 · 찍은 방향이 다르면 점수가 달라질 수 있어요 · 배트 각도는 손과 팔 방향으로 짐작한 참고값이에요</p>'+
+    (/[?&]dev\b/.test(location.search)?'<button class="btn ghost" type="button" id="pxDev">프로 데이터 내보내기 (개발용)</button>':'');
+  $('pxChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pxStop();pxGo(+b.dataset.i)}});
+  $('pxRows').addEventListener('click',e=>{const li=e.target.closest('li');if(li){pxStop();pxGo(+li.dataset.i);$('pxStage').scrollIntoView({block:'center'})}});
+  $('pxPlay').addEventListener('click',pxPlay);
+  $('pxOverB').addEventListener('click',()=>{pxOver=!pxOver;$('pxOverB').setAttribute('aria-pressed',pxOver);$('pxStage').classList.toggle('over',pxOver);pxGo(pxCur)});
+  $('pxStage').classList.toggle('over',pxOver);
+  $('pxIg').addEventListener('click',()=>pxShare('ig'));$('pxKk').addEventListener('click',()=>pxShare('kk'));
+  if($('pxDev'))$('pxDev').addEventListener('click',()=>pxExport(rec));
+  pxGo(0)}
+// 공유 카드 (1080×1350)
+async function pxCard(){const rec=pxRec,R=pxR,pro=pxPro,cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');
+  const KR='"Pretendard Variable",Pretendard,sans-serif',EN='Archivo,"Pretendard Variable",sans-serif';
+  c.fillStyle='#0B0B0B';c.fillRect(0,0,1080,1350);
+  const lg=new Path2D('M30 46 L34 70 Q36 78 42 70 L56 24 Q59 14 62 24 L58 66 Q58 78 70 70');
+  const logo=(x,y,k)=>{c.save();c.translate(x-20*k,y-8*k);c.scale(k,k);c.lineCap='round';c.lineJoin='round';c.strokeStyle='#F5F5F0';c.lineWidth=9;c.stroke(lg);c.fillStyle='#9BE564';c.beginPath();c.arc(29,32,6,0,7);c.fill();c.restore()};
+  logo(70,60,.9);c.fillStyle='#F5F5F0';c.font='700 46px "Chakra Petch",Archivo,sans-serif';c.fillText('inninglog',126,112);
+  c.font='800 64px '+KR;c.fillText(pro.name+'와',70,230);c.fillStyle='#9BE564';c.fillText('스윙 비교',70,305);
+  c.fillStyle='#B3B3AC';c.font='700 30px '+KR;c.fillText('스윙 점수',760,190);c.fillStyle='#F5F5F0';c.font='900 150px '+EN;c.fillText(String(R.total),760,320);
+  // 장면 두 개 (임팩트)
+  const box=async(x,lab,col,draw)=>{c.save();c.beginPath();c.roundRect(x,370,450,560,26);c.clip();c.fillStyle='#101410';c.fillRect(x,370,450,560);await draw(x);c.restore();
+    c.fillStyle='#000000B3';c.beginPath();c.roundRect(x+16,386,lab.length*30+28,46,10);c.fill();c.fillStyle=col;c.font='800 28px '+KR;c.fillText(lab,x+30,420);
+    logo(x+300,888,.32);c.fillStyle='#fff';c.font='700 22px "Chakra Petch",Archivo,sans-serif';c.fillText('inninglog',x+324,912)};
+  const fit=(src,x)=>{const sw=src.width,sh=src.height,k=Math.max(450/sw,560/sh);c.drawImage(src,x+(450-sw*k)/2,370+(560-sh*k)/2,sw*k,sh*k)};
+  const me=document.createElement('canvas');await paint(me,rec.frames.contact,rec.res.poses.contact);
+  await box(70,'나','#9BE564',x=>fit(me,x));
+  const pc=document.createElement('canvas');pxDrawPro(pc,pxPose(pro,'contact',rec));
+  await box(560,pro.name,PX_COL,x=>fit(pc,x));
+  // 구간 막대
+  const col={ok:'#9BE564',mid:'#FFC53D',bad:'#FF5A4E',ref:'#B3B3AC'};
+  R.rows.forEach((r,i)=>{const x=70+(i%3)*320,y=990+Math.floor(i/3)*140;c.fillStyle='#F5F5F0';c.font='800 28px '+KR;c.fillText(r.n,x,y);
+    c.fillStyle=col[proBand(r.pc)];c.font='900 40px '+EN;c.fillText(r.pc==null?'-':r.pc+'%',x,y+52);
+    c.fillStyle='#242424';c.beginPath();c.roundRect(x,y+70,290,12,6);c.fill();c.fillStyle=col[proBand(r.pc)];c.beginPath();c.roundRect(x,y+70,Math.max(12,290*(r.pc||0)/100),12,6);c.fill()});
+  return new Promise(r=>cv.toBlob(b=>r(new File([b],'inninglog_프로비교.png',{type:'image/png'})),'image/png'))}
+async function pxSave(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function pxShare(kind){const T=pxR.total,txt='내 스윙 점수 '+T+'점 · '+pxPro.name+'와 비교해 봤어요';
+  if(kind==='ig'){const f=await pxCard();
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'이닝로그 프로 비교'})}catch(e){}return}
+    await pxSave(f);pxToast('이미지를 저장했어요 · 인스타에서 올려 주세요');return}
+  const url='https://inninglog.co.kr/swing/?from=pro';
+  if(navigator.share){try{await navigator.share({title:'이닝로그 프로 비교',text:txt,url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(txt+' '+url);pxToast('링크를 복사했어요 · 카카오톡에 붙여 넣어 주세요')}catch(e){pxToast('이 브라우저에서는 공유가 안 돼요')}}
+// 개발용: 사용 허락을 받은 프로 영상을 분석한 뒤 프로 데이터(JSON)로 내보내요
+function pxExport(rec){const ph={};PRO_PH.forEach(p=>{const P=rec.res.poses[p.k];ph[p.k]={t:rec.res.pro[p.k].t,a:rec.res.pro[p.k].a,pose:P.map(q=>[Math.round(q[0])/1000,Math.round(q[1])/1000])}});
+  const f=new File([JSON.stringify({id:'?',name:'프로 ?',side:pxLeadL(rec)?'L':'R',ph})],'pro-data.json',{type:'application/json'});pxSave(f)}
+$('goPro').addEventListener('click',()=>{renderPro(cur);show('pro')});
+$('proBack').addEventListener('click',()=>{pxStop();show('res')});
 
 /* ---------- 홈 화면에 추가 ---------- */
 (()=>{const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;

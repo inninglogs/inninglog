@@ -227,10 +227,21 @@ export function analyze(F0, W, H, opt = {}) {
     finish: { short: finShort, ...J(r1(finish), 40, 105, 0, 130) },
   };
   const poseAt = k => [...Array(33)].map((_, j) => pt(j, clampK(k)));
-  const keys = { setup: Math.floor(sEnd / 2), load: ldk || Math.floor(sEnd / 2), plant: pl, xf: xfk, contact: ci, finish: fi };
+  // 프로 비교용 순간: 테이크백(손과 앞발이 가장 벌어진 순간), 골반 회전(착지 → 임팩트 사이 골반이 절반쯤 돈 순간)
+  let pvk = pl; { const half = (rotP[pl] + rotP[ci]) / 2; while (pvk < ci - 1 && rotP[pvk] < half) pvk++; if (ci - pl >= 2) pvk = Math.max(pl + 1, pvk); }
+  const keys = { setup: Math.floor(sEnd / 2), load: ldk || Math.floor(sEnd / 2), take: sk, plant: pl, pelv: pvk, xf: xfk, contact: ci, finish: fi };
   const lead3 = { a: L.a, k: L.k, h: L.h, s: L.s, e: L.e, w: L.w, ba: L.ba, bs: L.bs, be: L.be, bw: L.bw, bheel: L.bheel, btoe: L.btoe };
+  // 프로 비교: 6구간마다 관절 각도와 임팩트 기준 시간
+  const PRO_K = ['load', 'take', 'plant', 'pelv', 'contact', 'finish'];
+  const angAt = k => ({
+    fe: r1(ang3(wp(L.s, k), wp(L.e, k), wp(L.w, k))), be: r1(ang3(wp(L.bs, k), wp(L.be, k), wp(L.bw, k))),
+    fk: r1(kneeAt(L.h, L.k, L.a, k)), bk: r1(kneeAt(L.bh, L.bk, L.ba, k)), p: r1(rotP[k]), s: r1(rotS[k]),
+    // 배트는 관절 인식에 안 잡혀요: 앞팔(팔꿈치 → 손목)이 바닥과 이루는 각도를 참고값으로만 써요
+    bat: r1(Math.abs(Math.atan2(pt(L.e, k)[1] - pt(L.w, k)[1], Math.abs(pt(L.w, k)[0] - pt(L.e, k)[0])) * 180 / Math.PI)),
+  });
+  const pro = Object.fromEntries(PRO_K.map(nm => { const k = clampK(keys[nm]); return [nm, { t: r2(k * DT - tHit), a: angAt(k) }]; }));
   return {
-    ci, pl, si, fi, lead: lead3, side: lead, m, keys, slow, dt: DT,
+    ci, pl, si, fi, pro, lead: lead3, side: lead, m, keys, slow, dt: DT,
     swing: r10((ci - si) * DT), tHit: r2(tHit),
     seqT: { pl: r2(pl * DT - tHit), p: r2(tp.t - tHit), s: r2(ts.t - tHit) }, // (예전 기록 호환) 가장 빨리 돈 순간
     poses: Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, poseAt(v)])),
