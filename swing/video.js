@@ -59,6 +59,9 @@ export async function makeVideo(opt) {
   // 레드폭스 샘플 홈페이지 화면 (못 불러오면 이 장면은 건너뛰어요)
   const RF = (await Promise.all(['rf-1.jpg', 'rf-3.jpg'].map(n => fetch(new URL('./img/' + n, import.meta.url)).then(r => r.ok ? r.blob() : null).then(b => b && createImageBitmap(b)).catch(() => null)))).filter(Boolean);
   const RFN = RF.length === 2 ? 120 : 0;
+  // 이닝로그 팀 홈페이지 기능: 타구 방향 · 선수 카드 · 선수 기록 · 팀 내 순위 (하나라도 못 불러오면 건너뛰어요)
+  const FT = (await Promise.all(['ft-spray.jpg', 'ft-card.jpg', 'ft-records.jpg', 'ft-rank.jpg'].map(n => fetch(new URL('./img/' + n, import.meta.url)).then(r => r.ok ? r.blob() : null).then(b => b && createImageBitmap(b)).catch(() => null)))).filter(Boolean);
+  const FTN = FT.length === 4 ? 150 : 0;
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
   { const ok = await new Promise(res => { let fin = false; const E = ['loadedmetadata', 'loadeddata', 'canplay', 'error'];
     const done = x => { if (fin) return; fin = true; clearTimeout(t); E.forEach(e => v.removeEventListener(e, h)); try { v.pause(); } catch (e) {} res(x); };
@@ -163,7 +166,7 @@ export async function makeVideo(opt) {
   let fno = 0;
   // 영상 길이를 약 1분 20초(80초)에 맞춰요: 멈춤 화면 길이를 늘리거나 줄여서 맞춰요
   const TARGET = 80 * FPS, pauseBase = opt.items.reduce((t, it) => t + (it.c === 'ok' ? 66 : 90), 0);
-  const fixedLen = 60 + Math.ceil(n / Math.max(1, Math.ceil(n / 600))) * Math.max(1, Math.ceil(n / 600)) + 15 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + 210 + 180 + ((opt.fixes || []).length ? 210 : 0) + RFN + 90;
+  const fixedLen = 60 + Math.ceil(n / Math.max(1, Math.ceil(n / 600))) * Math.max(1, Math.ceil(n / 600)) + 15 + (ix.keys.load - 3 - st) + (en - ix.keys.load + 3) * slowRep + 12 + 210 + 180 + ((opt.fixes || []).length ? 210 : 0) + RFN + FTN + 90;
   const PS = Math.min(2, Math.max(0.6, (TARGET - fixedLen) / pauseBase));
   const pauseLen = it => Math.round((it.c === 'ok' ? 66 : 90) * PS);
   const total = fixedLen + opt.items.reduce((t, it) => t + pauseLen(it), 0);
@@ -384,6 +387,23 @@ export async function makeVideo(opt) {
     c.globalAlpha = ease((f - 30) / 16);
     c.fillStyle = '#FF8A6B'; c.font = '800 40px ' + KR; c.fillText('레드폭스 샘플 홈페이지', OW / 2, 1640);
     c.fillStyle = GR; c.font = '700 40px ' + BR; c.fillText('inninglog.co.kr/redfoxes', OW / 2, 1710);
+    c.textAlign = 'left'; c.globalAlpha = 1; await emit();
+  }
+
+  // 6-3) 이닝로그 팀 홈페이지 기능 네 가지
+  for (let f = 0; f < FTN; f++) {
+    c.fillStyle = BG; c.fillRect(0, 0, OW, OH);
+    const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+    c.globalAlpha = ease(f / 14); c.textAlign = 'center';
+    c.fillStyle = SUB; c.font = '700 40px ' + KR; c.fillText('이닝로그 팀 홈페이지엔', OW / 2, 220);
+    c.fillStyle = TX; c.font = '800 60px ' + KR; c.fillText('이런 기록도 쌓여요', OW / 2, 305);
+    const tw = 440, th = Math.round(tw * 708 / 520);
+    [[80, 380, '타구 방향'], [560, 380, '선수 카드'], [80, 1090, '선수 기록'], [560, 1090, '팀 내 순위']].forEach(([x, y0, cap], i) => {
+      const e = ease((f - 10 - i * 8) / 18), y = y0 + 60 * (1 - e);
+      c.globalAlpha = e; c.fillStyle = '#2A2A28'; rr(c, x - 6, y - 6, tw + 12, th + 12, 34); c.fill();
+      c.save(); rr(c, x, y, tw, th, 28); c.clip(); c.drawImage(FT[i], x, y, tw, th); c.restore();
+      c.fillStyle = TX; c.font = '800 36px ' + KR; c.fillText(cap, x + tw / 2, y + th + 58);
+    });
     c.textAlign = 'left'; c.globalAlpha = 1; await emit();
   }
 
