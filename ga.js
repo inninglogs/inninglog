@@ -1,5 +1,5 @@
 /* 이용 통계 (구글 애널리틱스) — 영상·결과 수치는 보내지 않고 "있었다"는 기록만 보내요 */
-(function(){var ID='';// 측정 ID (G-로 시작) 를 여기에 넣어요
+(function(){var ID='G-YCG5P6G58P';// 측정 ID (G-로 시작) 를 여기에 넣어요
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;
 window.ev=function(n,p){if(ID)gtag('event',n,p||{})};if(!ID)return;
 var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);
