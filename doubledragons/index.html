@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>더블드래곤즈 기록실</title>
+<meta name="description" content="사회인 야구팀 더블드래곤즈의 2024~2026 시즌 타격 기록">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="../favicon-32.png">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo DD";src:url(assets/archivo.woff2) format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Pretendard DD";src:url(assets/pretendard.woff2) format("woff2-variations");font-weight:45 920;font-display:swap}
+:root{
+  --ink:#0A0A0B;--ink2:#141416;--ink3:#1E1E22;--line:#2A2A30;
+  --paper:#F4F1EA;--mute:#9B978F;
+  --red:#E1251B;--red2:#8E130D;--gold:#E9B949;
+  --chrome:linear-gradient(180deg,#FFFFFF 0%,#D9DCE3 30%,#6B6E78 50%,#F1F2F6 58%,#A8AAB3 78%,#E4E5EA 100%);
+  --disp:"Archivo DD",Impact,sans-serif;--kr:"Pretendard DD",-apple-system,"Apple SD Gothic Neo",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:clip;background:var(--ink);color:var(--paper)}
+body{font-family:var(--kr);font-size:17px;line-height:1.55;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* top bar */
+.bar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,40px);pointer-events:none}
+.bar>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 15px/1 var(--disp);font-stretch:110%;letter-spacing:.02em}
+.logo svg{width:34px;height:34px}
+.bar nav{display:flex;gap:6px}
+.bar nav a{font-size:14px;font-weight:700;text-decoration:none;padding:8px 14px;border-radius:999px;background:#0A0A0Bb3;border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background-color .2s,border-color .2s}
+.bar nav a:hover{border-color:var(--paper)}
+.bar nav a:active{transform:scale(.97)}
+
+/* scenes */
+.scene{position:relative;height:calc(var(--len,2) * 100vh)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.chrome{background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.giant{font-family:var(--disp);font-weight:900;line-height:.82;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}
+
+/* HERO */
+#hero{--len:2.4}
+#hero .stage{background:radial-gradient(60% 50% at 50% 55%,#2A0806 0%,var(--ink) 70%)}
+.hrow{position:absolute;left:50%;font-stretch:112%}
+.hrow.a{top:calc(50% - .92em);transform:translateX(calc(-50% - var(--p,0) * 110vw))}
+.hrow.b{top:calc(50% + .02em);transform:translateX(calc(-50% + var(--p,0) * 110vw))}
+.giant span{display:block;filter:drop-shadow(.03em .035em 0 var(--red))}
+.hmid{position:relative;z-index:2;text-align:center;opacity:calc(var(--p,0) * 3 - 1.2);transform:scale(calc(.85 + var(--p,0) * .15))}
+.hmid svg{width:clamp(110px,18vw,180px);height:auto;margin-bottom:14px}
+.hmid h1{font-size:clamp(34px,6vw,64px);font-weight:900;letter-spacing:-.04em;line-height:1.1}
+.hmid p{color:var(--mute);font-weight:600;margin-top:10px}
+.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--mute);opacity:calc(1 - var(--p,0) * 4)}
+.hint i{display:block;width:2px;height:34px;margin:8px auto 0;background:linear-gradient(var(--paper),transparent);animation:drip 1.6s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* SEASON */
+#season{--len:2.2}
+#season .stage{background:var(--ink)}
+.yr{position:absolute;top:50%;left:0;font-size:min(48vw,62vh);font-stretch:125%;transform:translate(calc(20vw - var(--p,0) * 70vw),-50%);-webkit-text-stroke:2px #ffffff26;color:transparent}
+.sbox{position:relative;z-index:2;width:min(1080px,92vw)}
+.sbox h2{font-size:clamp(30px,5vw,56px);font-weight:900;letter-spacing:-.04em;line-height:1.15;margin-bottom:clamp(24px,4vh,44px)}
+.sbox h2 em{font-style:normal;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,20px)}
+.st{background:#141416d9;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,28px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.st small{display:block;font-size:15px;font-weight:700;color:var(--mute)}
+.st b{display:block;font:900 clamp(40px,7vw,84px)/1 var(--disp);font-stretch:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+.st b u{text-decoration:none;font:800 .35em var(--kr);margin-left:4px;color:var(--mute)}
+.st.g b{color:var(--gold)}
+.st span{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+
+/* LEADERS */
+.lead{--len:1.8}
+.lead .stage{background:var(--ink)}
+.lead .wipe{position:absolute;inset:0;background:var(--red);transform:translateY(calc(100% - var(--p,0) * 260%));z-index:1}
+.lead .lw{position:absolute;left:50%;top:50%;font-stretch:125%;transform:translate(-50%,-58%) scale(calc(1.35 - var(--p,0) * .35));z-index:2}
+.lead .lw span{filter:drop-shadow(.03em .035em 0 var(--red2))}
+.lead .who{position:relative;z-index:3;text-align:center;margin-top:min(30vh,250px);opacity:calc(var(--p,0) * 3 - .6);transform:translateY(calc((1 - min(1, var(--p,0) * 2)) * 40px))}
+.who small{display:inline-block;font-size:15px;font-weight:800;background:var(--paper);color:var(--ink);padding:6px 14px;border-radius:999px}
+.who h3{text-shadow:0 4px 30px #000,0 0 2px #000;font-size:clamp(44px,9vw,96px);font-weight:900;letter-spacing:-.05em;line-height:1.05;margin-top:12px}
+.who h3 b{font:900 1em var(--disp);color:var(--gold);margin-left:.2em;font-variant-numeric:tabular-nums}
+.who ol{list-style:none;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.who li{font-size:15px;font-weight:700;color:var(--mute);background:#141416;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.who li b{color:var(--paper);margin-left:6px;font-variant-numeric:tabular-nums}
+.who p{font-size:13px;color:var(--mute);margin-top:12px}
+
+/* GAMES */
+#games{--len:3.2}
+#games .stage{background:var(--ink);place-items:center start}
+.ghead{position:absolute;top:clamp(80px,13vh,130px);left:clamp(16px,5vw,64px);right:clamp(16px,5vw,64px);display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.ghead h2{font-size:clamp(30px,5vw,56px);font-weight:900;letter-spacing:-.04em;line-height:1.1}
+.ghead h2 em{font-style:normal;color:var(--gold)}
+.ghead p{color:var(--mute);font-weight:700}
+.track{display:flex;gap:14px;padding:0 clamp(16px,5vw,64px);margin-top:clamp(70px,10vh,110px);transform:translateX(calc(var(--p,0) * var(--shift,0px) * -1))}
+.gc{flex:0 0 auto;width:clamp(200px,24vw,260px);background:var(--ink2);border:1px solid var(--line);border-radius:22px;padding:20px;position:relative;overflow:hidden}
+.gc .r{font:900 104px/.8 var(--disp);font-stretch:125%;position:absolute;right:-6px;bottom:-8px;color:var(--ink3)}
+.gc.w{border-color:var(--gold)}.gc.w .r{color:#E9B94933}
+.gc.l .r{color:#E1251B2b}
+.gc small{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.gc b{display:block;font-size:24px;font-weight:900;letter-spacing:-.04em;margin:10px 0 4px;position:relative}
+.gc .sc{font:800 36px/1 var(--disp);font-variant-numeric:tabular-nums;position:relative}
+.gc .tag{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;margin-top:12px;position:relative;background:var(--ink3);color:var(--mute)}
+.gc.w .tag{background:var(--gold);color:var(--ink)}.gc.l .tag{background:var(--red);color:var(--paper)}
+
+/* YEARS */
+#years{--len:2}
+#years .stage{background:radial-gradient(70% 60% at 50% 60%,#1d1606 0%,var(--ink) 70%)}
+.ybox{width:min(1080px,92vw)}
+.ybox h2{font-size:clamp(30px,5vw,56px);font-weight:900;letter-spacing:-.04em;line-height:1.15}
+.ybox h2 em{font-style:normal;color:var(--gold)}
+.ycols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,20px);margin-top:clamp(24px,4vh,44px);align-items:end}
+.yc{border-radius:20px;background:var(--ink2);border:1px solid var(--line);padding:clamp(14px,2vw,24px);transform:translateY(calc((1 - min(1,var(--p,0)*2.2)) * var(--d) ));opacity:calc(var(--p,0) * 3 - var(--o))}
+.yc .yy{font:900 clamp(30px,5vw,56px)/1 var(--disp);font-stretch:125%;color:var(--mute)}
+.yc:last-child{border-color:var(--gold)}.yc:last-child .yy{color:var(--paper)}
+.yc small{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-top:14px}
+.yc b{display:block;font:900 clamp(32px,5.4vw,62px)/1 var(--disp);color:var(--gold);font-variant-numeric:tabular-nums;margin-top:4px}
+.yc p{font-size:14px;color:var(--mute);margin-top:10px}
+.yc p strong{color:var(--paper)}
+
+/* RECORDS */
+#records{padding:clamp(90px,12vh,140px) 0 80px;background:var(--ink)}
+.wrap{width:min(1160px,calc(100% - 32px));margin:0 auto}
+#records h2{font-size:clamp(30px,5vw,52px);font-weight:900;letter-spacing:-.04em}
+#records .sub{color:var(--mute);margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.tabs button{font:700 15px var(--kr);color:var(--paper);background:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.tabs button:hover{border-color:var(--paper)}
+.tabs button:active{transform:scale(.97)}
+.tabs button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.tabs+.tabs{margin-top:10px}
+.tabs.lg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--paper)}
+.tbl{margin-top:20px;overflow-x:auto;border:1px solid var(--line);border-radius:18px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:860px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 10px;text-align:right;font-size:15px;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:13px;font-weight:700;color:var(--mute);background:var(--ink2);position:sticky;top:0}
+th button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:2px 4px;border-radius:6px}
+th button:hover{color:var(--paper)}
+th[aria-sort] button{color:var(--gold)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--ink2);z-index:1}
+td:first-child{background:var(--ink);font-weight:800}
+tbody tr:hover td{background:#16161a}
+td.k{color:var(--gold);font-weight:800}
+tr.z td{color:#5a5852}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:40px 0 60px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer p{color:var(--mute);font-size:14px}
+footer a.mk{font-weight:800;text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:2px}
+footer a.mk:hover{color:var(--gold)}
+
+@media (max-width:720px){
+  .bar nav a:not(:last-child){display:none}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats .st:first-child{grid-column:1/-1}
+  .ycols{grid-template-columns:minmax(0,1fr)}
+  .yc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center}
+  .yc .yy{grid-row:span 3}
+  .yc small{margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene{height:auto}
+  .stage{position:relative;height:auto;min-height:100vh;padding:100px 0}
+  .hrow,.yr,.lead .lw,.lead .wipe,.track{transform:none!important}
+  .hrow{position:relative;left:auto;top:auto!important;display:block;text-align:center;font-size:18vw}
+  #hero .stage{display:flex;flex-direction:column;justify-content:center}
+  .hmid,.who,.yc,.hint{opacity:1!important;transform:none!important}
+  .lead .wipe{display:none}
+  .lead .lw{position:relative;left:auto;top:auto}
+  .lead .who{margin-top:24px}
+  .track{flex-wrap:wrap;margin-top:180px}
+  .hint i{animation:none}
+}
+.nojs .hmid,.nojs .who,.nojs .yc{opacity:1}
+</style>
+</head>
+<body class="nojs">
+<script>document.body.classList.remove('nojs')</script>
+
+<header class="bar">
+  <a class="logo" href="#hero" aria-label="더블드래곤즈 처음으로">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 8h16c14 0 22 9 22 24S40 56 26 56H10z" fill="none" stroke="#E1251B" stroke-width="7" stroke-linejoin="round"/><path d="M22 18h12c9 0 14 6 14 14s-5 14-14 14H22z" fill="none" stroke="#E9B949" stroke-width="6" stroke-linejoin="round"/></svg>
+    DOUBLE DRAGONS
+  </a>
+  <nav aria-label="바로가기">
+    <a href="#leaders">2026 기록왕</a>
+    <a href="#games">경기 결과</a>
+    <a href="#records">전체 기록</a>
+  </nav>
+</header>
+
+<main>
+<section class="scene" id="hero" aria-label="소개">
+  <div class="stage">
+    <div class="giant hrow a" aria-hidden="true" data-fit=".9" data-grp="h"><span class="chrome">DOUBLE</span></div>
+    <div class="giant hrow b" aria-hidden="true" data-fit=".9" data-grp="h"><span class="chrome">DRAGONS</span></div>
+    <div class="hmid">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 8h16c14 0 22 9 22 24S40 56 26 56H10z" fill="none" stroke="#E1251B" stroke-width="5" stroke-linejoin="round"/><path d="M22 18h12c9 0 14 6 14 14s-5 14-14 14H22z" fill="none" stroke="#E9B949" stroke-width="4" stroke-linejoin="round"/></svg>
+      <h1>더블드래곤즈 기록실</h1>
+      <p>2024년부터 쌓아 온 우리 팀 타격 기록</p>
+    </div>
+    <div class="hint" aria-hidden="true">내려서 보기<i></i></div>
+  </div>
+</section>
+
+<section class="scene" id="season" aria-label="2026 시즌 요약">
+  <div class="stage">
+    <div class="giant yr" aria-hidden="true">2026</div>
+    <div class="sbox">
+      <h2>2026 시즌,<br><em>두 리그</em>를 뛰었어요</h2>
+      <div class="stats" id="sStats"></div>
+    </div>
+  </div>
+</section>
+
+<div id="leaders"></div>
+
+<section class="scene" id="games" aria-label="2026 경기 결과">
+  <div class="stage">
+    <div class="ghead"><h2>2026 경기 결과<br><em id="gRec"></em></h2><p id="gNote"></p></div>
+    <div class="track" id="track"></div>
+  </div>
+</section>
+
+<section class="scene" id="years" aria-label="세 시즌 비교">
+  <div class="stage">
+    <div class="ybox">
+      <h2>팀 타율은<br><em>세 시즌 연속</em> 올랐어요</h2>
+      <div class="ycols" id="ycols"></div>
+    </div>
+  </div>
+</section>
+
+<section id="records" aria-labelledby="rec-h">
+  <div class="wrap">
+    <h2 id="rec-h">전체 기록</h2>
+    <p class="sub">시즌과 리그를 고르고, 항목 이름을 누르면 순서가 바뀌어요</p>
+    <div class="tabs" id="tYear" role="group" aria-label="시즌"></div>
+    <div class="tabs lg" id="tLg" role="group" aria-label="리그"></div>
+    <div class="tbl"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <p class="note">타율 = 안타 ÷ 타수, 출루율 = (안타 + 볼넷 + 몸에 맞는 공) ÷ 타석. 팀 기록 엑셀을 그대로 옮겼어요</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>더블드래곤즈 기록실</p>
+    <a class="mk" href="../?from=doubledragons">이 홈페이지는 이닝로그가 만들었어요</a>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+(()=>{
+const D=window.DD,K=D.keys,ix=k=>K.indexOf(k)+1;
+const f3=v=>v>=1?v.toFixed(3):v.toFixed(3).replace(/^0/,'');
+const avg=p=>p[ix('AB')]?p[ix('H')]/p[ix('AB')]:0;
+const obp=p=>p[ix('PA')]?(p[ix('H')]+p[ix('BB')]+p[ix('HBP')])/p[ix('PA')]:0;
+const S=D.seasons,Y=Object.keys(S).sort();
+const tot=y=>S[y].find(b=>b.league==='통합');
+const lgs=y=>S[y].filter(b=>b.league!=='통합');
+const sum=(P,k)=>P.reduce((a,p)=>a+p[ix(k)],0);
+const MINPA=30;
+
+/* season stats */
+const P26=tot('2026').players;
+const g26=lgs('2026').flatMap(b=>b.games.map(g=>({...g,league:b.league})));
+const W=g26.filter(g=>g.res==='승').length,L=g26.filter(g=>g.res==='패').length;
+const teamAvg=y=>{const P=tot(y).players;return sum(P,'H')/sum(P,'AB')};
+document.getElementById('sStats').innerHTML=
+ `<div class="st g"><small>팀 타율</small><b>${f3(teamAvg('2026'))}</b><span>${lgs('2026').map(b=>b.league).join(', ')} 통합</span></div>`+
+ `<div class="st"><small>팀 도루</small><b>${sum(P26,'SB')}<u>개</u></b></div>`+
+ `<div class="st"><small>팀 안타</small><b>${sum(P26,'H')}<u>개</u></b></div>`;
+
+/* leaders */
+const cands=P26.filter(p=>p[ix('PA')]>0);
+const LB=[
+ {w:'AVG',t:'타율 1위',v:avg,fmt:f3,pool:cands.filter(p=>p[ix('PA')]>=MINPA),note:`타석 ${MINPA} 이상 선수 중`},
+ {w:'HITS',t:'최다 안타',v:p=>p[ix('H')],fmt:v=>v+'개',pool:cands},
+ {w:'STEAL',t:'도루 1위',v:p=>p[ix('SB')],fmt:v=>v+'개',pool:cands},
+ {w:'RBI',t:'타점 1위',v:p=>p[ix('RBI')],fmt:v=>v+'점',pool:cands},
+];
+document.getElementById('leaders').outerHTML=LB.map((b,i)=>{
+ const s=[...b.pool].sort((a,c)=>b.v(c)-b.v(a));const top=b.v(s[0]);const first=s.filter(p=>b.v(p)===top);const rest=s.filter(p=>b.v(p)!==top).slice(0,3);
+ return `<section class="scene lead"${i===0?' id="leaders"':''} aria-label="2026 ${b.t}"><div class="stage"><div class="wipe" aria-hidden="true"></div>
+ <div class="giant lw" aria-hidden="true" data-fit=".9"><span class="chrome">${b.w}</span></div>
+ <div class="who"><small>2026 ${b.t}</small><h3>${first.map(p=>p[0]).join(', ')}<b>${b.fmt(top)}</b></h3>
+ <ol>${rest.map(p=>`<li>${p[0]}<b>${b.fmt(b.v(p))}</b></li>`).join('')}</ol>${b.note?`<p>${b.note}</p>`:''}</div></div></section>`}).join('');
+
+/* games */
+const dt=d=>d?`${+d.slice(2,4)}월 ${+d.slice(4,6)}일`:'날짜 기록 없음';
+document.getElementById('gRec').textContent=`${W}승 ${L}패`;
+const none=g26.filter(g=>!g.res).length;
+document.getElementById('gNote').textContent=none?`결과가 적힌 경기만 셌어요 (${none}경기는 기록 없음)`:'';
+document.getElementById('track').innerHTML=[...g26].sort((a,b)=>(a.date||'999999').localeCompare(b.date||'999999')).map(g=>
+ `<article class="gc ${g.res==='승'?'w':g.res==='패'?'l':''}"><div class="r" aria-hidden="true">${g.res==='승'?'W':g.res==='패'?'L':'–'}</div>
+ <small>${g.league} ${g.n}차전, ${dt(g.date)}</small><b>VS ${g.opp}</b><div class="sc">${g.score||'–'}</div><span class="tag">${g.res||'결과 없음'}</span></article>`).join('');
+
+/* years */
+document.getElementById('ycols').innerHTML=Y.map((y,i)=>{const P=tot(y).players.filter(p=>p[ix('PA')]>=MINPA).sort((a,b)=>avg(b)-avg(a));const t=P[0];
+ return `<div class="yc" style="--d:${60+i*50}px;--o:${.3+i*.5}"><div class="yy">${y}</div><small>팀 타율</small><b>${f3(teamAvg(y))}</b><p>타율 1위 <strong>${t[0]} ${f3(avg(t))}</strong></p></div>`}).join('');
+
+/* records table */
+const COLS=[['name','선수'],['G','경기'],['PA','타석'],['AB','타수'],['H','안타'],['2B','2루타'],['3B','3루타'],['HR','홈런'],['RBI','타점'],['R','득점'],['SB','도루'],['BB','볼넷'],['SO','삼진'],['AVG','타율'],['OBP','출루율']];
+const val=(p,k)=>k==='name'?p[0]:k==='AVG'?avg(p):k==='OBP'?obp(p):p[ix(k)];
+let st={y:Y[Y.length-1],l:'통합',k:'H',dir:-1};
+const tY=document.getElementById('tYear'),tL=document.getElementById('tLg'),tb=document.getElementById('tbl');
+function tabs(){
+ tY.innerHTML=[...Y].reverse().map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===st.y}">${y} 시즌</button>`).join('');
+ const L=['통합',...lgs(st.y).map(b=>b.league)];if(!L.includes(st.l))st.l='통합';
+ tL.innerHTML=L.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===st.l}">${l}</button>`).join('');
+}
+function table(){
+ const P=[...S[st.y].find(b=>b.league===st.l).players];
+ P.sort((a,b)=>{const za=a[ix('PA')]===0,zb=b[ix('PA')]===0;if(za!==zb)return za?1:-1;const x=val(a,st.k),y=val(b,st.k);return (typeof x==='string'?x.localeCompare(y):x-y)*st.dir});
+ tb.tHead.innerHTML='<tr>'+COLS.map(([k,n])=>`<th scope="col"${k===st.k?` aria-sort="${st.dir<0?'descending':'ascending'}"`:''}><button type="button" data-k="${k}">${n}</button></th>`).join('')+'</tr>';
+ tb.tBodies[0].innerHTML=P.map(p=>{const z=p[ix('PA')]===0;return `<tr${z?' class="z"':''}>`+COLS.map(([k])=>{const v=val(p,k);const s=k==='name'?v:(k==='AVG'||k==='OBP')?(z?'–':f3(v)):v;return k==='name'?`<th scope="row" style="text-align:left;position:sticky;left:0;background:var(--ink);color:var(--paper);font-size:15px;font-weight:800">${s}</th>`:`<td${k===st.k?' class="k"':''}>${s}</td>`}).join('')+'</tr>'}).join('');
+}
+tY.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.y=b.dataset.y;tabs();table()});
+tL.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.l=b.dataset.l;tabs();table()});
+tb.tHead.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;st.dir=st.k===k?-st.dir:(k==='name'?1:-1);st.k=k;table()});
+tabs();table();
+
+/* scroll progress */
+document.fonts.ready.then(fit);fit();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scenes=[...document.querySelectorAll('.scene')];
+const track=document.getElementById('track');
+function fit(){const G={};document.querySelectorAll('[data-fit]').forEach(e=>{e.style.fontSize='100px';const w=e.firstElementChild.getBoundingClientRect().width;let fs=100*innerWidth*+e.dataset.fit/w;fs=Math.min(fs,innerHeight*(e.dataset.grp?.3:.42));const g=e.dataset.grp;if(g){G[g]=Math.min(G[g]||1e9,fs)}else e.style.fontSize=fs+'px'});document.querySelectorAll('[data-grp]').forEach(e=>e.style.fontSize=G[e.dataset.grp]+'px')}
+function measure(){track.style.setProperty('--shift',Math.max(0,track.scrollWidth-innerWidth+40)+'px')}
+function upd(){const vh=innerHeight;scenes.forEach(s=>{const r=s.getBoundingClientRect();const span=r.height-vh;const p=span>0?Math.min(1,Math.max(0,-r.top/span)):1;s.style.setProperty('--p',p.toFixed(4))})}
+if(!reduce){let q=0;addEventListener('scroll',()=>{if(!q){q=1;requestAnimationFrame(()=>{upd();q=0})}},{passive:true});addEventListener('resize',()=>{fit();measure();upd()});measure();upd()}
+else scenes.forEach(s=>s.style.setProperty('--p',1));
+})();
+</script>
+<script src="../ga.js"></script>
+</body>
+</html>
