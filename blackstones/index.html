@@ -197,24 +197,36 @@ tr:hover td{background:var(--bg2)}
 
 
 /* spray */
-.spr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,5vw,80px);align-items:start}
-.spr h2{margin-top:22px;font-size:clamp(48px,6.4vw,96px)}
-.spr .desc{margin-top:22px;color:var(--mute);font-size:15px;max-width:380px}
-.sctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
-.sel{font:700 12px var(--mono);letter-spacing:.04em;color:var(--ink);background:var(--card);border:1px solid var(--ink);border-radius:0;padding:9px 34px 9px 14px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat;max-width:100%}
-.field{background:var(--bg2);padding:18px;position:relative}
-.field svg{width:100%;height:auto;display:block}
-.field .zone{fill:var(--ink);transition:fill-opacity .3s}
-.field .ln{stroke:var(--line2);fill:none;stroke-width:1.2}
-.field text{font-family:var(--disp);font-weight:700;fill:var(--ink)}
-.field text.s{font-family:var(--mono);font-weight:500;font-size:10px;fill:var(--mute)}
-.field text.on{fill:#fff}
-.field text.on.s{fill:#ffffffcc}
-.sleg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:18px}
-.sleg div{padding:14px 12px 0 0}
-.sleg .num{display:block;font-size:30px;font-weight:700;line-height:1}
-.sleg .m{display:block;margin-top:6px}
-@media (max-width:900px){.spr{grid-template-columns:minmax(0,1fr)}}
+.spw{margin-top:40px}
+.sp-card{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media (max-width:900px){.sp-card{grid-template-columns:minmax(0,1fr)}}
+.sp-fd svg{display:block;width:100%;height:auto}
+.sp-fd svg text{font-family:var(--kr)}
+.sp-seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.sp-seg button{padding:8px 13px;font:700 12px var(--mono);letter-spacing:.04em;border:1px solid var(--ink);transition:background-color .2s,color .2s}
+.sp-seg .sp-re{border-color:var(--acc)}
+.sp-seg button:hover{background:var(--bg2)}
+.sp-seg button.on{background:var(--ink);color:#fff}
+.sp-seg .sp-re{color:var(--acc)}
+.sp-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.sp-kp div{padding:16px 12px 14px 0;border-right:1px solid var(--line);padding-left:12px}
+.sp-kp div:first-child{padding-left:0}.sp-kp div:last-child{border-right:0}
+.sp-kp b{display:block;font:700 34px/1 var(--disp);letter-spacing:-.03em}
+.sp-kp span{display:block;margin-top:8px;font-size:12.5px;color:var(--mute)}
+.sp-kp .o b{font:700 17px/2 var(--kr);color:var(--acc);white-space:nowrap}
+.sp-kp .kk b{color:var(--acc)}
+@media (max-width:520px){.sp-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-kp div:nth-child(2){border-right:0}.sp-kp div:nth-child(3){padding-left:0}.sp-kp div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.sp-ls{margin-top:18px;display:grid;gap:9px}
+.sp-ls .li{display:grid;grid-template-columns:62px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:13.5px;font-weight:600;color:var(--ink2);opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.sp-ls .li.show{opacity:1;transform:none}
+.sp-ls .li i{height:8px;background:var(--bg2);overflow:hidden;display:block}
+.sp-ls .li i em{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.sp-ls .li b{font:700 17px var(--disp);text-align:right}
+.sp-ls .li.top{color:var(--acc)}.sp-ls .li.top i em{background:var(--acc)}.sp-ls .li.top b{color:var(--acc)}
+.sp-ls .empty{color:var(--mute);font-size:14px}
+#pspray .sp-card{grid-template-columns:minmax(0,1fr)}#pspray .sp-fd{max-width:600px}
+.sp-note{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.sp-ls .li,.sp-ls .li i em{transition:none}}
 
 /* compare */
 .cmp-h{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
@@ -413,20 +425,9 @@ footer dd{text-align:right;font-size:15px}
 
 <section id="spray" aria-labelledby="spr-h">
   <div class="wrap">
-    <div class="spr">
-      <div>
-        <span class="lab">SPRAY CHART</span>
-        <h2 class="H" id="spr-h">타구 방향</h2>
-        <p class="desc">게임원 경기 기록의 타석 결과로 공이 간 방향을 모았어요 · 색이 진할수록 많이 간 곳이에요</p>
-        <div class="sctl">
-          <select class="sel" id="sPl" aria-label="선수 선택"></select>
-          <select class="sel" id="sYr" aria-label="시즌 선택"></select>
-          <select class="sel" id="sKd" aria-label="타구 종류"><option value="H">안타만</option><option value="A">모든 타구</option></select>
-        </div>
-        <div class="sleg" id="sLeg"></div>
-      </div>
-      <div class="field" id="field"></div>
-    </div>
+    <div class="cmp-h"><div><span class="lab">SPRAY CHART</span><h2 class="H" id="spr-h">타구 방향</h2></div>
+      <div class="ctl"><select class="sel" id="sPl" aria-label="선수 선택"></select></div></div>
+    <div class="spw" id="spMain"></div>
   </div>
 </section>
 
@@ -567,30 +568,82 @@ table();
 
 // ===== box index
 const BX=window.BSX||{};const GI=new Map();Y.forEach(y=>D.seasons[y].games.forEach(g=>GI.set(g[9],{y,g})));
-const ZN={LF:'좌익',LC:'좌중간',CF:'중견',RC:'우중간',RF:'우익','3B':'3루',SS:'유격',_2B:'2루','1B':'1루',P:'투수',C:'포수'};
-function cls(t){t=t.split(',')[0].replace(/\[.*?\]/g,'');const m=t.match(/^(좌중|우중|좌|중|우|유|3|2|1|투|포)(.+)$/);if(!m)return null;
-  const z={좌중:'LC',우중:'RC',좌:'LF',중:'CF',우:'RF',유:'SS','3':'3B','2':'_2B','1':'1B',투:'P',포:'C'}[m[1]];const r=m[2];
+function cls(t){t=t.split(',')[0].replace(/\[.*?\]/g,'');if(/^삼진|^낫아웃/.test(t))return{k:'K'};const m=t.match(/^(좌중|우중|좌|중|우|유|3|2|1|투|포)(.+)$/);if(!m)return null;
+  const z={좌중:'LC',우중:'RC',좌:'LF',중:'CF',우:'RF',유:'SS','3':'3B','2':'2B','1':'1B',투:'P',포:'C'}[m[1]];const r=m[2];
   let k;if(/실/.test(r))k='E';else if(/땅|플|직|야선|병살|번/.test(r))k='O';else if(/안|홈|[23]$/.test(r))k=/홈/.test(r)?'HR':'H';else return null;
   return{z,k,hit:k=='H'||k=='HR'}}
-function paOf(n,ys){const L=[];ys.forEach(y=>D.seasons[y].games.forEach(g=>{const b=BX[g[9]];if(!b)return;b.b.forEach(r=>{if(n!='all'&&r[2]!=n)return;const nIn=b.l[0].length;r.slice(4,4+nIn).forEach(c=>c&&c.split('/').forEach(p=>{const q=cls(p);if(q)L.push(q)}))})}));return L}
-function field(el,L,kd){const use=L.filter(x=>kd=='A'||x.hit);const c={};use.forEach(x=>c[x.z]=(c[x.z]||0)+1);const tot=use.length||1;const mx=Math.max(1,...Object.values(c));
-  const cx=200,cy=330,R1=300,R0=150,ang=[-45,-27,-9,9,27,45],ofz=['LF','LC','CF','RC','RF'];const P=(r,a)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
-  let sv='';ofz.forEach((z,i)=>{const a0=ang[i],a1=ang[i+1];const[p1,p2,p3,p4]=[P(R0,a0),P(R1,a0),P(R1,a1),P(R0,a1)];const v=(c[z]||0)/mx;
-    sv+=`<path class="zone" fill-opacity="${(.06+.94*v).toFixed(2)}" d="M${p1} L${p2} A${R1} ${R1} 0 0 1 ${p3} L${p4} A${R0} ${R0} 0 0 0 ${p1}Z"/>`;const am=(a0+a1)/2,[tx,ty]=P((R0+R1)/2,am);const on=v>.38?' on':'';
-    sv+=`<text x="${tx}" y="${ty}" text-anchor="middle" font-size="22" class="${on}">${c[z]||0}</text><text x="${tx}" y="${ty+16}" text-anchor="middle" class="s${on}">${ZN[z]} ${Math.round((c[z]||0)/tot*100)}%</text>`});
-  sv+=`<path class="ln" d="M${P(0,0)} L${P(R1,-45)} M${P(0,0)} L${P(R1,45)}"/><path class="ln" d="M${P(100,-45)} L${P(141,0)} L${P(100,45)}"/>`;
-  [['3B',-36,112],['SS',-14,140],['_2B',14,140],['1B',36,112],['P',0,74],['C',0,18]].forEach(([z,a,r])=>{const[x,y]=P(r,a);const v=(c[z]||0)/mx;const on=v>.38?' on':'';
-    sv+=`<circle class="zone" cx="${x}" cy="${y}" r="21" fill-opacity="${(.06+.94*v).toFixed(2)}"/><text x="${x}" y="${y+1}" text-anchor="middle" font-size="14" class="${on}">${c[z]||0}</text><text x="${x}" y="${y+13}" text-anchor="middle" font-size="8" class="s${on}" style="font-size:8px">${ZN[z]}</text>`});
-  el.innerHTML=`<svg viewBox="-22 20 444 345" role="img" aria-label="타구 방향 ${use.length}개">${sv}</svg>`;
-  const of=ofz.reduce((a,z)=>a+(c[z]||0),0),pull=(c.LF||0)+(c.LC||0),oppo=(c.RF||0)+(c.RC||0);
-  return{n:use.length,of,inf:use.length-of,hr:L.filter(x=>x.k=='HR').length,pull,oppo}}
-// spray section
+function paOf(n,ys){const L=[];ys.forEach(y=>D.seasons[y].games.forEach(g=>{const b=BX[g[9]];if(!b)return;const nIn=b.l[0].length;b.b.forEach(r=>{if(n!='all'&&r[2]!=n)return;r.slice(4,4+nIn).forEach(c=>c&&c.split('/').forEach(p=>{const q=cls(p);if(q)L.push(q)}))})}));return L}
+// ===== spray chart (same behaviour as the Red Foxes sample, real gameone data)
+const SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg',INK:'#121315',ACC:'#FF5A1F',LN:'#121315'};
+const spP=(a,d)=>{const g=(a-90)*Math.PI/180;return[SP.HX+Math.cos(g)*d,SP.HY+Math.sin(g)*d]};
+const spW=(a1,a2,r1,r2)=>{const p1=spP(a1,r1),p2=spP(a1,r2),p3=spP(a2,r2),p4=spP(a2,r1);return'M'+p1+' L'+p2+' A'+r2+','+r2+' 0 0,1 '+p3+' L'+p4+(r1>0?' A'+r1+','+r1+' 0 0,0 '+p1:'')+' Z'};
+const spArc=r=>'M'+spP(-45,r)+' A'+r+','+r+' 0 0,1 '+spP(45,r);
+const SPOTS=[['P','투수',0,92],['C','포수',0,-34],['3B','3루수',-38,142],['SS','유격수',-15,192],['2B','2루수',15,192],['1B','1루수',38,142],['LF','좌익수',-31,300],['LC','좌중간',-15,348],['CF','중견수',0,318],['RC','우중간',15,348],['RF','우익수',31,300]];
+function spField(){const b1=spP(45,112),b2=spP(0,158),b3=spP(-45,112),md=spP(0,92),c=SP.LN;let o='<rect x="0" y="28" width="600" height="582" fill="#ECE8DF"/>';
+  for(let x=0;x<=600;x+=30)o+=`<line x1="${x}" y1="28" x2="${x}" y2="610" stroke="${c}" stroke-opacity=".05"/>`;for(let y=40;y<=610;y+=30)o+=`<line x1="0" y1="${y}" x2="600" y2="${y}" stroke="${c}" stroke-opacity=".05"/>`;
+  o+=`<path d="${spW(-45,45,0,SP.F)}" fill="#FBF9F5"/><path d="${spArc(178)}" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="1.2"/>`+
+   `<path d="${spArc(260)}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-dasharray="4 6"/><path d="${spArc(330)}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-dasharray="4 6"/>`+
+   `<path d="M${SP.HX},${SP.HY} L${b1} L${b2} L${b3} Z" fill="none" stroke="${c}" stroke-opacity=".6" stroke-width="1.2"/><circle cx="${md[0]}" cy="${md[1]}" r="13" fill="none" stroke="${c}" stroke-opacity=".45"/>`+
+   [-45,45].map(a=>{const f=spP(a,SP.F+22);return`<line x1="${SP.HX}" y1="${SP.HY}" x2="${f[0]}" y2="${f[1]}" stroke="${c}" stroke-width="1.4"/>`}).join('')+
+   `<path d="${spArc(SP.F)}" fill="none" stroke="${c}" stroke-width="2.4"/>`+
+   `<text x="150" y="440" font-size="11" font-weight="800" fill="${c}" fill-opacity=".35" transform="rotate(-45 150 440)" style="font-family:'Mono BS',monospace;letter-spacing:.1em">INFIELD</text><text x="512" y="278" font-size="11" font-weight="800" fill="${c}" fill-opacity=".35" transform="rotate(45 512 278)" style="font-family:'Mono BS',monospace;letter-spacing:.1em">OUTFIELD</text>`+
+   [b1,b2,b3].map(p=>`<rect x="${p[0]-5}" y="${p[1]-5}" width="10" height="10" fill="${c}" transform="rotate(45 ${p[0]} ${p[1]})"/>`).join('')+
+   `<circle cx="${SP.HX}" cy="${SP.HY}" r="6" fill="${SP.ACC}"/>`;return o}
+function spData(n,key){const ys=key=='all'||key=='hit'?Y:[key];const L=paOf(n,ys);const hit={},out={},hr={};let so=0;SPOTS.forEach(q=>{hit[q[0]]=0;out[q[0]]=0});
+  L.forEach(x=>{if(x.k=='K'){so++;return}if(x.k=='HR'){hr[x.z]=(hr[x.z]||0)+1;return}if(x.k=='H')hit[x.z]++;else out[x.z]++});
+  const hitOnly=key=='hit';const list=SPOTS.map(q=>({k:q[0],name:q[1],a:q[2],d:q[3],n:hit[q[0]]+(hitOnly?0:out[q[0]])}));
+  Object.keys(hr).forEach(z=>{const q=SPOTS.find(x=>x[0]==z);const a=q&&q[3]>200?q[2]:0;list.push({k:'HR'+z,name:'홈런',a,d:SP.F+34,n:hr[z],hr:1})});
+  if(!hitOnly)list.push({k:'K',name:'삼진',n:so});return list.filter(x=>x.n>0)}
+function sprayYears(n){return Y.filter(y=>n=='all'||D.seasons[y].hit.some(x=>x[0]==n))}
+let spUid=0;
+function sprayMount(root,n,autoplay){const ys=sprayYears(n),id='spg'+(++spUid);
+  root.innerHTML=`<div class="sp-card"><div class="sp-fd"><svg viewBox="0 28 600 582" role="img" aria-label="타구 방향 그림"><g class="sp-f">${spField()}</g><g class="sp-t"></g><g class="sp-l"></g><g class="sp-b"></g></svg></div>
+  <div class="sp-side"><div class="sp-seg" role="group" aria-label="기간 선택"><button type="button" class="on" data-k="all">통산</button>${ys.slice().reverse().map(y=>`<button type="button" data-k="${y}">${y}</button>`).join('')}<button type="button" data-k="hit">안타만</button><button type="button" class="sp-re">다시 보기</button></div>
+  <div class="sp-kp"><div><b class="k1">0%</b><span>내야 타구</span></div><div><b class="k2">0%</b><span>외야 타구</span></div><div class="kk"><b class="k4">0%</b><span>삼진</span></div><div class="o"><b class="k3">-</b><span>최다 방향</span></div></div><div class="sp-ls"></div>
+  <p class="sp-note">비율은 타구와 삼진을 합친 숫자 기준이에요. 정확히 떨어진 지점이 아니라, 게임원 경기 기록에 적힌 방향과 수비수(유땅·중안·우중2 등) 기준으로 모아서 보여줘요</p></div></div>`;
+  const q=s=>root.querySelector(s),svg=q('svg'),gT=q('.sp-t'),gL=q('.sp-l'),gB=q('.sp-b'),IN=['P','C','3B','SS','2B','1B'];let mode='all',raf=0;
+  const el=(t,a,par)=>{const e=document.createElementNS(SP.NS,t);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};
+  const pos=s=>s.k=='C'?[SP.HX,SP.HY+34]:s.k=='K'?[SP.HX,SP.HY-6]:spP(s.a,s.d);
+  const KP=[168,552],MD=spP(0,92);
+  const d0=el('defs',{},svg),gr=el('linearGradient',{id,x1:0,y1:0,x2:1,y2:0},d0);el('stop',{offset:0,'stop-color':'#E64A12'},gr);el('stop',{offset:1,'stop-color':'#FF7A3D'},gr);
+  function play(){cancelAnimationFrame(raf);[gT,gL,gB].forEach(g=>g.innerHTML='');
+    const list=spData(n,mode),tot=list.reduce((a,s)=>a+s.n,0);['.k1','.k2','.k4'].forEach(k=>q(k).textContent='0%');q('.k3').textContent='-';q('.sp-ls').innerHTML='';
+    if(!tot){q('.sp-ls').innerHTML='<div class="empty">기록 없음</div>';return}
+    const mx=Math.max(...list.filter(s=>s.k!='K'&&!s.hr).map(s=>s.n),1);
+    const balls=list.map((s,i)=>{const e=pos(s),K=s.k=='K',st=K?MD:[SP.HX,SP.HY],dist=Math.hypot(e[0]-SP.HX,e[1]-SP.HY),ground=IN.includes(s.k)&&s.k!='C',pct=s.n/tot,top=s.n==mx&&!K&&!s.hr;
+      return{s,e,st,K,ground,pct,top,h:K?8:ground?0:s.k=='C'?70:dist*.42,dur:reduce?1:K?520:ground?650+dist*1.6:900+dist*1.9,delay:reduce?0:K?300:i*55,
+        tr:el('line',{x1:SP.HX,y1:SP.HY,x2:SP.HX,y2:SP.HY,stroke:top?`url(#${id})`:SP.ACC,'stroke-width':2+pct*60,'stroke-linecap':'round',opacity:K?0:top?.5:.14+pct*1.4},gT),
+        sh:el('ellipse',{cx:SP.HX,cy:SP.HY,rx:5,ry:3,fill:'#000',opacity:.22},gB),b:el('circle',{cx:SP.HX,cy:SP.HY,r:5.5,fill:SP.INK},gB),done:false}});
+    const t0=performance.now();
+    function frame(now){let alive=0;balls.forEach(o=>{const t=(now-t0-o.delay)/o.dur;if(t<0){alive++;return}if(t>=1){if(!o.done){o.done=true;land(o)}return}alive++;
+      const k=o.ground?1-Math.pow(1-t,2.2):t,x=o.st[0]+(o.e[0]-o.st[0])*k,y=o.st[1]+(o.e[1]-o.st[1])*k,lift=o.ground?Math.abs(Math.sin(t*Math.PI*3))*6*(1-t):o.h*4*t*(1-t);
+      o.sh.setAttribute('cx',x);o.sh.setAttribute('cy',y);o.b.setAttribute('cx',x);o.b.setAttribute('cy',y-lift);o.b.setAttribute('r',5.5+lift/38);o.tr.setAttribute('x2',x);o.tr.setAttribute('y2',y)});
+      if(alive)raf=requestAnimationFrame(frame);else finish(list,tot,mx)}
+    raf=requestAnimationFrame(frame)}
+  function pop(g,x,y,big){if(reduce)return;g.style.transformOrigin=x+'px '+y+'px';g.style.transformBox='view-box';g.animate(big?[{transform:'scale(1.8) rotate(-8deg)',opacity:0},{transform:'scale(.95)',opacity:1,offset:.7},{transform:'scale(1)'}]:[{transform:'scale(.2)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'scale(1)'}],{duration:400,easing:'ease-out'})}
+  function grp(x,y){const sc=svg.clientWidth&&svg.clientWidth<460?1.35:1,w=el('g',{transform:`translate(${x} ${y}) scale(${sc}) translate(${-x} ${-y})`},gL);return el('g',{},w)}
+  function land(o){o.b.remove();o.sh.remove();o.tr.setAttribute('x2',o.e[0]);o.tr.setAttribute('y2',o.e[1]);let g;
+    if(o.K){const[x,y]=KP;g=grp(x,y);el('rect',{x:x-46,y:y-22,width:92,height:44,fill:SP.INK},g);
+      el('text',{x:x-26,y:y+11,'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:800",'font-size':30,fill:SP.ACC},g).textContent='K';
+      el('text',{x:x+14,y:y+3,'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':18,fill:'#fff'},g).textContent=Math.round(o.pct*100)+'%';
+      el('text',{x:x+14,y:y+16,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#C9C5BC'},g).textContent='삼진 '+o.s.n+'개';pop(g,x,y,1);return}
+    const[x,y]=o.e,hr=!!o.s.hr,w=hr?54:62,h=hr?36:42;
+    if(!reduce){const rp=el('circle',{cx:x,cy:y,r:4,fill:'none',stroke:SP.ACC,'stroke-width':2},gL);rp.animate([{r:4,opacity:1},{r:30,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>rp.remove()}
+    g=grp(x,y);el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:hr?SP.ACC:o.top?`url(#${id})`:SP.INK,stroke:'none'},g);
+    el('text',{x,y:y+(hr?0:2),'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':hr?15:o.top?20:Math.round(15+o.pct*25),fill:'#fff'},g).textContent=hr?o.s.n+'개':Math.round(o.pct*100)+'%';
+    el('text',{x,y:y+(hr?13:15),'text-anchor':'middle','font-size':10,'font-weight':700,fill:hr||o.top?'#fff':'#C9C5BC'},g).textContent=o.s.name;pop(g,x,y)}
+  function count(k,v){const e=q(k),s=performance.now();(function f(n2){const t=reduce?1:Math.min(1,(n2-s)/700);e.textContent=Math.round(v*(1-Math.pow(1-t,3)))+'%';if(t<1)requestAnimationFrame(f)})(s)}
+  function finish(list,tot,mx){const sum=fn=>list.filter(fn).reduce((a,s)=>a+s.n,0),inf=sum(s=>IN.includes(s.k)),kn=sum(s=>s.k=='K');
+    const a=Math.round(inf/tot*100),k=Math.round(kn/tot*100);count('.k1',a);count('.k4',k);count('.k2',100-a-k);
+    const tp=list.filter(s=>s.n==mx&&s.k!='K'&&!s.hr)[0];q('.k3').textContent=tp?tp.name+' '+Math.round(mx/tot*100)+'%':'-';
+    const ls=q('.sp-ls'),srt=list.filter(s=>!s.hr&&s.k!='K').sort((a,b)=>b.n-a.n).slice(0,5);
+    ls.innerHTML=srt.map(s=>`<div class="li${s.n==mx?' top':''}"><span>${s.name}</span><i><em data-w="${(s.n/mx).toFixed(3)}"></em></i><b>${Math.round(s.n/tot*100)}%</b></div>`).join('');
+    ls.querySelectorAll('.li').forEach((r,i)=>setTimeout(()=>{r.classList.add('show');const e=r.querySelector('em');e.style.transform=`scaleX(${e.dataset.w})`},reduce?0:i*90))}
+  q('.sp-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){mode=b.dataset.k;q('.sp-seg').querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x==b))}play()});
+  if(autoplay||!('IntersectionObserver' in window))play();else{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();play()}},{threshold:.35});io.observe(svg)}}
 const allH=hitSet(Y).filter(x=>x.v[H.PA]>=20).sort((a,b)=>b.v[H.H]-a.v[H.H]);
 $('#sPl').innerHTML='<option value="all">팀 전체</option>'+allH.map(x=>`<option value="${x.n}">${x.n} · ${x.no}</option>`).join('');
-$('#sYr').innerHTML='<option value="all">통산 2019—2026</option>'+YR.map(y=>`<option value="${y}">${y} 시즌</option>`).join('');
-function spray(){const n=$('#sPl').value,y=$('#sYr').value,k=$('#sKd').value;const r=field($('#field'),paOf(n,y=='all'?Y:[y]),k);
-  $('#sLeg').innerHTML=[[r.n,k=='H'?'안타':'타구'],[r.of,'외야'],[r.inf,'내야'],[r.hr,'홈런']].map(([a,b])=>`<div><span class="num">${a}</span><span class="m">${b}</span></div>`).join('')}
-['#sPl','#sYr','#sKd'].forEach(i=>$(i).addEventListener('change',spray));spray();
+$('#sPl').addEventListener('change',()=>sprayMount($('#spMain'),$('#sPl').value,true));sprayMount($('#spMain'),'all',false);
 // compare
 $('#cYr').innerHTML='<option value="all">통산 2019—2026</option>'+YR.map(y=>`<option value="${y}">${y} 시즌</option>`).join('');
 const CS=[['경기','G',0],['타율','avg',3],['출루율','obp',3],['장타율','slg',3],['OPS','ops',3],['안타','H',0],['홈런','HR',0],['타점','RBI',0],['득점','R',0],['도루','SB',0],['볼넷','BB',0]];
@@ -643,10 +696,10 @@ function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.se
     <div><span class="m">시즌 최고 타율</span><span class="num">${bestAvg?f3(bestAvg.h.avg):'-'}</span><small>${bestAvg?bestAvg.y+' 시즌 · '+bestAvg.h.v[H.PA]+'타석':'20타석 이상 시즌'}</small></div></div></div>`;
     const mxH=Math.max(...sh.filter(x=>x.h).map(x=>x.h.v[H.H]));
     h+=`<div class="blk"><h3>시즌별 타격</h3><div class="mtw"><table class="mt"><thead><tr>${['시즌','G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO','AVG','OBP','OPS'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${sh.filter(x=>x.h).map(({y,h:x})=>`<tr class="${x.v[H.H]==mxH?'best':''}"><td>${y}</td>${['G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO'].map(k=>`<td>${x.v[H[k]]}</td>`).join('')}<td>${f3(x.avg)}</td><td>${f3(x.obp)}</td><td>${f3(x.ops)}</td></tr>`).join('')}<tr><td><b>통산</b></td>${['G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO'].map(k=>`<td><b>${c.v[H[k]]}</b></td>`).join('')}<td><b>${f3(c.avg)}</b></td><td><b>${f3(c.obp)}</b></td><td><b>${f3(c.ops)}</b></td></tr></tbody></table></div></div>`;
-    h+=`<div class="blk"><h3>타구 방향<span class="m" id="pfn"></span></h3><div class="field" id="pfield" style="max-width:520px"></div></div>`}
+    h+=`<div class="blk"><h3>타구 방향</h3><div class="spw" id="pspray" style="margin-top:22px"></div></div>`}
   if(cpp){h+=`<div class="blk"><h3>시즌별 투구</h3><div class="mtw"><table class="mt"><thead><tr>${['시즌','G','W','L','SV','IP','H','BB','SO','R','ER','ERA','WHIP'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${sh.filter(x=>x.p).map(({y,p:x})=>`<tr><td>${y}</td>${['G','W','L','SV'].map(k=>`<td>${x.v[P[k]]}</td>`).join('')}<td>${ip(x.v[P.OUTS])}</td>${['H','BB','SO','R','ER'].map(k=>`<td>${x.v[P[k]]}</td>`).join('')}<td>${isFinite(x.era)?x.era.toFixed(2):'-'}</td><td>${isFinite(x.whip)?x.whip.toFixed(2):'-'}</td></tr>`).join('')}</tbody></table></div><p class="m" style="margin-top:10px">ERA · 7이닝 경기 기준</p></div>`}
   if(!c&&!cpp)h+=`<div class="blk"><h3>기록</h3><p style="padding-top:16px;color:var(--mute)">게임원에 등록된 경기 기록이 아직 없어요</p></div>`;
-  $('#pbody').innerHTML=h;const d=$('#pdlg');d.scrollTop=0;if(!d.open)d.showModal();if(c){const fr=field($('#pfield'),paOf(n,Y),'H');$('#pfn').textContent=`통산 안타 ${fr.n}개`}}
+  $('#pbody').innerHTML=h;const d=$('#pdlg');d.scrollTop=0;if(!d.open)d.showModal();if(c)sprayMount($('#pspray'),n,false)}
 function box(id){const G0=GI.get(id),b=BX[id];if(!G0||!b)return;const{y,g}=G0;const nIn=b.l[0].length;
   const ln=(nm,l,r,hit)=>`<tr><td class="nmc">${nm}</td>${Array.from({length:nIn},(_,i)=>`<td>${l[i]===''?'-':l[i]}</td>`).join('')}<td><b>${r}</b></td></tr>`;
   let h=`<div class="bx-h"><span class="t" id="gd-h">블랙스톤즈</span><span class="sc">${g[3]}<i>:</i>${g[4]}</span><span class="t">${g[2]}</span></div>
