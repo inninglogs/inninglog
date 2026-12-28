@@ -1,0 +1,288 @@
+/* 블랙스톤즈 기록실 · 이닝로그 */
+(()=>{
+document.documentElement.classList.add('js');
+const D=window.BS,Y=Object.keys(D.seasons).sort(),YR=[...Y].reverse();
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroIn=()=>{const h=$('#hero');if(h)h.classList.add('in')};
+fetch('assets/wordmark.svg').then(r=>r.text()).then(t=>{document.querySelectorAll('.wmL,.wmS').forEach(e=>e.innerHTML=t);requestAnimationFrame(()=>setTimeout(heroIn,80))}).catch(heroIn);setTimeout(heroIn,1500);
+const nav=$('#nav');{const mb=$('#mb');if(mb)mb.addEventListener('click',()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.textContent=o?'닫기':'메뉴'})}const onS=()=>nav.classList.toggle('on',scrollY>30);addEventListener('scroll',onS,{passive:true});onS();
+const H={G:0,PA:1,AB:2,R:3,H:4,'2B':5,'3B':6,HR:7,TB:8,RBI:9,SB:10,CS:11,SH:12,SF:13,BB:14,IBB:15,HBP:16,SO:17,GDP:18,MH:19};
+const P={G:0,W:1,L:2,SV:3,HLD:4,BF:5,AB:6,NP:7,OUTS:8,H:9,HR:10,BB:11,HBP:12,SO:13,WP:14,R:15,ER:16};
+const f3=v=>isFinite(v)?(v>=1?v.toFixed(3):v.toFixed(3).replace(/^0/,'')):'-';
+const ip=o=>Math.floor(o/3)+(o%3?'.'+o%3:'');
+const p2=n=>String(n).padStart(2,'0');
+function agg(rows,len){const m=new Map();rows.forEach(([n,no,...v])=>{let a=m.get(n);if(!a){a={n,no,v:Array(len).fill(0)};m.set(n,a)}a.no=no||a.no;v.forEach((x,i)=>a.v[i]+=x)});return[...m.values()]}
+function hitSet(ys){const r=[];ys.forEach(y=>D.seasons[y].hit.forEach(x=>r.push(x)));const a=agg(r,20);a.forEach(p=>{const v=p.v;p.avg=v[H.AB]?v[H.H]/v[H.AB]:0;const ob=v[H.AB]+v[H.BB]+v[H.HBP]+v[H.SF];p.obp=ob?(v[H.H]+v[H.BB]+v[H.HBP])/ob:0;p.slg=v[H.AB]?v[H.TB]/v[H.AB]:0;p.ops=p.obp+p.slg});return a}
+function pitSet(ys){const r=[];ys.forEach(y=>D.seasons[y].pit.forEach(x=>r.push(x)));const a=agg(r,17);a.forEach(p=>{const v=p.v,i=v[P.OUTS]/3;p.era=i?v[P.ER]*7/i:Infinity;p.whip=i?(v[P.H]+v[P.BB])/i:Infinity});return a}
+const rec=ys=>ys.reduce((a,y)=>{D.seasons[y].rec.forEach((x,i)=>a[i]+=x);return a},[0,0,0,0]);
+const RS={W:'W',L:'L',D:'D'},RK={W:'승',L:'패',D:'무'};
+const T=rec(Y);
+if($('#fTop')){
+// hero frame meta
+$('#fTop').textContent=`SINCE 2009.12.09 · ${T[0]} G`;
+$('#fBl').textContent=`W ${T[1]} · L ${T[2]} · D ${T[3]}`;
+$('#fBr').textContent=`PCT ${f3(T[1]/(T[1]+T[2]))}`;
+$('#fBar').innerHTML=Y.flatMap(y=>D.seasons[y].games.map(g=>`<b class="${g[5]||'D'}"></b>`)).join('');
+}
+if($('#stats')){
+// intro stats
+$('#iG').textContent=T[0];
+$('#stats').innerHTML=[[Y.length,'시즌'],[T[0],'경기'],[T[1],'승리'],[f3(T[1]/(T[1]+T[2])),'통산 승률']].map(([a,b])=>`<div><span class="num">${a}</span><small>${b}</small></div>`).join('');
+}
+if($('#tgrid')){
+// seasons tiles
+$('#sW').textContent=T[1]+'승';$('#sN').textContent=Y.length;
+$('#tgrid').innerHTML=Y.map(y=>{const s=D.seasons[y];const[g,w,l,d]=s.rec;return`<button type="button" class="tile" data-y="${y}" aria-pressed="${y==YR[0]}"><span class="st" aria-hidden="true">${s.games.map(x=>`<b class="${x[5]||'D'}"></b>`).join('')}</span><span class="bd"><span class="m">SEASON</span><span class="y">${y}</span><small>${w}승 ${l}패${d?' '+d+'무':''}</small></span></button>`}).join('');
+function games(y){const s=D.seasons[y];const[g,w,l,d]=s.rec;const rs=s.games.reduce((a,x)=>a+(x[3]||0),0),ra=s.games.reduce((a,x)=>a+(x[4]||0),0);
+  $('#gLab').textContent='GAMES · '+y;$('#gH').textContent=y+' 시즌 경기';
+  $('#gsum').innerHTML=[[`${w}-${l}${d?'-'+d:''}`,'W-L'+(d?'-D':'')],[f3(w/(w+l)),'PCT'],[`${rs}:${ra}`,'RUNS']].map(([a,b])=>`<div><span class="num">${a}</span><span class="m">${b}</span></div>`).join('');
+  $('#glist').innerHTML=[...s.games].reverse().map((x,i,a)=>`<button type="button" class="gi ${x[5]}" data-g="${x[9]}" aria-label="${y}.${x[0]} ${x[2]} 경기 기록 보기"><span class="m ix">${p2(a.length-i)}</span><span class="o">${x[2]}<span class="m">${y}.${x[0]} ${x[1]} · ${x[7]}</span></span><span class="ds">${x[6]?x[6]:''}</span><span class="sc"><b>${RS[x[5]]||'-'}</b>${x[3]} : ${x[4]}</span></button>`).join('')}
+$('#tgrid').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;$('#tgrid').querySelectorAll('.tile').forEach(x=>x.setAttribute('aria-pressed',x==b));games(b.dataset.y)});games(YR[0]);
+}
+if($('#lgrid')){
+// leaders
+const LT=[['all','통산'],...YR.slice(0,3).map(y=>[y,y])];
+$('#ltabs').innerHTML=LT.map(([k,l],i)=>`<button type="button" data-k="${k}" aria-pressed="${i==0}">${l}</button>`).join('');
+function leaders(k){const ys=k=='all'?Y:[k];const h=hitSet(ys),p=pitSet(ys);const g=rec(ys)[0];const minPA=k=='all'?100:g*2;
+  const C=[['안타','HITS',h,x=>x.v[H.H],x=>x.v[H.H]],['타율','AVG',h.filter(x=>x.v[H.PA]>=minPA),x=>x.avg,x=>f3(x.avg)],['홈런','HR',h,x=>x.v[H.HR],x=>x.v[H.HR]],['타점','RBI',h,x=>x.v[H.RBI],x=>x.v[H.RBI]],['도루','SB',h,x=>x.v[H.SB],x=>x.v[H.SB]],['득점','RUNS',h,x=>x.v[H.R],x=>x.v[H.R]],['이닝','IP',p,x=>x.v[P.OUTS],x=>ip(x.v[P.OUTS])],['승리','WINS',p,x=>x.v[P.W],x=>x.v[P.W]],['탈삼진','SO',p,x=>x.v[P.SO],x=>x.v[P.SO]]];
+  $('#lgrid').innerHTML=C.map(([t,en,a,sv,fm],ci)=>{const s=[...a].sort((x,y)=>sv(y)-sv(x)).filter(x=>sv(x)>0).slice(0,4);
+    const head=`<div class="t"><span class="m">${p2(ci+1)} · ${en}</span><span aria-hidden="true">+</span></div>`;
+    if(!s.length)return`<div class="lc">${head}<h3>${t}</h3><span class="m" style="margin-top:10px">기록 없음</span></div>`;const[a0,...r]=s;
+    return`<div class="lc${ci==0?' on':''}">${head}<h3>${t}${en=='AVG'?` <span class="m">${minPA}타석 이상</span>`:''}</h3><span class="big">${fm(a0)}</span><span class="who"><span class="pl" tabindex="0" role="button" data-p="${a0.n}">${a0.n}</span><span class="m">NO.${a0.no}</span></span><ol>${r.map((x,i)=>`<li><span>${i+2}  ${x.n}</span><span class="num">${fm(x)}</span></li>`).join('')}</ol></div>`}).join('');
+  const g0=$('#lgrid');g0.onmouseover=e=>{const c=e.target.closest('.lc');if(c){g0.querySelectorAll('.lc.on').forEach(x=>x!=c&&x.classList.remove('on'))}};}
+$('#ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#ltabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));leaders(b.dataset.k)});leaders('all');
+}
+if($('#rlist')){
+// roster
+const ch=new Map(hitSet(Y).map(x=>[x.n,x])),cp=new Map(pitSet(Y).map(x=>[x.n,x]));
+$('#rN').textContent=D.roster.length+'명';
+$('#rlist').innerHTML=[...D.roster].sort((a,b)=>(+a.no)-(+b.no)).map(r=>{const h=ch.get(r.name),p=cp.get(r.name);let st='기록 준비 중';
+  if(r.pos=='투수'&&p)st=`<b>${ip(p.v[P.OUTS])}</b> IP · <b>${p.v[P.W]}</b> W · <b>${p.v[P.SO]}</b> SO`;
+  else if(h)st=`<b>${h.v[H.H]}</b> H · <b>${f3(h.avg)}</b> AVG`;
+  return`<button type="button" class="rr" data-p="${r.name}"><span class="no">${r.no}</span><span class="nm">${r.name}${r.role?`<span class="role">${r.role}</span>`:''}</span><span class="ps">${r.pos} · ${r.bt}</span><span class="stt">${st}</span></button>`}).join('');
+}
+if($('#tbl')){
+// table
+const HC=[['G','G'],['PA','PA'],['AB','AB'],['H','H'],['2B','2B'],['3B','3B'],['HR','HR'],['RBI','RBI'],['R','R'],['SB','SB'],['BB','BB'],['HBP','HBP'],['SO','SO'],['AVG','avg'],['OBP','obp'],['SLG','slg'],['OPS','ops']];
+const PCc=[['G','G'],['W','W'],['L','L'],['SV','SV'],['IP','OUTS'],['H','H'],['BB','BB'],['SO','SO'],['R','R'],['ER','ER'],['ERA','era'],['WHIP','whip']];
+let mode='hit',sy='all',sk='H';
+$('#tsel').innerHTML='<option value="all">ALL · 2019—2026</option>'+YR.map(y=>`<option value="${y}">${y} SEASON</option>`).join('');
+function val(x,k){if(mode=='hit')return k in H?x.v[H[k]]:x[k];return k in P?x.v[P[k]]:x[k]}
+function fmt(x,k){const v=val(x,k);if(['avg','obp','slg','ops'].includes(k))return f3(v);if(k=='era'||k=='whip')return isFinite(v)?v.toFixed(2):'-';if(k=='OUTS')return ip(v);return v}
+function table(){const ys=sy=='all'?Y:[sy];const a=mode=='hit'?hitSet(ys):pitSet(ys);const C=mode=='hit'?HC:PCc;const asc=['era','whip'].includes(sk);const base=mode=='hit'?'PA':'OUTS';
+  a.sort((x,y)=>{let p=val(x,sk),q=val(y,sk);if(!isFinite(p))p=asc?1e9:-1e9;if(!isFinite(q))q=asc?1e9:-1e9;return (asc?p-q:q-p)||val(y,base)-val(x,base)});
+  $('#tbl').innerHTML=`<thead><tr><th scope="col">선수</th>${C.map(([l,k])=>`<th scope="col" aria-sort="${k==sk?(asc?'ascending':'descending'):'none'}"><button type="button" data-k="${k}">${l}</button></th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr><td><span class="pl" tabindex="0" role="button" data-p="${x.n}">${x.n}</span><small>${x.no}</small></td>${C.map(([,k])=>`<td>${fmt(x,k)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('#tnote').textContent=mode=='pit'?'ERA · 7이닝 경기 기준 · 제목을 누르면 순서가 바뀌어요':'제목을 누르면 순서가 바뀌어요'}
+$('#tbl').addEventListener('click',e=>{const b=e.target.closest('th button');if(!b)return;sk=b.dataset.k;table()});
+$('#tsel').addEventListener('change',e=>{sy=e.target.value;table()});
+$('#ttabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;sk=mode=='hit'?'H':'OUTS';$('#ttabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));table()});
+table();
+
+}
+// ===== box index
+const BX=window.BSX||{};const GI=new Map();Y.forEach(y=>D.seasons[y].games.forEach(g=>GI.set(g[9],{y,g})));
+function cls(t){t=t.split(',')[0].replace(/\[.*?\]/g,'');if(/^삼진|^낫아웃/.test(t))return{k:'K'};const m=t.match(/^(좌중|우중|좌|중|우|유|3|2|1|투|포)(.+)$/);if(!m)return null;
+  const z={좌중:'LC',우중:'RC',좌:'LF',중:'CF',우:'RF',유:'SS','3':'3B','2':'2B','1':'1B',투:'P',포:'C'}[m[1]];const r=m[2];
+  let k;if(/실/.test(r))k='E';else if(/땅|플|직|야선|병살|번/.test(r))k='O';else if(/안|홈|[23]$/.test(r))k=/홈/.test(r)?'HR':'H';else return null;
+  return{z,k,hit:k=='H'||k=='HR'}}
+function paOf(n,ys){const L=[];ys.forEach(y=>D.seasons[y].games.forEach(g=>{const b=BX[g[9]];if(!b)return;const nIn=b.l[0].length;b.b.forEach(r=>{if(n!='all'&&r[2]!=n)return;r.slice(4,4+nIn).forEach(c=>c&&c.split('/').forEach(p=>{const q=cls(p);if(q)L.push(q)}))})}));return L}
+// ===== spray chart (same behaviour as the Red Foxes sample, real gameone data)
+const SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg',INK:'#121315',ACC:'#FF5A1F',LN:'#121315'};
+const spP=(a,d)=>{const g=(a-90)*Math.PI/180;return[SP.HX+Math.cos(g)*d,SP.HY+Math.sin(g)*d]};
+const spW=(a1,a2,r1,r2)=>{const p1=spP(a1,r1),p2=spP(a1,r2),p3=spP(a2,r2),p4=spP(a2,r1);return'M'+p1+' L'+p2+' A'+r2+','+r2+' 0 0,1 '+p3+' L'+p4+(r1>0?' A'+r1+','+r1+' 0 0,0 '+p1:'')+' Z'};
+const spArc=r=>'M'+spP(-45,r)+' A'+r+','+r+' 0 0,1 '+spP(45,r);
+const SPOTS=[['P','투수',0,92],['C','포수',0,-34],['3B','3루수',-38,142],['SS','유격수',-15,192],['2B','2루수',15,192],['1B','1루수',38,142],['LF','좌익수',-31,300],['LC','좌중간',-15,348],['CF','중견수',0,318],['RC','우중간',15,348],['RF','우익수',31,300]];
+function spField(){const b1=spP(45,112),b2=spP(0,158),b3=spP(-45,112),md=spP(0,92),c=SP.LN;let o='<rect x="0" y="28" width="600" height="582" fill="#ECE8DF"/>';
+  for(let x=0;x<=600;x+=30)o+=`<line x1="${x}" y1="28" x2="${x}" y2="610" stroke="${c}" stroke-opacity=".05"/>`;for(let y=40;y<=610;y+=30)o+=`<line x1="0" y1="${y}" x2="600" y2="${y}" stroke="${c}" stroke-opacity=".05"/>`;
+  o+=`<path d="${spW(-45,45,0,SP.F)}" fill="#FBF9F5"/><path d="${spArc(178)}" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="1.2"/>`+
+   `<path d="${spArc(260)}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-dasharray="4 6"/><path d="${spArc(330)}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-dasharray="4 6"/>`+
+   `<path d="M${SP.HX},${SP.HY} L${b1} L${b2} L${b3} Z" fill="none" stroke="${c}" stroke-opacity=".6" stroke-width="1.2"/><circle cx="${md[0]}" cy="${md[1]}" r="13" fill="none" stroke="${c}" stroke-opacity=".45"/>`+
+   [-45,45].map(a=>{const f=spP(a,SP.F+22);return`<line x1="${SP.HX}" y1="${SP.HY}" x2="${f[0]}" y2="${f[1]}" stroke="${c}" stroke-width="1.4"/>`}).join('')+
+   `<path d="${spArc(SP.F)}" fill="none" stroke="${c}" stroke-width="2.4"/>`+
+   `<text x="150" y="440" font-size="11" font-weight="800" fill="${c}" fill-opacity=".35" transform="rotate(-45 150 440)" style="font-family:'Mono BS',monospace;letter-spacing:.1em">INFIELD</text><text x="512" y="278" font-size="11" font-weight="800" fill="${c}" fill-opacity=".35" transform="rotate(45 512 278)" style="font-family:'Mono BS',monospace;letter-spacing:.1em">OUTFIELD</text>`+
+   [b1,b2,b3].map(p=>`<rect x="${p[0]-5}" y="${p[1]-5}" width="10" height="10" fill="${c}" transform="rotate(45 ${p[0]} ${p[1]})"/>`).join('')+
+   `<circle cx="${SP.HX}" cy="${SP.HY}" r="6" fill="${SP.ACC}"/>`;return o}
+function spData(n,key){const ys=key=='all'||key=='hit'?Y:[key];const L=paOf(n,ys);const hit={},out={},hr={};let so=0;SPOTS.forEach(q=>{hit[q[0]]=0;out[q[0]]=0});
+  L.forEach(x=>{if(x.k=='K'){so++;return}if(x.k=='HR'){hr[x.z]=(hr[x.z]||0)+1;return}if(x.k=='H')hit[x.z]++;else out[x.z]++});
+  const hitOnly=key=='hit';const list=SPOTS.map(q=>({k:q[0],name:q[1],a:q[2],d:q[3],n:hit[q[0]]+(hitOnly?0:out[q[0]])}));
+  Object.keys(hr).forEach(z=>{const q=SPOTS.find(x=>x[0]==z);const a=q&&q[3]>200?q[2]:0;list.push({k:'HR'+z,name:'홈런',a,d:SP.F+34,n:hr[z],hr:1})});
+  if(!hitOnly)list.push({k:'K',name:'삼진',n:so});return list.filter(x=>x.n>0)}
+function sprayYears(n){return Y.filter(y=>n=='all'||D.seasons[y].hit.some(x=>x[0]==n))}
+let spUid=0;
+function sprayMount(root,n,autoplay){const ys=sprayYears(n),id='spg'+(++spUid);
+  root.innerHTML=`<div class="sp-card"><div class="sp-fd"><svg viewBox="0 28 600 582" role="img" aria-label="타구 방향 그림"><g class="sp-f">${spField()}</g><g class="sp-t"></g><g class="sp-l"></g><g class="sp-b"></g></svg></div>
+  <div class="sp-side"><div class="sp-seg" role="group" aria-label="기간 선택"><button type="button" class="on" data-k="all">통산</button>${ys.slice().reverse().map(y=>`<button type="button" data-k="${y}">${y}</button>`).join('')}<button type="button" data-k="hit">안타만</button><button type="button" class="sp-re">다시 보기</button></div>
+  <div class="sp-kp"><div><b class="k1">0%</b><span>내야 타구</span></div><div><b class="k2">0%</b><span>외야 타구</span></div><div class="kk"><b class="k4">0%</b><span>삼진</span></div><div class="o"><b class="k3">-</b><span>최다 방향</span></div></div><div class="sp-ls"></div>
+  <p class="sp-note">비율은 타구와 삼진을 합친 숫자 기준이에요. 정확히 떨어진 지점이 아니라, 게임원 경기 기록에 적힌 방향과 수비수(유땅·중안·우중2 등) 기준으로 모아서 보여줘요</p></div></div>`;
+  const q=s=>root.querySelector(s),svg=q('svg'),gT=q('.sp-t'),gL=q('.sp-l'),gB=q('.sp-b'),IN=['P','C','3B','SS','2B','1B'];let mode='all',raf=0;
+  const el=(t,a,par)=>{const e=document.createElementNS(SP.NS,t);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};
+  const pos=s=>s.k=='C'?[SP.HX,SP.HY+34]:s.k=='K'?[SP.HX,SP.HY-6]:spP(s.a,s.d);
+  const KP=[168,552],MD=spP(0,92);
+  const d0=el('defs',{},svg),gr=el('linearGradient',{id,x1:0,y1:0,x2:1,y2:0},d0);el('stop',{offset:0,'stop-color':'#E64A12'},gr);el('stop',{offset:1,'stop-color':'#FF7A3D'},gr);
+  function play(){cancelAnimationFrame(raf);[gT,gL,gB].forEach(g=>g.innerHTML='');
+    const list=spData(n,mode),tot=list.reduce((a,s)=>a+s.n,0);['.k1','.k2','.k4'].forEach(k=>q(k).textContent='0%');q('.k3').textContent='-';q('.sp-ls').innerHTML='';
+    if(!tot){q('.sp-ls').innerHTML='<div class="empty">기록 없음</div>';return}
+    const mx=Math.max(...list.filter(s=>s.k!='K'&&!s.hr).map(s=>s.n),1);
+    const balls=list.map((s,i)=>{const e=pos(s),K=s.k=='K',st=K?MD:[SP.HX,SP.HY],dist=Math.hypot(e[0]-SP.HX,e[1]-SP.HY),ground=IN.includes(s.k)&&s.k!='C',pct=s.n/tot,top=s.n==mx&&!K&&!s.hr;
+      return{s,e,st,K,ground,pct,top,h:K?8:ground?0:s.k=='C'?70:dist*.42,dur:reduce?1:K?520:ground?650+dist*1.6:900+dist*1.9,delay:reduce?0:K?300:i*55,
+        tr:el('line',{x1:SP.HX,y1:SP.HY,x2:SP.HX,y2:SP.HY,stroke:top?`url(#${id})`:SP.ACC,'stroke-width':2+pct*60,'stroke-linecap':'round',opacity:K?0:top?.5:.14+pct*1.4},gT),
+        sh:el('ellipse',{cx:SP.HX,cy:SP.HY,rx:5,ry:3,fill:'#000',opacity:.22},gB),b:el('circle',{cx:SP.HX,cy:SP.HY,r:5.5,fill:SP.INK},gB),done:false}});
+    const t0=performance.now();
+    function frame(now){let alive=0;balls.forEach(o=>{const t=(now-t0-o.delay)/o.dur;if(t<0){alive++;return}if(t>=1){if(!o.done){o.done=true;land(o)}return}alive++;
+      const k=o.ground?1-Math.pow(1-t,2.2):t,x=o.st[0]+(o.e[0]-o.st[0])*k,y=o.st[1]+(o.e[1]-o.st[1])*k,lift=o.ground?Math.abs(Math.sin(t*Math.PI*3))*6*(1-t):o.h*4*t*(1-t);
+      o.sh.setAttribute('cx',x);o.sh.setAttribute('cy',y);o.b.setAttribute('cx',x);o.b.setAttribute('cy',y-lift);o.b.setAttribute('r',5.5+lift/38);o.tr.setAttribute('x2',x);o.tr.setAttribute('y2',y)});
+      if(alive)raf=requestAnimationFrame(frame);else finish(list,tot,mx)}
+    raf=requestAnimationFrame(frame)}
+  function pop(g,x,y,big){if(reduce)return;g.style.transformOrigin=x+'px '+y+'px';g.style.transformBox='view-box';g.animate(big?[{transform:'scale(1.8) rotate(-8deg)',opacity:0},{transform:'scale(.95)',opacity:1,offset:.7},{transform:'scale(1)'}]:[{transform:'scale(.2)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'scale(1)'}],{duration:400,easing:'ease-out'})}
+  function grp(x,y){const sc=svg.clientWidth&&svg.clientWidth<460?1.35:1,w=el('g',{transform:`translate(${x} ${y}) scale(${sc}) translate(${-x} ${-y})`},gL);return el('g',{},w)}
+  function land(o){o.b.remove();o.sh.remove();o.tr.setAttribute('x2',o.e[0]);o.tr.setAttribute('y2',o.e[1]);let g;
+    if(o.K){const[x,y]=KP;g=grp(x,y);el('rect',{x:x-46,y:y-22,width:92,height:44,fill:SP.INK},g);
+      el('text',{x:x-26,y:y+11,'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:800",'font-size':30,fill:SP.ACC},g).textContent='K';
+      el('text',{x:x+14,y:y+3,'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':18,fill:'#fff'},g).textContent=Math.round(o.pct*100)+'%';
+      el('text',{x:x+14,y:y+16,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#C9C5BC'},g).textContent='삼진 '+o.s.n+'개';pop(g,x,y,1);return}
+    const[x,y]=o.e,hr=!!o.s.hr,w=hr?54:62,h=hr?36:42;
+    if(!reduce){const rp=el('circle',{cx:x,cy:y,r:4,fill:'none',stroke:SP.ACC,'stroke-width':2},gL);rp.animate([{r:4,opacity:1},{r:30,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>rp.remove()}
+    g=grp(x,y);el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:hr?SP.ACC:o.top?`url(#${id})`:SP.INK,stroke:'none'},g);
+    el('text',{x,y:y+(hr?0:2),'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':hr?15:o.top?20:Math.round(15+o.pct*25),fill:'#fff'},g).textContent=hr?o.s.n+'개':Math.round(o.pct*100)+'%';
+    el('text',{x,y:y+(hr?13:15),'text-anchor':'middle','font-size':10,'font-weight':700,fill:hr||o.top?'#fff':'#C9C5BC'},g).textContent=o.s.name;pop(g,x,y)}
+  function count(k,v){const e=q(k),s=performance.now();(function f(n2){const t=reduce?1:Math.min(1,(n2-s)/700);e.textContent=Math.round(v*(1-Math.pow(1-t,3)))+'%';if(t<1)requestAnimationFrame(f)})(s)}
+  function finish(list,tot,mx){const sum=fn=>list.filter(fn).reduce((a,s)=>a+s.n,0),inf=sum(s=>IN.includes(s.k)),kn=sum(s=>s.k=='K');
+    const a=Math.round(inf/tot*100),k=Math.round(kn/tot*100);count('.k1',a);count('.k4',k);count('.k2',100-a-k);
+    const tp=list.filter(s=>s.n==mx&&s.k!='K'&&!s.hr)[0];q('.k3').textContent=tp?tp.name+' '+Math.round(mx/tot*100)+'%':'-';
+    const ls=q('.sp-ls'),srt=list.filter(s=>!s.hr&&s.k!='K').sort((a,b)=>b.n-a.n).slice(0,5);
+    ls.innerHTML=srt.map(s=>`<div class="li${s.n==mx?' top':''}"><span>${s.name}</span><i><em data-w="${(s.n/mx).toFixed(3)}"></em></i><b>${Math.round(s.n/tot*100)}%</b></div>`).join('');
+    ls.querySelectorAll('.li').forEach((r,i)=>setTimeout(()=>{r.classList.add('show');const e=r.querySelector('em');e.style.transform=`scaleX(${e.dataset.w})`},reduce?0:i*90))}
+  q('.sp-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){mode=b.dataset.k;q('.sp-seg').querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x==b))}play()});
+  if(autoplay||!('IntersectionObserver' in window))play();else{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();play()}},{threshold:.35});io.observe(svg)}}
+if($('#spMain')){
+const allH=hitSet(Y).filter(x=>x.v[H.PA]>=20).sort((a,b)=>b.v[H.H]-a.v[H.H]);
+$('#sPl').innerHTML='<option value="all">팀 전체</option>'+allH.map(x=>`<option value="${x.n}">${x.n} · ${x.no}</option>`).join('');
+$('#sPl').addEventListener('change',()=>sprayMount($('#spMain'),$('#sPl').value,true));sprayMount($('#spMain'),'all',false);
+}
+// ===== hexagon abilities (same formula as the Red Foxes sample)
+const ABK=['컨택','파워','선구안','스피드','해결사','득점력'];
+const abM=x=>{const v=x.v;return{컨택:x.avg,파워:v[H.AB]?(x.slg-x.avg):0,선구안:v[H.PA]?v[H.BB]/v[H.PA]:0,스피드:v[H.G]?v[H.SB]/v[H.G]:0,해결사:v[H.G]?v[H.RBI]/v[H.G]:0,득점력:v[H.G]?v[H.R]/v[H.G]:0}};
+function abScores(x,ys,minPA,floor){const pool=hitSet(ys).filter(s=>s.v[H.PA]>=minPA).map(abM);const me=abM(x),sc={};
+  ABK.forEach(k=>{const a=pool.map(p=>p[k]),mx=Math.max(...a,me[k]),mn=Math.min(...a,me[k]);sc[k]=Math.max(floor,Math.min(1,(me[k]-mn)/((mx-mn)||1)))});return sc}
+const TYPE={컨택:'교타자',파워:'거포',선구안:'눈야구 달인',스피드:'준족',해결사:'해결사',득점력:'찬스메이커'};
+function hexSvg(list,W){const cx=160,cy=150,r=108,n=ABK.length,pt=(i,v)=>{const g=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(g)*r*v,cy+Math.sin(g)*r*v]};
+  let o=[.25,.5,.75,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#C4BEB1"/>`).join('');
+  o+=ABK.map((k,i)=>{const e=pt(i,1),l=pt(i,1.2);return`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="#C4BEB1"/><text x="${l[0]}" y="${l[1]+5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2A2B2E" style="font-family:'Pretendard BS',sans-serif">${k}</text>`}).join('');
+  list.forEach(([sc,fill,st,dash])=>{o+=`<polygon points="${ABK.map((k,i)=>pt(i,sc[k]).join(',')).join(' ')}" fill="${fill}" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"${dash?' stroke-dasharray="6 4"':''}/>`+ABK.map((k,i)=>{const q=pt(i,sc[k]);return`<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="${st}"/>`}).join('')});
+  return`<svg viewBox="0 0 320 300" role="img" aria-label="육각형 능력치">${o}</svg>`}
+if($('#crows')){
+// compare
+$('#cYr').innerHTML='<option value="all">통산 2019—2026</option>'+YR.map(y=>`<option value="${y}">${y} 시즌</option>`).join('');
+const CS=[['경기','G',0],['타율','avg',3],['출루율','obp',3],['장타율','slg',3],['OPS','ops',3],['안타','H',0],['홈런','HR',0],['타점','RBI',0],['득점','R',0],['도루','SB',0],['볼넷','BB',0]];
+function cmpOpts(){const y=$('#cYr').value;const a=hitSet(y=='all'?Y:[y]).filter(x=>x.v[H.PA]>=(y=='all'?30:8)).sort((p,q)=>q.v[H.H]-p.v[H.H]);const o=a.map(x=>`<option value="${x.n}">${x.n} · ${x.no}</option>`).join('');
+  const pa=$('#cA').value,pb=$('#cB').value;$('#cA').innerHTML=o;$('#cB').innerHTML=o;const has=n=>a.some(x=>x.n==n);
+  $('#cA').value=has(pa)?pa:a[0]?.n;$('#cB').value=has(pb)&&pb!=$('#cA').value?pb:(a[1]||a[0])?.n;return a}
+function compare(){const a=cmpOpts();const A=a.find(x=>x.n==$('#cA').value),B=a.find(x=>x.n==$('#cB').value);if(!A||!B)return;$('#cAn').textContent=A.n;$('#cBn').textContent=B.n;
+  const g=(x,k)=>k in H?x.v[H[k]]:x[k];
+  const y0=$('#cYr').value,ys0=y0=='all'?Y:[y0],mp=y0=='all'?60:15;
+  $('#chex').innerHTML=hexSvg([[abScores(B,ys0,mp,.08),'#12131510','#121315',1],[abScores(A,ys0,mp,.08),'#FF5A1F55','#FF5A1F',0]]);
+  $('#cLa').textContent=A.n;$('#cLb').textContent=B.n;$('#cNote').textContent=`팀 선수들과 견준 상대 점수예요 · ${y0=='all'?'통산':y0+' 시즌'} 기록 기준`;
+  let wa0=0,wb0=0;
+  $('#crows').innerHTML=CS.map(([l,k,d])=>{const p=g(A,k),q=g(B,k),m=Math.max(p,q)||1;const fm=v=>d?f3(v):v;const wa=p>q,wb=q>p;if(k!='G'){if(wa)wa0++;if(wb)wb0++}
+    return`<div class="crow"><span class="v${wa?' w':''}">${fm(p)}</span><span class="bar l${wa?' w':''}"><i style="transform:scaleX(${(p/m).toFixed(3)})"></i></span><span class="k">${l}</span><span class="bar r${wb?' w':''}"><i style="transform:scaleX(${(q/m).toFixed(3)})"></i></span><span class="v${wb?' w':''}">${fm(q)}</span></div>`}).join('')
+  $('#cver').innerHTML=`<span class="${wa0>wb0?'w':''}">${A.n}<b>${wa0}</b></span><em>항목 우세</em><span class="${wb0>wa0?'w':''}"><b>${wb0}</b>${B.n}</span>`}
+['#cA','#cB','#cYr'].forEach(i=>$(i).addEventListener('change',compare));$('#cSw').addEventListener('click',()=>{const a=$('#cA').value;$('#cA').value=$('#cB').value;$('#cB').value=a;compare()});compare();
+}
+if($('#rlist2')){
+// rivals
+const RV=new Map();Y.forEach(y=>D.seasons[y].games.forEach(g=>{let r=RV.get(g[2]);if(!r){r={n:g[2],G:0,W:0,L:0,D:0,rs:0,ra:0,seq:[],ys:new Set()};RV.set(g[2],r)}r.G++;r[g[5]||'D']++;r.rs+=g[3]||0;r.ra+=g[4]||0;r.seq.push(g[5]||'D');r.ys.add(y)}));
+const RVL=[...RV.values()].sort((a,b)=>b.G-a.G||b.W-a.W);let rAll=false;
+function rivals(){const t=RVL[0];const pct=x=>x.W+x.L?f3(x.W/(x.W+x.L)):'-';
+  $('#rtop').innerHTML=`<span class="m">가장 많이 만난 팀 · ${[...t.ys][0]}—${[...t.ys].slice(-1)[0]}</span><span class="nm">${t.n}</span><div class="rr2"><div><span class="num">${t.G}</span><span class="m">경기</span></div><div><span class="num a">${t.W}-${t.L}${t.D?'-'+t.D:''}</span><span class="m">승-패${t.D?'-무':''}</span></div><div><span class="num">${t.rs}:${t.ra}</span><span class="m">득점:실점</span></div></div>`;
+  const L=rAll?RVL:RVL.slice(0,8);
+  $('#rlist2').innerHTML=L.map(x=>`<div class="ri"><span class="o">${x.n}<span class="m">${[...x.ys].join(' · ')}</span></span><span class="rec">${x.W}-${x.L}${x.D?'-'+x.D:''}</span><span class="pc">${pct(x)}</span><span class="dots" aria-hidden="true">${x.seq.slice(-10).map(r=>`<b class="${r}"></b>`).join('')}</span></div>`).join('');
+  $('#rmore').textContent=rAll?'접기':`전체 상대 팀 보기 (${RVL.length})`}
+$('#rmore').addEventListener('click',()=>{rAll=!rAll;rivals()});rivals();
+}
+if($('#tl')){
+// history
+function hist(){const rows=YR.map(y=>{const s=D.seasons[y];const[g,w,l,d]=s.rec;const lg=[...new Set(s.games.map(x=>x[7]))];
+  const big=[...s.games].filter(x=>x[5]=='W'&&x[3]!=null).sort((a,b)=>(b[3]-b[4])-(a[3]-a[4]))[0];
+  const th=hitSet([y]).sort((a,b)=>b.v[H.H]-a.v[H.H])[0],tp=pitSet([y]).sort((a,b)=>b.v[P.OUTS]-a.v[P.OUTS])[0];
+  return`<div class="ty"><div class="yr">${y}<small>${w}승 ${l}패${d?' '+d+'무':''} · ${f3(w/(w+l))}</small></div>
+  <div><h4>리그</h4><p>${lg.join('<br>')}</p></div>
+  <div><h4>최다 점수 차 승리</h4><p>${big?`<b>${big[3]}:${big[4]}</b><br>${big[0]} vs ${big[2]}`:'-'}</p></div>
+  <div><h4>시즌 최다 안타 · 최다 이닝</h4><p>${th?`<span class="pl" tabindex="0" role="button" data-p="${th.n}">${th.n}</span> ${th.v[H.H]}안타`:'-'}<br>${tp?`<span class="pl" tabindex="0" role="button" data-p="${tp.n}">${tp.n}</span> ${ip(tp.v[P.OUTS])}이닝`:'-'}</p></div></div>`});
+  const f=D.seasons[Y[0]].games[0];
+  rows.push(`<div class="ty"><div class="yr">${Y[0]}<small>FIRST RECORD</small></div><div><h4>게임원 첫 기록 경기</h4><p>${Y[0]}.${f[0]} vs ${f[2]}<br><b>${f[3]}:${f[4]}</b></p></div><div></div><div></div></div>`);
+  rows.push(`<div class="ty found"><div class="yr">2009<small>FOUNDED</small></div><div><h4>창단</h4><p>2009.12.09</p></div><div></div><div></div></div>`);
+  $('#tl').innerHTML=rows.join('')}
+hist();
+}
+
+// ===== locker room (same behaviour as the Red Foxes sample)
+if($('#lkRail')){
+function jer(name,num,id){const B0='M72 32 Q100 46 128 32 L160 40 Q182 50 192 80 L197 99 L168 111 Q163 101 158 95 L158 224 Q158 238 142 241 Q100 249 58 241 Q42 238 42 224 L42 95 Q37 101 32 111 L3 99 L8 80 Q18 50 40 40 Z',fs=name.length>4?16:19;
+ return`<svg viewBox="0 0 200 250" aria-hidden="true"><defs><linearGradient id="jb${id}" x1="0" x2="1"><stop offset="0" stop-color="#060607"/><stop offset=".22" stop-color="#1A1B1E"/><stop offset=".48" stop-color="#2C2D31"/><stop offset=".7" stop-color="#1A1B1E"/><stop offset="1" stop-color="#050506"/></linearGradient><clipPath id="jc${id}"><path d="${B0}"/></clipPath><filter id="jf${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter><path id="ja${id}" d="M52 86 Q100 66 148 86"/></defs>`+
+ `<path d="M100 4 v12 q0 6 -5 8" fill="none" stroke="#C9C5BC" stroke-width="3" stroke-linecap="round"/><path d="M38 46 L100 22 L162 46" fill="none" stroke="#77736B" stroke-width="6" stroke-linecap="round"/>`+
+ `<path d="${B0}" fill="url(#jb${id})"/><g clip-path="url(#jc${id})"><g filter="url(#jf${id})"><path d="M64 60 Q58 140 70 240" stroke="#000" stroke-width="11" opacity=".55" fill="none"/><path d="M134 64 Q144 150 128 240" stroke="#000" stroke-width="12" opacity=".55" fill="none"/><path d="M96 52 Q90 150 100 240" stroke="#fff" stroke-width="9" opacity=".12" fill="none"/><path d="M42 98 L42 230 M158 98 L158 230" stroke="#000" stroke-width="10" opacity=".5"/></g>`+
+ `<path d="M201 95 L166 108 M-1 95 L34 108" stroke="#F4F1EA" stroke-width="9"/><path d="M200 90 L164 103 M0 90 L36 103" stroke="#FF5A1F" stroke-width="3"/></g>`+
+ `<path d="M72 32 Q100 46 128 32" fill="none" stroke="#FF5A1F" stroke-width="4"/>`+
+ `<text font-size="${fs}" font-weight="800" letter-spacing="1.5" text-anchor="middle" fill="#F4F1EA" style="font-family:'Pretendard BS',sans-serif"><textPath href="#ja${id}" startOffset="50%">${name}</textPath></text>`+
+ `<text x="100" y="172" text-anchor="middle" font-size="84" font-weight="800" fill="#F4F1EA" stroke="#FF5A1F" stroke-width="3" paint-order="stroke" style="font-family:'Archivo BS',sans-serif">${num}</text>`+
+ `<path d="${B0}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/></svg>`}
+const LAST=YR[0];const L=[...D.roster].sort((a,b)=>(+a.no)-(+b.no));
+const cH=new Map(hitSet(Y).map(x=>[x.n,x])),cP=new Map(pitSet(Y).map(x=>[x.n,x])),sH=new Map(hitSet([LAST]).map(x=>[x.n,x])),sP=new Map(pitSet([LAST]).map(x=>[x.n,x]));
+$('#lkCnt').textContent=L.length+' PLAYERS';$('#lkSea').textContent='LOCKER ROOM · '+LAST;
+$('#lkBand').innerHTML=Array(2).fill(`BLACK STONES<i>●</i>LOCKER ROOM<i>●</i>${L.length} PLAYERS<i>●</i>SINCE 2009.12.09<i>●</i>`).join('');
+const rail=$('#lkRail'),card=$('#lkCard'),pick=$('#lkPick');let cur=-1,auto=true;
+L.forEach((p,i)=>{const h=document.createElement('div');h.className='lk-h';h.innerHTML=`<span class="t">${p.no}</span><button type="button" aria-label="${p.name} 선수 소개">${jer(p.name,p.no,i)}</button>`;
+  h.querySelector('button').onclick=()=>{auto=false;if(cur===i)player(L[i].name);else show(i)};rail.appendChild(h)});
+pick.innerHTML=L.map((p,i)=>`<button type="button" data-i="${i}">${p.no} ${p.name}</button>`).join('');
+pick.querySelectorAll('button').forEach(b=>b.onclick=()=>{auto=false;show(+b.dataset.i)});
+function show(i){if(i===cur)return;cur=i;const p=L[i],s=sH.get(p.name),c=cH.get(p.name),ps=sP.get(p.name),cp2=cP.get(p.name);
+  rail.querySelectorAll('.lk-h').forEach((h,k)=>h.classList.toggle('on',k===i));pick.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  const pit=p.pos=='투수'&&(ps||cp2),P0=ps||cp2,S0=s||c;
+  const stat=pit?[[isFinite(P0.era)?P0.era.toFixed(2):'-','평균자책'],[P0.v[P.W],'승'],[P0.v[P.SO],'탈삼진'],[ip(P0.v[P.OUTS]),'이닝']]:S0?[[f3(S0.avg),'타율'],[S0.v[H.H],'안타'],[S0.v[H.HR],'홈런'],[S0.v[H.SB],'도루']]:[['-','타율'],['-','안타'],['-','홈런'],['-','도루']];
+  const base=pit?(ps?LAST+' 시즌 기록':'통산 기록'):(s?LAST+' 시즌 기록':(c?'통산 기록':'게임원 기록 준비 중'));
+  const tot=c?`통산 ${c.v[H.G]}경기 ${c.v[H.H]}안타`:(cp2?`통산 ${cp2.v[P.G]}경기 ${ip(cp2.v[P.OUTS])}이닝`:'');
+  card.innerHTML=`<span class="ct">${p.role?p.role:'BLACK STONES'}</span><div class="who"><span class="no">${p.no}</span><h3><small>${p.pos} · ${p.bt}</small>${p.name}</h3></div><div class="s">${stat.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><p class="sub">${base}${tot?' · '+tot:''}</p><button type="button" class="go" data-p="${p.name}">선수 기록 전체 보기</button>`;
+  card.classList.remove('lk-anim');void card.offsetWidth;card.classList.add('lk-anim');
+  const on=rail.children[i];if(on&&rail.scrollWidth>rail.clientWidth){rail.scrollTo({left:on.offsetLeft-rail.clientWidth/2+95,behavior:reduce?'auto':'smooth'})}}
+show(0);
+card.addEventListener('click',()=>{auto=false});
+if(!reduce)setInterval(()=>{if(auto&&!document.hidden)show((cur+1)%L.length)},3200);
+}
+// ===== dialogs
+document.querySelectorAll('dialog.sheet').forEach(d=>{d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.close()})});
+function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.seasons[y].hit.some(x=>x[0]==n)||D.seasons[y].pit.some(x=>x[0]==n));
+  const c=hitSet(Y).find(x=>x.n==n),cpp=pitSet(Y).find(x=>x.n==n);const no=r?r.no:(c||cpp||{}).no||'';
+  // per game highs
+  let hiH=null,hiR=null;Y.forEach(y=>D.seasons[y].games.forEach(g=>{const b=BX[g[9]];if(!b)return;const row=b.b.filter(q=>q[2]==n);if(!row.length)return;const nIn=b.l[0].length;
+    const t=row.reduce((a,q)=>{const v=q.slice(4+nIn).map(Number);return[a[0]+(v[1]||0),a[1]+(v[2]||0)]},[0,0]);const lab=`${y}.${g[0]} vs ${g[2]}`;
+    if(!hiH||t[0]>hiH[0])hiH=[t[0],lab];if(!hiR||t[1]>hiR[0])hiR=[t[1],lab]}));
+  const sh=ys.map(y=>({y,h:hitSet([y]).find(x=>x.n==n),p:pitSet([y]).find(x=>x.n==n)}));
+  const bestAvg=sh.filter(x=>x.h&&x.h.v[H.PA]>=20).sort((a,b)=>b.h.avg-a.h.avg)[0];
+  const isP=r&&r.pos=='투수'&&cpp;
+  const ks=isP?[[ip(cpp.v[P.OUTS]),'이닝'],[cpp.v[P.W],'승'],[cpp.v[P.SO],'탈삼진'],[isFinite(cpp.era)?cpp.era.toFixed(2):'-','평균자책']]:c?[[c.v[H.G],'경기'],[c.v[H.H],'안타'],[f3(c.avg),'타율'],[f3(c.ops),'OPS']]:[['-','경기'],['-','안타'],['-','타율'],['-','OPS']];
+  let h=`<div class="lk"><div><span class="m">BLACK STONES · ${r?r.pos+' · '+r.bt:'선수'}</span><div class="no" aria-hidden="true">${no}</div><h2 class="nm" id="pd-h">${n}${r&&r.role?`<span class="role">${r.role}</span>`:''}</h2><span class="m">NO.${no} · ${ys.length?ys[0]+'—'+ys.slice(-1)[0]+' 기록':'기록 준비 중'}</span></div><img class="em" src="assets/emblem.png" alt=""><div class="ks">${ks.map(([a,b])=>`<div><span class="num">${a}</span><small>${b}</small></div>`).join('')}</div></div>`;
+  if(c){h+=`<div class="blk"><h3>커리어 하이</h3><div class="hi">
+    <div><span class="m">한 경기 최다 안타</span><span class="num">${hiH?hiH[0]:'-'}</span><small>${hiH?hiH[1]:''}</small></div>
+    <div><span class="m">한 경기 최다 타점</span><span class="num">${hiR?hiR[0]:'-'}</span><small>${hiR?hiR[1]:''}</small></div>
+    <div><span class="m">시즌 최고 타율</span><span class="num">${bestAvg?f3(bestAvg.h.avg):'-'}</span><small>${bestAvg?bestAvg.y+' 시즌 · '+bestAvg.h.v[H.PA]+'타석':'20타석 이상 시즌'}</small></div></div></div>`;
+    {const sc=abScores(c,Y,60,.12),ord=[...ABK].sort((a,b)=>sc[b]-sc[a]);const ty=TYPE[ord[0]]+(sc[ord[1]]>.7?' · '+TYPE[ord[1]]:'');
+    h+=`<div class="blk"><h3>선수 유형<span class="m">ABILITY</span></h3><div class="rad">${hexSvg([[sc,'#FF5A1F55','#FF5A1F',0]])}<div class="tyb"><small>통산 기록으로 본 유형</small><b>${ty}</b><p>팀 동료들과 비교해 가장 강한 능력은 <strong>${ord[0]}</strong>, 다음은 <strong>${ord[1]}</strong>이에요 · 기록이 쌓일수록 그래프도 함께 바뀌어요</p><ol>${ABK.map(k=>`<li><span>${k}</span><b>${Math.round(40+59*sc[k])}</b></li>`).join('')}</ol></div></div><p class="m" style="margin-top:12px">팀 내 60타석 이상 선수들과 견준 상대 점수예요</p></div>`}
+    const mxH=Math.max(...sh.filter(x=>x.h).map(x=>x.h.v[H.H]));
+    h+=`<div class="blk"><h3>시즌별 타격</h3><div class="mtw"><table class="mt"><thead><tr>${['시즌','G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO','AVG','OBP','OPS'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${sh.filter(x=>x.h).map(({y,h:x})=>`<tr class="${x.v[H.H]==mxH?'best':''}"><td>${y}</td>${['G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO'].map(k=>`<td>${x.v[H[k]]}</td>`).join('')}<td>${f3(x.avg)}</td><td>${f3(x.obp)}</td><td>${f3(x.ops)}</td></tr>`).join('')}<tr><td><b>통산</b></td>${['G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO'].map(k=>`<td><b>${c.v[H[k]]}</b></td>`).join('')}<td><b>${f3(c.avg)}</b></td><td><b>${f3(c.obp)}</b></td><td><b>${f3(c.ops)}</b></td></tr></tbody></table></div></div>`;
+    h+=`<div class="blk"><h3>타구 방향</h3><div class="spw" id="pspray" style="margin-top:22px"></div></div>`}
+  if(cpp){h+=`<div class="blk"><h3>시즌별 투구</h3><div class="mtw"><table class="mt"><thead><tr>${['시즌','G','W','L','SV','IP','H','BB','SO','R','ER','ERA','WHIP'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${sh.filter(x=>x.p).map(({y,p:x})=>`<tr><td>${y}</td>${['G','W','L','SV'].map(k=>`<td>${x.v[P[k]]}</td>`).join('')}<td>${ip(x.v[P.OUTS])}</td>${['H','BB','SO','R','ER'].map(k=>`<td>${x.v[P[k]]}</td>`).join('')}<td>${isFinite(x.era)?x.era.toFixed(2):'-'}</td><td>${isFinite(x.whip)?x.whip.toFixed(2):'-'}</td></tr>`).join('')}</tbody></table></div><p class="m" style="margin-top:10px">ERA · 7이닝 경기 기준</p></div>`}
+  if(!c&&!cpp)h+=`<div class="blk"><h3>기록</h3><p style="padding-top:16px;color:var(--mute)">게임원에 등록된 경기 기록이 아직 없어요</p></div>`;
+  $('#pbody').innerHTML=h;const d=$('#pdlg');d.scrollTop=0;if(!d.open)d.showModal();if(c)sprayMount($('#pspray'),n,false)}
+function box(id){const G0=GI.get(id),b=BX[id];if(!G0||!b)return;const{y,g}=G0;const nIn=b.l[0].length;
+  const ln=(nm,l,r,hit)=>`<tr><td class="nmc">${nm}</td>${Array.from({length:nIn},(_,i)=>`<td>${l[i]===''?'-':l[i]}</td>`).join('')}<td><b>${r}</b></td></tr>`;
+  let h=`<div class="bx-h"><span class="t" id="gd-h">블랙스톤즈</span><span class="sc">${g[3]}<i>:</i>${g[4]}</span><span class="t">${g[2]}</span></div>
+  <div class="bx-meta"><span class="m">${y}.${g[0]} ${g[1]}</span><span class="m">${g[7]}</span><span class="m">${g[8]}</span><span class="m" style="color:var(--acc)">${RK[g[5]]||''}${g[6]?' · '+g[6]:''}</span></div>
+  <div class="blk" style="margin-top:28px"><h3>이닝별 점수</h3><div class="mtw"><table class="mt"><thead><tr><th scope="col">팀</th>${Array.from({length:nIn},(_,i)=>`<th scope="col">${i+1}</th>`).join('')}<th scope="col">R</th></tr></thead><tbody>${ln('블랙스톤즈',b.l[0],g[3])}${ln(g[2],b.l[1],g[4])}</tbody></table></div></div>`;
+  h+=`<div class="blk"><h3>타격</h3><div class="mtw"><table class="mt"><thead><tr><th scope="col">선수</th><th scope="col">POS</th>${Array.from({length:nIn},(_,i)=>`<th scope="col" style="text-align:center">${i+1}</th>`).join('')}<th scope="col">AB</th><th scope="col">H</th><th scope="col">RBI</th><th scope="col">R</th><th scope="col">SB</th></tr></thead><tbody>${b.b.map(r=>`<tr><td class="nmc"><span class="pl" tabindex="0" role="button" data-p="${r[2]}">${r[2]}</span><small>${r[3]}</small></td><td>${r[1]}</td>${r.slice(4,4+nIn).map(c=>{const q=c.split('/').map(p=>cls(p));const hit=q.some(x=>x&&x.hit);return`<td class="pa${hit?' h':(/삼진/.test(c)?' k':'')}">${c.replace(/,도루/g,'').replace(/\//g,' / ')||''}</td>`}).join('')}${r.slice(4+nIn,9+nIn).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  h+=`<div class="blk"><h3>투구</h3><div class="mtw"><table class="mt"><thead><tr>${['선수','결과','이닝','타자','피안타','볼넷','사구','삼진','실점','자책','투구수'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${b.p.map(p=>`<tr><td class="nmc"><span class="pl" tabindex="0" role="button" data-p="${p[0]}">${p[0]}</span></td>${p.slice(1).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="m" style="margin-top:10px">기록 출처 게임원 박스스코어</p></div>`;
+  $('#gbody').innerHTML=h;const d=$('#gdlg');d.scrollTop=0;if(!d.open)d.showModal()}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){e.preventDefault();if($('#gdlg').open)$('#gdlg').close();player(p.dataset.p);return}
+  const gb=e.target.closest('[data-g]');if(gb){box(gb.dataset.g)}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('span.pl'))e.target.click()});
+})();
