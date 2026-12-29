@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heroIn=()=>{const h=$('#hero');if(h)h.classList.add('in')};
 fetch('assets/wordmark.svg').then(r=>r.text()).then(t=>{document.querySelectorAll('.wmL,.wmS').forEach(e=>e.innerHTML=t);requestAnimationFrame(()=>setTimeout(heroIn,80))}).catch(heroIn);setTimeout(heroIn,1500);
-const nav=$('#nav');{const mb=$('#mb');if(mb)mb.addEventListener('click',()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.textContent=o?'닫기':'메뉴'})}const onS=()=>nav.classList.toggle('on',scrollY>30);addEventListener('scroll',onS,{passive:true});onS();
+const nav=$('#nav');{const mb=$('#mb');if(mb)mb.addEventListener('click',()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.querySelector('span').textContent=o?'닫기':'메뉴'})}const onS=()=>nav.classList.toggle('on',scrollY>30);addEventListener('scroll',onS,{passive:true});onS();
 const H={G:0,PA:1,AB:2,R:3,H:4,'2B':5,'3B':6,HR:7,TB:8,RBI:9,SB:10,CS:11,SH:12,SF:13,BB:14,IBB:15,HBP:16,SO:17,GDP:18,MH:19};
 const P={G:0,W:1,L:2,SV:3,HLD:4,BF:5,AB:6,NP:7,OUTS:8,H:9,HR:10,BB:11,HBP:12,SO:13,WP:14,R:15,ER:16};
 const f3=v=>isFinite(v)?(v>=1?v.toFixed(3):v.toFixed(3).replace(/^0/,'')):'-';
@@ -138,13 +138,13 @@ function sprayMount(root,n,autoplay){const ys=sprayYears(n),id='spg'+(++spUid);
   function grp(x,y){const sc=svg.clientWidth&&svg.clientWidth<460?1.35:1,w=el('g',{transform:`translate(${x} ${y}) scale(${sc}) translate(${-x} ${-y})`},gL);return el('g',{},w)}
   function land(o){o.b.remove();o.sh.remove();o.tr.setAttribute('x2',o.e[0]);o.tr.setAttribute('y2',o.e[1]);let g;
     if(o.K){const[x,y]=KP;g=grp(x,y);el('rect',{x:x-46,y:y-22,width:92,height:44,fill:SP.INK,stroke:SP.EDGE,'stroke-width':1.2},g);
-      el('text',{x:x-26,y:y+11,'text-anchor':'middle',style:"font-family:'Galmuri BS',sans-serif;font-weight:800",'font-size':30,fill:SP.ACC},g).textContent='K';
-      el('text',{x:x+14,y:y+3,'text-anchor':'middle',style:"font-family:'Galmuri BS',sans-serif;font-weight:700",'font-size':18,fill:'#fff'},g).textContent=Math.round(o.pct*100)+'%';
+      el('text',{x:x-26,y:y+11,'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:800",'font-size':30,fill:SP.ACC},g).textContent='K';
+      el('text',{x:x+14,y:y+3,'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':18,fill:'#fff'},g).textContent=Math.round(o.pct*100)+'%';
       el('text',{x:x+14,y:y+16,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#C9C5BC'},g).textContent='삼진 '+o.s.n+'개';pop(g,x,y,1);return}
     const[x,y]=o.e,hr=!!o.s.hr,w=hr?54:62,h=hr?36:42;
     if(!reduce){const rp=el('circle',{cx:x,cy:y,r:4,fill:'none',stroke:SP.ACC,'stroke-width':2},gL);rp.animate([{r:4,opacity:1},{r:30,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>rp.remove()}
     g=grp(x,y);el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:hr?SP.ACC:o.top?`url(#${id})`:SP.INK,stroke:hr||o.top?'none':SP.EDGE,'stroke-width':1.2},g);
-    el('text',{x,y:y+(hr?0:2),'text-anchor':'middle',style:"font-family:'Galmuri BS',sans-serif;font-weight:700",'font-size':hr?15:o.top?20:Math.round(15+o.pct*25),fill:'#fff'},g).textContent=hr?o.s.n+'개':Math.round(o.pct*100)+'%';
+    el('text',{x,y:y+(hr?0:2),'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':hr?15:o.top?20:Math.round(15+o.pct*25),fill:'#fff'},g).textContent=hr?o.s.n+'개':Math.round(o.pct*100)+'%';
     el('text',{x,y:y+(hr?13:15),'text-anchor':'middle','font-size':10,'font-weight':700,fill:hr||o.top?'#fff':'#C9C5BC'},g).textContent=o.s.name;pop(g,x,y)}
   function count(k,v){const e=q(k),s=performance.now();(function f(n2){const t=reduce?1:Math.min(1,(n2-s)/700);e.textContent=Math.round(v*(1-Math.pow(1-t,3)))+'%';if(t<1)requestAnimationFrame(f)})(s)}
   function finish(list,tot,mx){const sum=fn=>list.filter(fn).reduce((a,s)=>a+s.n,0),inf=sum(s=>IN.includes(s.k)),kn=sum(s=>s.k=='K');
@@ -168,7 +168,7 @@ function abScores(x,ys,minPA,floor){const pool=hitSet(ys).filter(s=>s.v[H.PA]>=m
 const TYPE={컨택:'교타자',파워:'거포',선구안:'눈야구 달인',스피드:'준족',해결사:'해결사',득점력:'찬스메이커'};
 function hexSvg(list,W){const cx=160,cy=150,r=108,n=ABK.length,pt=(i,v)=>{const g=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(g)*r*v,cy+Math.sin(g)*r*v]};
   let o=[.25,.5,.75,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#3A3B40"/>`).join('');
-  o+=ABK.map((k,i)=>{const e=pt(i,1),l=pt(i,1.2);return`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="#3A3B40"/><text x="${l[0]}" y="${l[1]+5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#CFCCC5" style="font-family:'Galmuri BS',sans-serif">${k}</text>`}).join('');
+  o+=ABK.map((k,i)=>{const e=pt(i,1),l=pt(i,1.2);return`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="#3A3B40"/><text x="${l[0]}" y="${l[1]+5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#CFCCC5" style="font-family:'Pretendard BS',sans-serif">${k}</text>`}).join('');
   list.forEach(([sc,fill,st,dash])=>{o+=`<polygon points="${ABK.map((k,i)=>pt(i,sc[k]).join(',')).join(' ')}" fill="${fill}" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"${dash?' stroke-dasharray="6 4"':''}/>`+ABK.map((k,i)=>{const q=pt(i,sc[k]);return`<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="${st}"/>`}).join('')});
   return`<svg viewBox="0 0 320 300" role="img" aria-label="육각형 능력치">${o}</svg>`}
 if($('#crows')){
@@ -224,8 +224,8 @@ function jer(name,num,id){const B0='M72 32 Q100 46 128 32 L160 40 Q182 50 192 80
  `<path d="${B0}" fill="url(#jb${id})"/><g clip-path="url(#jc${id})"><g filter="url(#jf${id})"><path d="M64 60 Q58 140 70 240" stroke="#000" stroke-width="11" opacity=".55" fill="none"/><path d="M134 64 Q144 150 128 240" stroke="#000" stroke-width="12" opacity=".55" fill="none"/><path d="M96 52 Q90 150 100 240" stroke="#fff" stroke-width="9" opacity=".12" fill="none"/><path d="M42 98 L42 230 M158 98 L158 230" stroke="#000" stroke-width="10" opacity=".5"/></g>`+
  `<path d="M201 95 L166 108 M-1 95 L34 108" stroke="#F4F1EA" stroke-width="9"/><path d="M200 90 L164 103 M0 90 L36 103" stroke="#FF5A1F" stroke-width="3"/></g>`+
  `<path d="M72 32 Q100 46 128 32" fill="none" stroke="#FF5A1F" stroke-width="4"/>`+
- `<text font-size="${fs}" font-weight="800" letter-spacing="1.5" text-anchor="middle" fill="#F4F1EA" style="font-family:'Galmuri BS',sans-serif"><textPath href="#ja${id}" startOffset="50%">${name}</textPath></text>`+
- `<text x="100" y="172" text-anchor="middle" font-size="84" font-weight="800" fill="#F4F1EA" stroke="#FF5A1F" stroke-width="3" paint-order="stroke" style="font-family:'Galmuri BS',sans-serif">${num}</text>`+
+ `<text font-size="${fs}" font-weight="800" letter-spacing="1.5" text-anchor="middle" fill="#F4F1EA" style="font-family:'Pretendard BS',sans-serif"><textPath href="#ja${id}" startOffset="50%">${name}</textPath></text>`+
+ `<text x="100" y="172" text-anchor="middle" font-size="84" font-weight="800" fill="#F4F1EA" stroke="#FF5A1F" stroke-width="3" paint-order="stroke" style="font-family:'Archivo BS',sans-serif">${num}</text>`+
  `<path d="${B0}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/></svg>`}
 const LAST=YR[0];const L=[...D.roster].sort((a,b)=>(+a.no)-(+b.no));
 const cH=new Map(hitSet(Y).map(x=>[x.n,x])),cP=new Map(pitSet(Y).map(x=>[x.n,x])),sH=new Map(hitSet([LAST]).map(x=>[x.n,x])),sP=new Map(pitSet([LAST]).map(x=>[x.n,x]));
