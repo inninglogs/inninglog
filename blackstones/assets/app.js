@@ -88,14 +88,14 @@ function cls(t){t=t.split(',')[0].replace(/\[.*?\]/g,'');if(/^삼진|^낫아웃/
   return{z,k,hit:k=='H'||k=='HR'}}
 function paOf(n,ys){const L=[];ys.forEach(y=>D.seasons[y].games.forEach(g=>{const b=BX[g[9]];if(!b)return;const nIn=b.l[0].length;b.b.forEach(r=>{if(n!='all'&&r[2]!=n)return;r.slice(4,4+nIn).forEach(c=>c&&c.split('/').forEach(p=>{const q=cls(p);if(q)L.push(q)}))})}));return L}
 // ===== spray chart (same behaviour as the Red Foxes sample, real gameone data)
-const SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg',INK:'#121315',ACC:'#FF5A1F',LN:'#121315'};
+const SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg',INK:'#050506',ACC:'#FF5A1F',LN:'#F2F0EB',BALL:'#F2F0EB',EDGE:'#3A3B40'};
 const spP=(a,d)=>{const g=(a-90)*Math.PI/180;return[SP.HX+Math.cos(g)*d,SP.HY+Math.sin(g)*d]};
 const spW=(a1,a2,r1,r2)=>{const p1=spP(a1,r1),p2=spP(a1,r2),p3=spP(a2,r2),p4=spP(a2,r1);return'M'+p1+' L'+p2+' A'+r2+','+r2+' 0 0,1 '+p3+' L'+p4+(r1>0?' A'+r1+','+r1+' 0 0,0 '+p1:'')+' Z'};
 const spArc=r=>'M'+spP(-45,r)+' A'+r+','+r+' 0 0,1 '+spP(45,r);
 const SPOTS=[['P','투수',0,92],['C','포수',0,-34],['3B','3루수',-38,142],['SS','유격수',-15,192],['2B','2루수',15,192],['1B','1루수',38,142],['LF','좌익수',-31,300],['LC','좌중간',-15,348],['CF','중견수',0,318],['RC','우중간',15,348],['RF','우익수',31,300]];
-function spField(){const b1=spP(45,112),b2=spP(0,158),b3=spP(-45,112),md=spP(0,92),c=SP.LN;let o='<rect x="0" y="28" width="600" height="582" fill="#ECE8DF"/>';
+function spField(){const b1=spP(45,112),b2=spP(0,158),b3=spP(-45,112),md=spP(0,92),c=SP.LN;let o='<rect x="0" y="28" width="600" height="582" fill="#0E0F11"/>';
   for(let x=0;x<=600;x+=30)o+=`<line x1="${x}" y1="28" x2="${x}" y2="610" stroke="${c}" stroke-opacity=".05"/>`;for(let y=40;y<=610;y+=30)o+=`<line x1="0" y1="${y}" x2="600" y2="${y}" stroke="${c}" stroke-opacity=".05"/>`;
-  o+=`<path d="${spW(-45,45,0,SP.F)}" fill="#FBF9F5"/><path d="${spArc(178)}" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="1.2"/>`+
+  o+=`<path d="${spW(-45,45,0,SP.F)}" fill="#17181B"/><path d="${spArc(178)}" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="1.2"/>`+
    `<path d="${spArc(260)}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-dasharray="4 6"/><path d="${spArc(330)}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-dasharray="4 6"/>`+
    `<path d="M${SP.HX},${SP.HY} L${b1} L${b2} L${b3} Z" fill="none" stroke="${c}" stroke-opacity=".6" stroke-width="1.2"/><circle cx="${md[0]}" cy="${md[1]}" r="13" fill="none" stroke="${c}" stroke-opacity=".45"/>`+
    [-45,45].map(a=>{const f=spP(a,SP.F+22);return`<line x1="${SP.HX}" y1="${SP.HY}" x2="${f[0]}" y2="${f[1]}" stroke="${c}" stroke-width="1.4"/>`}).join('')+
@@ -127,7 +127,7 @@ function sprayMount(root,n,autoplay){const ys=sprayYears(n),id='spg'+(++spUid);
     const balls=list.map((s,i)=>{const e=pos(s),K=s.k=='K',st=K?MD:[SP.HX,SP.HY],dist=Math.hypot(e[0]-SP.HX,e[1]-SP.HY),ground=IN.includes(s.k)&&s.k!='C',pct=s.n/tot,top=s.n==mx&&!K&&!s.hr;
       return{s,e,st,K,ground,pct,top,h:K?8:ground?0:s.k=='C'?70:dist*.42,dur:reduce?1:K?520:ground?650+dist*1.6:900+dist*1.9,delay:reduce?0:K?300:i*55,
         tr:el('line',{x1:SP.HX,y1:SP.HY,x2:SP.HX,y2:SP.HY,stroke:top?`url(#${id})`:SP.ACC,'stroke-width':2+pct*60,'stroke-linecap':'round',opacity:K?0:top?.5:.14+pct*1.4},gT),
-        sh:el('ellipse',{cx:SP.HX,cy:SP.HY,rx:5,ry:3,fill:'#000',opacity:.22},gB),b:el('circle',{cx:SP.HX,cy:SP.HY,r:5.5,fill:SP.INK},gB),done:false}});
+        sh:el('ellipse',{cx:SP.HX,cy:SP.HY,rx:5,ry:3,fill:'#000',opacity:.22},gB),b:el('circle',{cx:SP.HX,cy:SP.HY,r:5.5,fill:SP.BALL},gB),done:false}});
     const t0=performance.now();
     function frame(now){let alive=0;balls.forEach(o=>{const t=(now-t0-o.delay)/o.dur;if(t<0){alive++;return}if(t>=1){if(!o.done){o.done=true;land(o)}return}alive++;
       const k=o.ground?1-Math.pow(1-t,2.2):t,x=o.st[0]+(o.e[0]-o.st[0])*k,y=o.st[1]+(o.e[1]-o.st[1])*k,lift=o.ground?Math.abs(Math.sin(t*Math.PI*3))*6*(1-t):o.h*4*t*(1-t);
@@ -137,13 +137,13 @@ function sprayMount(root,n,autoplay){const ys=sprayYears(n),id='spg'+(++spUid);
   function pop(g,x,y,big){if(reduce)return;g.style.transformOrigin=x+'px '+y+'px';g.style.transformBox='view-box';g.animate(big?[{transform:'scale(1.8) rotate(-8deg)',opacity:0},{transform:'scale(.95)',opacity:1,offset:.7},{transform:'scale(1)'}]:[{transform:'scale(.2)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'scale(1)'}],{duration:400,easing:'ease-out'})}
   function grp(x,y){const sc=svg.clientWidth&&svg.clientWidth<460?1.35:1,w=el('g',{transform:`translate(${x} ${y}) scale(${sc}) translate(${-x} ${-y})`},gL);return el('g',{},w)}
   function land(o){o.b.remove();o.sh.remove();o.tr.setAttribute('x2',o.e[0]);o.tr.setAttribute('y2',o.e[1]);let g;
-    if(o.K){const[x,y]=KP;g=grp(x,y);el('rect',{x:x-46,y:y-22,width:92,height:44,fill:SP.INK},g);
+    if(o.K){const[x,y]=KP;g=grp(x,y);el('rect',{x:x-46,y:y-22,width:92,height:44,fill:SP.INK,stroke:SP.EDGE,'stroke-width':1.2},g);
       el('text',{x:x-26,y:y+11,'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:800",'font-size':30,fill:SP.ACC},g).textContent='K';
       el('text',{x:x+14,y:y+3,'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':18,fill:'#fff'},g).textContent=Math.round(o.pct*100)+'%';
       el('text',{x:x+14,y:y+16,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#C9C5BC'},g).textContent='삼진 '+o.s.n+'개';pop(g,x,y,1);return}
     const[x,y]=o.e,hr=!!o.s.hr,w=hr?54:62,h=hr?36:42;
     if(!reduce){const rp=el('circle',{cx:x,cy:y,r:4,fill:'none',stroke:SP.ACC,'stroke-width':2},gL);rp.animate([{r:4,opacity:1},{r:30,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>rp.remove()}
-    g=grp(x,y);el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:hr?SP.ACC:o.top?`url(#${id})`:SP.INK,stroke:'none'},g);
+    g=grp(x,y);el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:hr?SP.ACC:o.top?`url(#${id})`:SP.INK,stroke:hr||o.top?'none':SP.EDGE,'stroke-width':1.2},g);
     el('text',{x,y:y+(hr?0:2),'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':hr?15:o.top?20:Math.round(15+o.pct*25),fill:'#fff'},g).textContent=hr?o.s.n+'개':Math.round(o.pct*100)+'%';
     el('text',{x,y:y+(hr?13:15),'text-anchor':'middle','font-size':10,'font-weight':700,fill:hr||o.top?'#fff':'#C9C5BC'},g).textContent=o.s.name;pop(g,x,y)}
   function count(k,v){const e=q(k),s=performance.now();(function f(n2){const t=reduce?1:Math.min(1,(n2-s)/700);e.textContent=Math.round(v*(1-Math.pow(1-t,3)))+'%';if(t<1)requestAnimationFrame(f)})(s)}
@@ -167,8 +167,8 @@ function abScores(x,ys,minPA,floor){const pool=hitSet(ys).filter(s=>s.v[H.PA]>=m
   ABK.forEach(k=>{const a=pool.map(p=>p[k]),mx=Math.max(...a,me[k]),mn=Math.min(...a,me[k]);sc[k]=Math.max(floor,Math.min(1,(me[k]-mn)/((mx-mn)||1)))});return sc}
 const TYPE={컨택:'교타자',파워:'거포',선구안:'눈야구 달인',스피드:'준족',해결사:'해결사',득점력:'찬스메이커'};
 function hexSvg(list,W){const cx=160,cy=150,r=108,n=ABK.length,pt=(i,v)=>{const g=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(g)*r*v,cy+Math.sin(g)*r*v]};
-  let o=[.25,.5,.75,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#C4BEB1"/>`).join('');
-  o+=ABK.map((k,i)=>{const e=pt(i,1),l=pt(i,1.2);return`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="#C4BEB1"/><text x="${l[0]}" y="${l[1]+5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2A2B2E" style="font-family:'Pretendard BS',sans-serif">${k}</text>`}).join('');
+  let o=[.25,.5,.75,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#3A3B40"/>`).join('');
+  o+=ABK.map((k,i)=>{const e=pt(i,1),l=pt(i,1.2);return`<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" stroke="#3A3B40"/><text x="${l[0]}" y="${l[1]+5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#CFCCC5" style="font-family:'Pretendard BS',sans-serif">${k}</text>`}).join('');
   list.forEach(([sc,fill,st,dash])=>{o+=`<polygon points="${ABK.map((k,i)=>pt(i,sc[k]).join(',')).join(' ')}" fill="${fill}" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"${dash?' stroke-dasharray="6 4"':''}/>`+ABK.map((k,i)=>{const q=pt(i,sc[k]);return`<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="${st}"/>`}).join('')});
   return`<svg viewBox="0 0 320 300" role="img" aria-label="육각형 능력치">${o}</svg>`}
 if($('#crows')){
@@ -181,7 +181,7 @@ function cmpOpts(){const y=$('#cYr').value;const a=hitSet(y=='all'?Y:[y]).filter
 function compare(){const a=cmpOpts();const A=a.find(x=>x.n==$('#cA').value),B=a.find(x=>x.n==$('#cB').value);if(!A||!B)return;$('#cAn').textContent=A.n;$('#cBn').textContent=B.n;
   const g=(x,k)=>k in H?x.v[H[k]]:x[k];
   const y0=$('#cYr').value,ys0=y0=='all'?Y:[y0],mp=y0=='all'?60:15;
-  $('#chex').innerHTML=hexSvg([[abScores(B,ys0,mp,.08),'#12131510','#121315',1],[abScores(A,ys0,mp,.08),'#FF5A1F55','#FF5A1F',0]]);
+  $('#chex').innerHTML=hexSvg([[abScores(B,ys0,mp,.08),'#F2F0EB14','#F2F0EB',1],[abScores(A,ys0,mp,.08),'#FF5A1F55','#FF5A1F',0]]);
   $('#cLa').textContent=A.n;$('#cLb').textContent=B.n;$('#cNote').textContent=`팀 선수들과 견준 상대 점수예요 · ${y0=='all'?'통산':y0+' 시즌'} 기록 기준`;
   let wa0=0,wb0=0;
   $('#crows').innerHTML=CS.map(([l,k,d])=>{const p=g(A,k),q=g(B,k),m=Math.max(p,q)||1;const fm=v=>d?f3(v):v;const wa=p>q,wb=q>p;if(k!='G'){if(wa)wa0++;if(wb)wb0++}
