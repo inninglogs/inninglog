@@ -1,3 +1,4 @@
+@font-face{font-family:"Bebas BS";src:url(bebas.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Galmuri BS";src:url(galmuri11-bold.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 @font-face{font-family:"Archivo BS";src:url(archivo.woff2) format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -572,6 +573,19 @@ dialog.pcm::backdrop{background:#000000d0;backdrop-filter:blur(6px)}
 .pcm-b:focus-visible,.pcm-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:680px){.pcm-x{right:0;top:-52px}}
 @media (prefers-reduced-motion:reduce){.pc,.pc.in{transition:none}}
+
+/* uniform numbers + logos */
+.lk-h .t{font-family:"Bebas BS",var(--disp);font-size:13px;font-weight:400}
+.lk-card .who .no,.pc-no,.pc-bgn,.pc-bn span{font-family:"Bebas BS",var(--disp);font-weight:400;letter-spacing:0}
+.lk-card .who .no{font-size:86px}
+.pc-no{font-size:72px}
+.pc-tm{background:transparent;border-radius:0;width:30px;height:30px;object-fit:contain}
+.pc-f::after{content:"";position:absolute;right:18px;top:64px;width:120px;height:110px;background:url(logo/b.png) center/contain no-repeat;opacity:.06;pointer-events:none}
+.pc-bgn{display:none}
+.fbadges{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:44px;padding-top:28px;border-top:1px solid var(--line)}
+.fbadges img{height:84px;width:auto;display:block}
+.fbadges .sc{height:46px;margin-left:auto;filter:invert(1) hue-rotate(180deg)}
+@media (max-width:760px){.fbadges img{height:60px}.fbadges .sc{height:32px;margin-left:0}}
 
 /* team bar */
 .tbar{position:fixed;left:0;right:0;top:64px;z-index:49;background:#0A0A0Bf0;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
