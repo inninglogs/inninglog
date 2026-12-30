@@ -42,7 +42,7 @@ $('#tgrid').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b
 }
 if($('#lgrid')){
 // leaders
-const LT=[['all','통산'],...YR.slice(0,3).map(y=>[y,y])];
+const LT=[['all','통산'],...YR.map(y=>[y,y])];
 $('#ltabs').innerHTML=LT.map(([k,l],i)=>`<button type="button" data-k="${k}" aria-pressed="${i==0}">${l}</button>`).join('');
 function leaders(k){const ys=k=='all'?Y:[k];const h=hitSet(ys),p=pitSet(ys);const g=rec(ys)[0];const minPA=k=='all'?100:g*2;
   const C=[['안타','HITS',h,x=>x.v[H.H],x=>x.v[H.H]],['타율','AVG',h.filter(x=>x.v[H.PA]>=minPA),x=>x.avg,x=>f3(x.avg)],['홈런','HR',h,x=>x.v[H.HR],x=>x.v[H.HR]],['타점','RBI',h,x=>x.v[H.RBI],x=>x.v[H.RBI]],['도루','SB',h,x=>x.v[H.SB],x=>x.v[H.SB]],['득점','RUNS',h,x=>x.v[H.R],x=>x.v[H.R]],['이닝','IP',p,x=>x.v[P.OUTS],x=>ip(x.v[P.OUTS])],['승리','WINS',p,x=>x.v[P.W],x=>x.v[P.W]],['탈삼진','SO',p,x=>x.v[P.SO],x=>x.v[P.SO]]];

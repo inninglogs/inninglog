@@ -517,3 +517,8 @@ dialog.sheet::backdrop{background:#000000b8}
 #lbody .rkt .s{text-align:right}
 #lbody .rkt .v{text-align:right;width:90px}
 @media (max-width:520px){.rkt .s{display:none}}
+
+#ltabs{flex-wrap:wrap;border:0;gap:6px;justify-content:flex-end}
+#ltabs button{border:1px solid var(--line2)}
+#ltabs button[aria-pressed=true]{border-color:var(--ink)}
+@media (max-width:760px){#ltabs{justify-content:flex-start}}
