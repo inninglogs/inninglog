@@ -17,8 +17,24 @@
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css?v=14">
 <script async src="../ga.js"></script>
+<script>try{if(!sessionStorage.getItem('bsIntro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
+<style>#intro{display:none}html.intro{overflow:hidden}html.intro #intro{display:flex;position:fixed;inset:0;z-index:999;background:#0A0A0B;align-items:center;justify-content:center;transition:opacity .45s ease,visibility .45s}
+html.intro #intro.out{opacity:0;visibility:hidden}#intro svg{width:min(62vw,300px);height:auto;overflow:visible}
+#intro .ic{fill:none;stroke:#F2F0EB;stroke-width:5;stroke-linecap:round;stroke-dasharray:.86 1;stroke-dashoffset:.86}
+#intro .iw path{fill:#F2F0EB;fill-opacity:0;stroke:#F2F0EB;stroke-width:9;stroke-dasharray:1 1;stroke-dashoffset:1}
+#intro .id{fill:#F2F0EB;transform-box:fill-box;transform-origin:center;transform:scale(0)}
+#intro.go .ic{animation:icd .7s cubic-bezier(.6,0,.3,1) forwards}
+#intro.go .iw path{animation:iwd .75s .25s cubic-bezier(.5,0,.3,1) forwards,iwf .3s .85s ease forwards}
+#intro.go .id{animation:idp .45s 1s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes icd{to{stroke-dashoffset:0}}@keyframes iwd{to{stroke-dashoffset:0}}@keyframes iwf{to{fill-opacity:1;stroke-width:0}}@keyframes idp{to{transform:scale(1)}}</style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><svg viewBox="0 0 400 400"><circle class="ic" cx="200" cy="200" r="170" pathLength="1" transform="rotate(30 200 200)"/><g class="iw" transform="translate(48 145) scale(.149)"></g><circle class="id" cx="369" cy="215" r="9"/></svg></div>
+<script>(function(){var h=document.documentElement;if(!h.classList.contains('intro'))return;try{sessionStorage.setItem('bsIntro','1')}catch(e){}
+var el=document.getElementById('intro'),done=false;function end(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){h.classList.remove('intro')},460)}
+function go(){el.classList.add('go');setTimeout(end,1650)}
+fetch('assets/wordmark.svg').then(function(r){return r.text()}).then(function(t){var m=t.match(/ d="([^"]+)"/);if(m){el.querySelector('.iw').innerHTML='<path fill-rule="evenodd" pathLength="1" d="'+m[1]+'"/>'}go()}).catch(go);setTimeout(end,2600)})();</script>
+
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="lg" href="./" aria-label="블랙스톤즈 처음으로"><span class="wmS" aria-hidden="true"></span></a>
