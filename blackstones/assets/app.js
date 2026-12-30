@@ -257,39 +257,17 @@ function jer(name,num,id){const B0='M72 32 Q100 46 128 32 L160 40 Q182 50 192 80
  `<g filter="url(#jn${id})"><text x="100" y="85" font-size="${fs}" font-weight="900" letter-spacing="1" text-anchor="middle" fill="#141518" style="font-family:'Pretendard BS',sans-serif">${name}</text>`+
  `<g style="font-family:'Bebas BS','Archivo BS',sans-serif" font-size="${ns}" text-anchor="middle"><text x="100" y="186" fill="none" stroke="#141518" stroke-width="10" stroke-linejoin="round">${num}</text><text x="100" y="186" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">${num}</text><text x="100" y="186" fill="#141518">${num}</text></g></g>`+
  `<path d="${B0}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1"/></svg>`}
-function jerF(name,num,id){const B0='M72 32 Q100 46 128 32 L160 40 Q182 50 192 80 L197 99 L168 111 Q163 101 158 95 L158 224 Q158 238 142 241 Q100 249 58 241 Q42 238 42 224 L42 95 Q37 101 32 111 L3 99 L8 80 Q18 50 40 40 Z';const k='f'+id;
- return`<svg viewBox="0 0 200 262" aria-hidden="true"><defs>`+
- `<linearGradient id="jb${k}" x1="0" x2="1"><stop offset="0" stop-color="#A9A6A0"/><stop offset=".14" stop-color="#DCDAD5"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset=".86" stop-color="#D3D0CA"/><stop offset="1" stop-color="#9E9B95"/></linearGradient>`+
- `<linearGradient id="jv${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>`+
- `<linearGradient id="jh${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9E6E0"/><stop offset="1" stop-color="#8E8A83"/></linearGradient>`+
- `<clipPath id="jc${k}"><path d="${B0}"/></clipPath><filter id="jf${k}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>`+
- `<path d="M100 2 q8 0 8 7 q0 6 -8 9 v8" fill="none" stroke="url(#jh${k})" stroke-width="3.2" stroke-linecap="round"/>`+
- `<path d="M34 47 Q36 40 46 37 L100 22 L154 37 Q164 40 166 47 Z" fill="#3A2A1C"/><path d="M36 45 L100 25 L164 45" fill="none" stroke="#8A6440" stroke-width="5" stroke-linecap="round"/>`+
- `<path d="${B0}" fill="url(#jb${k})"/><g clip-path="url(#jc${k})">`+
- `<path d="M42 92 Q53 150 58 252 L28 252 L28 92 Z M158 92 Q147 150 142 252 L172 252 L172 92 Z" fill="#141518"/>`+
- `<path d="M3 99 L32 111 M197 99 L168 111" stroke="#141518" stroke-width="5.5"/><path d="M5 91.5 L34 103.5 M195 91.5 L166 103.5" stroke="#141518" stroke-width="3"/>`+
- `<g filter="url(#jf${k})"><path d="M66 58 Q58 140 72 246" stroke="#000" stroke-width="9" opacity=".16" fill="none"/><path d="M134 62 Q143 150 127 246" stroke="#000" stroke-width="10" opacity=".16" fill="none"/><path d="M112 60 Q116 150 110 246" stroke="#fff" stroke-width="12" opacity=".7" fill="none"/></g>`+
- `<path d="${B0}" fill="url(#jv${k})"/>`+
- `<path d="M104 46 L104 250" stroke="#000" stroke-opacity=".25" stroke-width="1"/><path d="M98 46 L98 250" stroke="#000" stroke-opacity=".18" stroke-width=".8" stroke-dasharray="2 2.5"/><path d="M110 46 L110 250" stroke="#000" stroke-opacity=".18" stroke-width=".8" stroke-dasharray="2 2.5"/>`+
- [62,96,130,164,198].map(y=>`<circle cx="104" cy="${y}" r="3" fill="#F4F3F0" stroke="#8C8981" stroke-width=".8"/><circle cx="103.3" cy="${y-.6}" r=".9" fill="#fff"/>`).join('')+
- `</g>`+
- `<path d="M72 32 Q86 40 104 46 Q118 40 128 32" fill="none" stroke="#141518" stroke-width="5"/>`+
- `<image href="assets/logo/script.png" x="40" y="94" width="122" height="18.4" preserveAspectRatio="xMidYMid meet" transform="rotate(-6 100 103)"/>`+
- `<text x="70" y="146" text-anchor="middle" font-size="30" fill="#141518" style="font-family:'Bebas BS','Archivo BS',sans-serif">${num}</text>`+
- `<image href="assets/logo/badge3.png" x="164" y="56" width="24" height="24" transform="rotate(18 176 68)"/>`+
- `<text x="22" y="72" text-anchor="middle" font-size="17" fill="#141518" transform="rotate(-24 22 66)" style="font-family:'Bebas BS','Archivo BS',sans-serif">${num}</text>`+
- `<path d="${B0}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1"/></svg>`}
 const LAST=YR[0];const L=[...D.roster].sort((a,b)=>(+a.no)-(+b.no));
 const cH=new Map(hitSet(Y).map(x=>[x.n,x])),cP=new Map(pitSet(Y).map(x=>[x.n,x])),sH=new Map(hitSet([LAST]).map(x=>[x.n,x])),sP=new Map(pitSet([LAST]).map(x=>[x.n,x]));
 $('#lkCnt').textContent=L.length+' PLAYERS';$('#lkSea').textContent='LOCKER ROOM · '+LAST;
 $('#lkBand').innerHTML=Array(2).fill(`BLACK STONES<i>●</i>LOCKER ROOM<i>●</i>${L.length} PLAYERS<i>●</i>SINCE 2009.12.09<i>●</i>`).join('');
 const rail=$('#lkRail'),card=$('#lkCard'),pick=$('#lkPick');let cur=-1,auto=true;
-L.forEach((p,i)=>{const h=document.createElement('div');h.className='lk-h';h.innerHTML=`<div class="np"><b>${p.no}</b>${p.name}</div><button type="button" class="cb" aria-label="${p.name} 선수 소개"><span class="led" aria-hidden="true"></span><span class="rod" aria-hidden="true"></span><span class="fl"><span class="fa">${jer(p.name,p.no,i)}</span><span class="fa fr">${jerF(p.name,p.no,i)}</span></span><span class="hint" aria-hidden="true">앞면 보기</span></button><div class="sh" aria-hidden="true"><i class="fd"></i></div><div class="bt" aria-hidden="true"><i></i><i></i></div>`;
-  h.querySelector('button').onclick=()=>{auto=false;if(cur!==i)show(i);h.classList.toggle('flip');h.querySelector('.hint').textContent=h.classList.contains('flip')?'뒷면 보기':'앞면 보기'};rail.appendChild(h)});
+L.forEach((p,i)=>{const h=document.createElement('div');h.className='lk-h';h.innerHTML=`<div class="np"><b>${p.no}</b>${p.name}</div><button type="button" class="cb" aria-label="${p.name} 선수 소개"><span class="led" aria-hidden="true"></span><span class="rod" aria-hidden="true"></span>${jer(p.name,p.no,i)}</button><div class="sh" aria-hidden="true"><i class="fd"></i></div><div class="bt" aria-hidden="true"><i></i><i></i></div>`;
+  h.querySelector('button').onclick=()=>{auto=false;if(cur===i)player(L[i].name);else show(i)};rail.appendChild(h)});
 pick.innerHTML=L.map((p,i)=>`<button type="button" data-i="${i}">${p.no} ${p.name}</button>`).join('');
 pick.querySelectorAll('button').forEach(b=>b.onclick=()=>{auto=false;show(+b.dataset.i)});
 function show(i){if(i===cur)return;cur=i;const p=L[i],s=sH.get(p.name),c=cH.get(p.name),ps=sP.get(p.name),cp2=cP.get(p.name);
-  rail.querySelectorAll('.lk-h').forEach((h,k)=>{h.classList.toggle('on',k===i);if(k!==i){h.classList.remove('flip');h.querySelector('.hint').textContent='앞면 보기'}});pick.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  rail.querySelectorAll('.lk-h').forEach((h,k)=>h.classList.toggle('on',k===i));pick.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));
   const pit=p.pos=='투수'&&(ps||cp2),P0=ps||cp2,S0=s||c;
   const stat=pit?[[isFinite(P0.era)?P0.era.toFixed(2):'-','평균자책'],[P0.v[P.W],'승'],[P0.v[P.SO],'탈삼진'],[ip(P0.v[P.OUTS]),'이닝']]:S0?[[f3(S0.avg),'타율'],[S0.v[H.H],'안타'],[S0.v[H.HR],'홈런'],[S0.v[H.SB],'도루']]:[['-','타율'],['-','안타'],['-','홈런'],['-','도루']];
   const base=pit?(ps?LAST+' 시즌 기록':'통산 기록'):(s?LAST+' 시즌 기록':(c?'통산 기록':'게임원 기록 준비 중'));
