@@ -46,11 +46,19 @@ const LT=[['all','통산'],...YR.slice(0,3).map(y=>[y,y])];
 $('#ltabs').innerHTML=LT.map(([k,l],i)=>`<button type="button" data-k="${k}" aria-pressed="${i==0}">${l}</button>`).join('');
 function leaders(k){const ys=k=='all'?Y:[k];const h=hitSet(ys),p=pitSet(ys);const g=rec(ys)[0];const minPA=k=='all'?100:g*2;
   const C=[['안타','HITS',h,x=>x.v[H.H],x=>x.v[H.H]],['타율','AVG',h.filter(x=>x.v[H.PA]>=minPA),x=>x.avg,x=>f3(x.avg)],['홈런','HR',h,x=>x.v[H.HR],x=>x.v[H.HR]],['타점','RBI',h,x=>x.v[H.RBI],x=>x.v[H.RBI]],['도루','SB',h,x=>x.v[H.SB],x=>x.v[H.SB]],['득점','RUNS',h,x=>x.v[H.R],x=>x.v[H.R]],['이닝','IP',p,x=>x.v[P.OUTS],x=>ip(x.v[P.OUTS])],['승리','WINS',p,x=>x.v[P.W],x=>x.v[P.W]],['탈삼진','SO',p,x=>x.v[P.SO],x=>x.v[P.SO]]];
-  $('#lgrid').innerHTML=C.map(([t,en,a,sv,fm],ci)=>{const s=[...a].sort((x,y)=>sv(y)-sv(x)).filter(x=>sv(x)>0).slice(0,4);
-    const head=`<div class="t"><span class="m">${p2(ci+1)} · ${en}</span><span aria-hidden="true">+</span></div>`;
+  LC={k,minPA,C};$('#lgrid').innerHTML=C.map(([t,en,a,sv,fm],ci)=>{const s=[...a].sort((x,y)=>sv(y)-sv(x)).filter(x=>sv(x)>0).slice(0,4);
+    const head=`<div class="t"><span class="m">${p2(ci+1)} · ${en}</span><button type="button" class="lx" data-l="${ci}" aria-label="${t} 전체 순위 보기">+</button></div>`;
     if(!s.length)return`<div class="lc">${head}<h3>${t}</h3><span class="m" style="margin-top:10px">기록 없음</span></div>`;const[a0,...r]=s;
     return`<div class="lc${ci==0?' on':''}">${head}<h3>${t}${en=='AVG'?` <span class="m">${minPA}타석 이상</span>`:''}</h3><span class="big">${fm(a0)}</span><span class="who"><span class="pl" tabindex="0" role="button" data-p="${a0.n}">${a0.n}</span><span class="m">NO.${a0.no}</span></span><ol>${r.map((x,i)=>`<li><span>${i+2}  ${x.n}</span><span class="num">${fm(x)}</span></li>`).join('')}</ol></div>`}).join('');
   const g0=$('#lgrid');g0.onmouseover=e=>{const c=e.target.closest('.lc');if(c){g0.querySelectorAll('.lc.on').forEach(x=>x!=c&&x.classList.remove('on'))}};}
+let LC=null;
+function rankAll(ci){const{k,minPA,C}=LC;const[t,en,a,sv,fm]=C[ci];const pit=['IP','WINS','SO'].includes(en);
+  const L=[...a].sort((x,y)=>sv(y)-sv(x)||x.n.localeCompare(y.n)).filter(x=>sv(x)>0);let rk=0,prev=null;
+  const rows=L.map((x,i)=>{if(sv(x)!==prev){rk=i+1;prev=sv(x)}const sub=pit?`${x.v[P.G]}경기`:`${x.v[H.G]}경기 ${x.v[H.PA]}타석`;
+    return`<tr${rk==1?' class="top"':''}><td class="r">${rk}</td><td><span class="pl" tabindex="0" role="button" data-p="${x.n}">${x.n}</span> <span class="m">NO.${x.no}</span></td><td class="s">${sub}</td><td class="v">${fm(x)}</td></tr>`}).join('');
+  $('#lbody').innerHTML=`<span class="lab">${k=='all'?'통산 2019–'+YR[0]:k+' 시즌'}</span><h2 id="ld-h" class="H" style="font-size:clamp(36px,5vw,56px);margin-top:14px">${t} 순위</h2><p class="lsub">${en=='AVG'?minPA+'타석 이상 · ':''}${L.length}명</p><table class="rkt"><thead><tr><th class="r">순위</th><th>선수</th><th class="s">출전</th><th class="v">${t}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const d=$('#ldlg');d.scrollTop=0;if(!d.open)d.showModal()}
+$('#lgrid').addEventListener('click',e=>{const b=e.target.closest('.lx');if(b){e.stopPropagation();rankAll(+b.dataset.l)}});
 $('#ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#ltabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));leaders(b.dataset.k)});leaders('all');
 }
 if($('#rlist')){
@@ -282,7 +290,7 @@ function box(id){const G0=GI.get(id),b=BX[id];if(!G0||!b)return;const{y,g}=G0;co
   h+=`<div class="blk"><h3>타격</h3><div class="mtw"><table class="mt"><thead><tr><th scope="col">선수</th><th scope="col">POS</th>${Array.from({length:nIn},(_,i)=>`<th scope="col" style="text-align:center">${i+1}</th>`).join('')}<th scope="col">AB</th><th scope="col">H</th><th scope="col">RBI</th><th scope="col">R</th><th scope="col">SB</th></tr></thead><tbody>${b.b.map(r=>`<tr><td class="nmc"><span class="pl" tabindex="0" role="button" data-p="${r[2]}">${r[2]}</span><small>${r[3]}</small></td><td>${r[1]}</td>${r.slice(4,4+nIn).map(c=>{const q=c.split('/').map(p=>cls(p));const hit=q.some(x=>x&&x.hit);return`<td class="pa${hit?' h':(/삼진/.test(c)?' k':'')}">${c.replace(/,도루/g,'').replace(/\//g,' / ')||''}</td>`}).join('')}${r.slice(4+nIn,9+nIn).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   h+=`<div class="blk"><h3>투구</h3><div class="mtw"><table class="mt"><thead><tr>${['선수','결과','이닝','타자','피안타','볼넷','사구','삼진','실점','자책','투구수'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${b.p.map(p=>`<tr><td class="nmc"><span class="pl" tabindex="0" role="button" data-p="${p[0]}">${p[0]}</span></td>${p.slice(1).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="m" style="margin-top:10px">기록 출처 게임원 박스스코어</p></div>`;
   $('#gbody').innerHTML=h;const d=$('#gdlg');d.scrollTop=0;if(!d.open)d.showModal()}
-document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){e.preventDefault();if($('#gdlg').open)$('#gdlg').close();player(p.dataset.p);return}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){e.preventDefault();document.querySelectorAll('dialog.sheet[open]').forEach(d=>d.id!='pdlg'&&d.close());player(p.dataset.p);return}
   const gb=e.target.closest('[data-g]');if(gb){box(gb.dataset.g)}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('span.pl'))e.target.click()});
 })();
