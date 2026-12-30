@@ -250,13 +250,64 @@ function show(i){if(i===cur)return;cur=i;const p=L[i],s=sH.get(p.name),c=cH.get(
   const stat=pit?[[isFinite(P0.era)?P0.era.toFixed(2):'-','평균자책'],[P0.v[P.W],'승'],[P0.v[P.SO],'탈삼진'],[ip(P0.v[P.OUTS]),'이닝']]:S0?[[f3(S0.avg),'타율'],[S0.v[H.H],'안타'],[S0.v[H.HR],'홈런'],[S0.v[H.SB],'도루']]:[['-','타율'],['-','안타'],['-','홈런'],['-','도루']];
   const base=pit?(ps?LAST+' 시즌 기록':'통산 기록'):(s?LAST+' 시즌 기록':(c?'통산 기록':'게임원 기록 준비 중'));
   const tot=c?`통산 ${c.v[H.G]}경기 ${c.v[H.H]}안타`:(cp2?`통산 ${cp2.v[P.G]}경기 ${ip(cp2.v[P.OUTS])}이닝`:'');
-  card.innerHTML=`<span class="ct">${p.role?p.role:'BLACK STONES'}</span><div class="who"><span class="no">${p.no}</span><h3><small>${p.pos} · ${p.bt}</small>${p.name}</h3></div><div class="s">${stat.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><p class="sub">${base}${tot?' · '+tot:''}</p><button type="button" class="go" data-p="${p.name}">선수 기록 전체 보기</button>`;
+  card.innerHTML=`<span class="ct">${p.role?p.role:'BLACK STONES'}</span><div class="who"><span class="no">${p.no}</span><h3><small>${p.pos} · ${p.bt}</small>${p.name}</h3></div><div class="s">${stat.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><p class="sub">${base}${tot?' · '+tot:''}</p><button type="button" class="go" data-p="${p.name}">선수 카드 보기</button>`;
   card.classList.remove('lk-anim');void card.offsetWidth;card.classList.add('lk-anim');
   const on=rail.children[i];setTimeout(()=>{if(on&&rail.scrollWidth>rail.clientWidth){rail.scrollTo({left:on.offsetLeft+on.offsetWidth/2-rail.clientWidth/2,behavior:reduce?'auto':'smooth'})}},reduce?0:560)}
 show(0);
 card.addEventListener('click',()=>{auto=false});
 if(!reduce)setInterval(()=>{if(auto&&!document.hidden)show((cur+1)%L.length)},3200);
 }
+// ===== player card (Red Foxes style)
+function gradeOf(c,cp){const h=c?c.v[H.H]:0,ipn=cp?cp.v[P.OUTS]/3:0;const sc=Math.max(h,ipn);
+  const G=sc>=100?['GOLD','#F7E08A','#B8892A']:(sc>=50?['SILVER','#F2F5F7','#8C96A0']:['BRONZE','#F2B98A','#9A5B2E']);
+  const byIP=ipn>h,unit=byIP?'이닝':'안타',cur=byIP?ip(cp.v[P.OUTS]):h;const next=sc<50?[Math.ceil(50-sc),'SILVER']:(sc<100?[Math.ceil(100-sc),'GOLD']:null);return{g:G,unit,cur,next}}
+function cardRadar(sc){const cx=130,cy=112,r=72,n=ABK.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
+  return`<svg viewBox="0 0 260 224" aria-hidden="true">${[.33,.66,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#ffffff22"/>`).join('')}<polygon points="${ABK.map((k,i)=>pt(i,sc[k]).join(',')).join(' ')}" fill="#FF5A1F55" stroke="#FF7A45" stroke-width="2" stroke-linejoin="round"/>${ABK.map((k,i)=>{const l=pt(i,1.3);return`<text x="${l[0]}" y="${l[1]+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#E5E2DC" style="font-family:'Pretendard BS',sans-serif">${k} <tspan fill="#FFB28C" style="font-family:'Archivo BS',sans-serif">${Math.round(40+59*sc[k])}</tspan></text>`}).join('')}</svg>`}
+function cardData(n){const r=D.roster.find(x=>x.name==n)||{name:n,pos:'선수',bt:'',no:''};const LAST=YR[0];
+  const c=hitSet(Y).find(x=>x.n==n),cp=pitSet(Y).find(x=>x.n==n),s=hitSet([LAST]).find(x=>x.n==n),ps=pitSet([LAST]).find(x=>x.n==n);
+  const no=r.no||(c||cp||{}).no||'';const gr=gradeOf(c,cp);let sc=null,ty='';
+  if(c&&c.v[H.PA]>=20){sc=abScores(c,Y,60,.12);const ord=[...ABK].sort((a,b)=>sc[b]-sc[a]);ty=TYPE[ord[0]]+(sc[ord[1]]>.7?' · '+TYPE[ord[1]]:'')}
+  const pit=r.pos=='투수'&&(ps||cp),P0=ps||cp,S0=s||c;
+  const front=pit?[[isFinite(P0.era)?P0.era.toFixed(2):'-','평균자책'],[P0.v[P.W],'승'],[P0.v[P.SO],'탈삼진'],[ip(P0.v[P.OUTS]),'이닝']]:S0?[[f3(S0.avg),'타율'],[S0.v[H.H],'안타'],[S0.v[H.HR],'홈런'],[S0.v[H.RBI],'타점']]:[['-','타율'],['-','안타'],['-','홈런'],['-','타점']];
+  const season=(pit?ps:s)?LAST+' SEASON':'CAREER';return{n,r,no,c,cp,gr,sc,ty,front,season}}
+let cdlg=null;
+function openCard(n){const d=cardData(n),g=d.gr.g;
+  if(!cdlg){cdlg=document.createElement('dialog');cdlg.className='pcm';cdlg.setAttribute('aria-label','선수 카드');document.body.appendChild(cdlg);
+    cdlg.addEventListener('click',e=>{if(e.target==cdlg||e.target.closest('.pcm-x'))cdlg.close()})}
+  const ys=Y.filter(y=>D.seasons[y].hit.some(x=>x[0]==n)).reverse();
+  const bc=[['G','경기'],['PA','타석'],['H','안타'],['HR','홈런'],['RBI','타점'],['R','득점'],['SB','도루'],['BB','볼넷'],['SO','삼진']];
+  let tbl='';if(d.c){tbl=`<table class="pc-t"><thead><tr><th>시즌</th><th>타율</th>${bc.map(x=>`<th>${x[1]}</th>`).join('')}<th>OPS</th></tr></thead><tbody>${ys.map(y=>{const x=hitSet([y]).find(q=>q.n==n);return`<tr><td>${y}</td><td>${f3(x.avg)}</td>${bc.map(k=>`<td>${x.v[H[k[0]]]}</td>`).join('')}<td>${f3(x.ops)}</td></tr>`}).join('')}</tbody><tfoot><tr><td>통산</td><td>${f3(d.c.avg)}</td>${bc.map(k=>`<td>${d.c.v[H[k[0]]]}</td>`).join('')}<td>${f3(d.c.ops)}</td></tr></tfoot></table>`}
+  if(d.cp){const py=Y.filter(y=>D.seasons[y].pit.some(x=>x[0]==n)).reverse();tbl+=`<table class="pc-t"${d.c?' style="margin-top:10px"':''}><thead><tr><th>투구</th><th>평균자책</th><th>경기</th><th>이닝</th><th>승</th><th>패</th><th>탈삼진</th><th>볼넷</th></tr></thead><tbody>${py.map(y=>{const x=pitSet([y]).find(q=>q.n==n);return`<tr><td>${y}</td><td>${isFinite(x.era)?x.era.toFixed(2):'-'}</td><td>${x.v[P.G]}</td><td>${ip(x.v[P.OUTS])}</td><td>${x.v[P.W]}</td><td>${x.v[P.L]}</td><td>${x.v[P.SO]}</td><td>${x.v[P.BB]}</td></tr>`}).join('')}</tbody><tfoot><tr><td>통산</td><td>${isFinite(d.cp.era)?d.cp.era.toFixed(2):'-'}</td><td>${d.cp.v[P.G]}</td><td>${ip(d.cp.v[P.OUTS])}</td><td>${d.cp.v[P.W]}</td><td>${d.cp.v[P.L]}</td><td>${d.cp.v[P.SO]}</td><td>${d.cp.v[P.BB]}</td></tr></tfoot></table>`}
+  const nx=d.gr.next?`통산 ${d.gr.cur}${d.gr.unit} · ${d.gr.next[1]}까지 <b>${d.gr.next[0]}${d.gr.unit}</b>`:`통산 ${d.gr.cur}${d.gr.unit} · 최고 등급 GOLD`;
+  const head=`<div class="pc-h"><img class="pc-tm" src="assets/emblem.png" alt=""><b>__S__</b><span class="pc-gr">${g[0]}</span></div>`;
+  const back=head.replace('__S__','CAREER')+`<div class="pc-bn"><span>${d.no}</span>${n}</div>`+(tbl?`<div class="pc-ts" tabindex="0" aria-label="시즌별 기록표">${tbl}</div><div class="pc-hint">옆으로 밀어서 기록 더 보기</div>`:`<p class="pc-em">게임원 기록 준비 중</p>`)+`<div class="pc-nx">${nx}</div>`;
+  const front=head.replace('__S__',d.season)+`<div class="pc-bgn" aria-hidden="true">${d.no}</div><div class="pc-rd">${d.sc?cardRadar(d.sc):'<p class="pc-em">기록이 쌓이면 능력치가 나와요</p>'}</div>${d.ty?`<div class="pc-ty">${d.ty}</div>`:''}<div class="pc-who"><span class="pc-no">${d.no}</span><div><small>${d.r.pos}${d.r.bt?' · '+d.r.bt:''}${d.r.role?' · '+d.r.role:''}</small><b>${n}</b></div></div><div class="pc-st">${d.front.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
+  cdlg.innerHTML=`<div class="pcm-in"><button type="button" class="pcm-x" aria-label="닫기">✕</button><div class="pc-wrap"><div class="pc" role="button" tabindex="0" aria-label="카드 뒤집기" style="--g1:${g[1]};--g2:${g[2]}"><div class="pc-f">${front}</div><div class="pc-b">${back}</div><i class="pc-sh"></i></div></div><p class="pcm-tip">카드를 누르면 뒤집혀요</p><div class="pcm-bt"><button type="button" class="pcm-b ln" id="pcSave">이미지로 저장</button><button type="button" class="pcm-b" id="pcFull">기록 전체 보기 →</button></div></div>`;
+  document.querySelectorAll('dialog.sheet[open]').forEach(x=>x.close());if(!cdlg.open)cdlg.showModal();
+  const c=cdlg.querySelector('.pc'),w=cdlg.querySelector('.pc-wrap');requestAnimationFrame(()=>c.classList.add('in'));
+  const flip=()=>c.classList.toggle('flip');c.onclick=e=>{if(e.target.closest('.pc-ts'))return;flip()};c.onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target==c){e.preventDefault();flip()}};
+  const ts=cdlg.querySelector('.pc-ts');if(ts){let dn=null;ts.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')return;dn={x:e.clientX,y:e.clientY,l:ts.scrollLeft,t:ts.scrollTop};ts.classList.add('drag')});ts.addEventListener('pointermove',e=>{if(!dn)return;ts.scrollLeft=dn.l-(e.clientX-dn.x);ts.scrollTop=dn.t-(e.clientY-dn.y)});ts.addEventListener('pointerup',()=>{dn=null;ts.classList.remove('drag')});ts.addEventListener('pointerleave',()=>{dn=null;ts.classList.remove('drag')})}
+  if(!reduce){w.onmousemove=e=>{const b=w.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;w.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`;c.style.setProperty('--mx',(x+.5)*100+'%');c.style.setProperty('--my',(y+.5)*100+'%')};w.onmouseleave=()=>{w.style.transform=''}}
+  $('#pcSave').onclick=()=>saveCard(d);$('#pcFull').onclick=()=>{cdlg.close();player(n)}}
+function saveCard(d){document.fonts.ready.then(()=>{const W=600,Hh=880,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const x=cv.getContext('2d'),g=d.gr.g,K="'Pretendard BS',sans-serif",A="'Archivo BS',sans-serif";
+  const rr=(X,Y0,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y0);x.arcTo(X+w,Y0,X+w,Y0+h,r);x.arcTo(X+w,Y0+h,X,Y0+h,r);x.arcTo(X,Y0+h,X,Y0,r);x.arcTo(X,Y0,X+w,Y0,r);x.closePath()};
+  const bg=x.createLinearGradient(0,0,W,Hh);bg.addColorStop(0,g[1]);bg.addColorStop(.5,g[2]);bg.addColorStop(1,g[1]);rr(0,0,W,Hh,40);x.fillStyle=bg;x.fill();
+  const in1=x.createRadialGradient(170,140,20,170,140,760);in1.addColorStop(0,'#2E2F35');in1.addColorStop(.45,'#16171B');in1.addColorStop(1,'#0A0A0B');rr(16,16,W-32,Hh-32,28);x.fillStyle=in1;x.fill();
+  x.save();rr(16,16,W-32,Hh-32,28);x.clip();x.globalAlpha=.07;x.fillStyle='#fff';x.font=`800 420px ${A}`;x.textAlign='right';x.fillText(d.no,W-10,560);x.restore();
+  x.textAlign='left';x.fillStyle='#F2F0EB';x.font=`800 24px ${A}`;x.fillText('BLACK STONES · '+d.season,44,68);x.textAlign='right';x.fillStyle=g[1];x.font=`800 22px ${A}`;x.fillText(g[0],W-44,66);
+  if(d.sc){const cx=W/2,cy=290,r=140,n=ABK.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
+    [.33,.66,1].forEach(t=>{x.beginPath();ABK.forEach((k,i)=>{const q=pt(i,t);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.strokeStyle='rgba(255,255,255,.15)';x.lineWidth=1.5;x.stroke()});
+    x.beginPath();ABK.forEach((k,i)=>{const q=pt(i,d.sc[k]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.fillStyle='rgba(255,90,31,.38)';x.fill();x.strokeStyle='#FF7A45';x.lineWidth=3;x.stroke();
+    x.textAlign='center';ABK.forEach((k,i)=>{const q=pt(i,1.27);x.font=`700 20px ${K}`;x.fillStyle='#E5E2DC';x.fillText(k+' '+Math.round(40+59*d.sc[k]),q[0],q[1]+7)});
+    if(d.ty){x.font=`800 24px ${K}`;const tw=x.measureText(d.ty).width+40;rr(W/2-tw/2,480,tw,44,22);x.strokeStyle='#FF7A45';x.lineWidth=2;x.stroke();x.fillStyle='#FFB28C';x.fillText(d.ty,W/2,510)}}
+  x.textAlign='left';x.fillStyle='#FF5A1F';x.font=`800 120px ${A}`;x.fillText(d.no,44,676);const nw=x.measureText(d.no).width;
+  x.fillStyle='#BDBAB3';x.font=`600 20px ${K}`;x.fillText(d.r.pos+(d.r.bt?' · '+d.r.bt:''),62+nw,620);x.fillStyle='#fff';x.font=`800 48px ${K}`;x.fillText(d.n,60+nw,672);
+  x.fillStyle='rgba(255,255,255,.18)';x.fillRect(44,705,W-88,2);
+  d.front.forEach((s,i)=>{const X=44+i*(W-88)/4;x.fillStyle='#fff';x.font=`800 40px ${A}`;x.fillText(String(s[0]),X,770);x.fillStyle='#A3A09A';x.font=`600 18px ${K}`;x.fillText(s[1],X,800)});
+  x.fillStyle='#77736B';x.font=`600 16px ${K}`;x.fillText('inninglog · 블랙스톤즈 기록실',44,Hh-40);
+  const a=document.createElement('a');a.download=`blackstones-${d.no}-${d.n}.png`;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+  const b=$('#pcSave');if(b){b.textContent='저장했어요';setTimeout(()=>{b.textContent='이미지로 저장'},1800)}})}
+
 // ===== dialogs
 document.querySelectorAll('dialog.sheet').forEach(d=>{d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.close()})});
 function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.seasons[y].hit.some(x=>x[0]==n)||D.seasons[y].pit.some(x=>x[0]==n));
@@ -290,7 +341,7 @@ function box(id){const G0=GI.get(id),b=BX[id];if(!G0||!b)return;const{y,g}=G0;co
   h+=`<div class="blk"><h3>타격</h3><div class="mtw"><table class="mt"><thead><tr><th scope="col">선수</th><th scope="col">POS</th>${Array.from({length:nIn},(_,i)=>`<th scope="col" style="text-align:center">${i+1}</th>`).join('')}<th scope="col">AB</th><th scope="col">H</th><th scope="col">RBI</th><th scope="col">R</th><th scope="col">SB</th></tr></thead><tbody>${b.b.map(r=>`<tr><td class="nmc"><span class="pl" tabindex="0" role="button" data-p="${r[2]}">${r[2]}</span><small>${r[3]}</small></td><td>${r[1]}</td>${r.slice(4,4+nIn).map(c=>{const q=c.split('/').map(p=>cls(p));const hit=q.some(x=>x&&x.hit);return`<td class="pa${hit?' h':(/삼진/.test(c)?' k':'')}">${c.replace(/,도루/g,'').replace(/\//g,' / ')||''}</td>`}).join('')}${r.slice(4+nIn,9+nIn).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   h+=`<div class="blk"><h3>투구</h3><div class="mtw"><table class="mt"><thead><tr>${['선수','결과','이닝','타자','피안타','볼넷','사구','삼진','실점','자책','투구수'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${b.p.map(p=>`<tr><td class="nmc"><span class="pl" tabindex="0" role="button" data-p="${p[0]}">${p[0]}</span></td>${p.slice(1).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="m" style="margin-top:10px">기록 출처 게임원 박스스코어</p></div>`;
   $('#gbody').innerHTML=h;const d=$('#gdlg');d.scrollTop=0;if(!d.open)d.showModal()}
-document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){e.preventDefault();document.querySelectorAll('dialog.sheet[open]').forEach(d=>d.id!='pdlg'&&d.close());player(p.dataset.p);return}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){e.preventDefault();openCard(p.dataset.p);return}
   const gb=e.target.closest('[data-g]');if(gb){box(gb.dataset.g)}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('span.pl'))e.target.click()});
 })();
