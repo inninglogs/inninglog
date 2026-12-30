@@ -572,3 +572,18 @@ dialog.pcm::backdrop{background:#000000d0;backdrop-filter:blur(6px)}
 .pcm-b:focus-visible,.pcm-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:680px){.pcm-x{right:0;top:-52px}}
 @media (prefers-reduced-motion:reduce){.pc,.pc.in{transition:none}}
+
+/* team bar */
+.tbar{position:fixed;left:0;right:0;top:64px;z-index:49;background:#0A0A0Bf0;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.tbar .wrap{display:flex;align-items:center;gap:8px;height:44px}
+.tbar .lb{font-size:13px;color:var(--mute);margin-right:6px}
+.tbar a{font-size:13.5px;font-weight:700;padding:6px 14px;border:1px solid var(--line2);color:var(--ink2);transition:background-color .2s,color .2s,border-color .2s}
+.tbar a:hover{border-color:var(--ink);color:var(--ink)}
+.tbar a[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbar a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tbar .n{margin-left:auto;font:500 12px var(--mono);color:var(--mute)}
+main#top{margin-top:44px}
+.frame .row{flex-wrap:nowrap;align-items:center}
+.frame .bar{flex:1 1 0;min-width:0;overflow:hidden;gap:1px;justify-content:center}
+.frame .bar b{flex:1 1 0;width:auto;max-width:3px;min-width:1px}
+@media (max-width:560px){.tbar .lb,.tbar .n{display:none}.tbar a{padding:6px 10px;font-size:12.5px}}
