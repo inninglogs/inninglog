@@ -99,7 +99,7 @@ function cls(t){t=t.split(',')[0].replace(/\[.*?\]/g,'');if(/^삼진|^낫아웃/
   return{z,k,hit:k=='H'||k=='HR'}}
 function paOf(n,ys){const L=[];ys.forEach(y=>D.seasons[y].games.forEach(g=>{const b=BX[g[9]];if(!b)return;const nIn=b.l[0].length;b.b.forEach(r=>{if(n!='all'&&r[2]!=n)return;r.slice(4,4+nIn).forEach(c=>c&&c.split('/').forEach(p=>{const q=cls(p);if(q)L.push(q)}))})}));return L}
 // ===== spray chart (same behaviour as the Red Foxes sample, real gameone data)
-const SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg',INK:'#050506',ACC:'#FF5A1F',LN:'#F2F0EB',BALL:'#F2F0EB',EDGE:'#3A3B40'};
+const SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg',INK:'#050506',ACC:'#FFFFFF',LN:'#F2F0EB',BALL:'#F2F0EB',EDGE:'#3A3B40'};
 const spP=(a,d)=>{const g=(a-90)*Math.PI/180;return[SP.HX+Math.cos(g)*d,SP.HY+Math.sin(g)*d]};
 const spW=(a1,a2,r1,r2)=>{const p1=spP(a1,r1),p2=spP(a1,r2),p3=spP(a2,r2),p4=spP(a2,r1);return'M'+p1+' L'+p2+' A'+r2+','+r2+' 0 0,1 '+p3+' L'+p4+(r1>0?' A'+r1+','+r1+' 0 0,0 '+p1:'')+' Z'};
 const spArc=r=>'M'+spP(-45,r)+' A'+r+','+r+' 0 0,1 '+spP(45,r);
@@ -130,7 +130,7 @@ function sprayMount(root,n,autoplay){const ys=sprayYears(n),id='spg'+(++spUid);
   const el=(t,a,par)=>{const e=document.createElementNS(SP.NS,t);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};
   const pos=s=>s.k=='C'?[SP.HX,SP.HY+34]:s.k=='K'?[SP.HX,SP.HY-6]:spP(s.a,s.d);
   const KP=[168,552],MD=spP(0,92);
-  const d0=el('defs',{},svg),gr=el('linearGradient',{id,x1:0,y1:0,x2:1,y2:0},d0);el('stop',{offset:0,'stop-color':'#E64A12'},gr);el('stop',{offset:1,'stop-color':'#FF7A3D'},gr);
+  const d0=el('defs',{},svg),gr=el('linearGradient',{id,x1:0,y1:0,x2:1,y2:0},d0);el('stop',{offset:0,'stop-color':'#0A0A0B'},gr);el('stop',{offset:1,'stop-color':'#6A6B70'},gr);
   function play(){cancelAnimationFrame(raf);[gT,gL,gB].forEach(g=>g.innerHTML='');
     const list=spData(n,mode),tot=list.reduce((a,s)=>a+s.n,0);['.k1','.k2','.k4'].forEach(k=>q(k).textContent='0%');q('.k3').textContent='-';q('.sp-ls').innerHTML='';
     if(!tot){q('.sp-ls').innerHTML='<div class="empty">기록 없음</div>';return}
@@ -155,8 +155,8 @@ function sprayMount(root,n,autoplay){const ys=sprayYears(n),id='spg'+(++spUid);
     const[x,y]=o.e,hr=!!o.s.hr,w=hr?54:62,h=hr?36:42;
     if(!reduce){const rp=el('circle',{cx:x,cy:y,r:4,fill:'none',stroke:SP.ACC,'stroke-width':2},gL);rp.animate([{r:4,opacity:1},{r:30,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>rp.remove()}
     g=grp(x,y);el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:hr?SP.ACC:o.top?`url(#${id})`:SP.INK,stroke:hr||o.top?'none':SP.EDGE,'stroke-width':1.2},g);
-    el('text',{x,y:y+(hr?0:2),'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':hr?15:o.top?20:Math.round(15+o.pct*25),fill:'#fff'},g).textContent=hr?o.s.n+'개':Math.round(o.pct*100)+'%';
-    el('text',{x,y:y+(hr?13:15),'text-anchor':'middle','font-size':10,'font-weight':700,fill:hr||o.top?'#fff':'#C9C5BC'},g).textContent=o.s.name;pop(g,x,y)}
+    el('text',{x,y:y+(hr?0:2),'text-anchor':'middle',style:"font-family:'Archivo BS',sans-serif;font-weight:700",'font-size':hr?15:o.top?20:Math.round(15+o.pct*25),fill:hr?'#0A0A0B':'#fff'},g).textContent=hr?o.s.n+'개':Math.round(o.pct*100)+'%';
+    el('text',{x,y:y+(hr?13:15),'text-anchor':'middle','font-size':10,'font-weight':700,fill:hr?'#0A0A0B':o.top?'#fff':'#C9C5BC'},g).textContent=o.s.name;pop(g,x,y)}
   function count(k,v){const e=q(k),s=performance.now();(function f(n2){const t=reduce?1:Math.min(1,(n2-s)/700);e.textContent=Math.round(v*(1-Math.pow(1-t,3)))+'%';if(t<1)requestAnimationFrame(f)})(s)}
   function finish(list,tot,mx){const sum=fn=>list.filter(fn).reduce((a,s)=>a+s.n,0),inf=sum(s=>IN.includes(s.k)),kn=sum(s=>s.k=='K');
     const a=Math.round(inf/tot*100),k=Math.round(kn/tot*100);count('.k1',a);count('.k4',k);count('.k2',100-a-k);
@@ -192,7 +192,7 @@ function cmpOpts(){const y=$('#cYr').value;const a=hitSet(y=='all'?Y:[y]).filter
 function compare(){const a=cmpOpts();const A=a.find(x=>x.n==$('#cA').value),B=a.find(x=>x.n==$('#cB').value);if(!A||!B)return;$('#cAn').textContent=A.n;$('#cBn').textContent=B.n;
   const g=(x,k)=>k in H?x.v[H[k]]:x[k];
   const y0=$('#cYr').value,ys0=y0=='all'?Y:[y0],mp=y0=='all'?60:15;
-  $('#chex').innerHTML=hexSvg([[abScores(B,ys0,mp,.08),'#F2F0EB14','#F2F0EB',1],[abScores(A,ys0,mp,.08),'#FF5A1F55','#FF5A1F',0]]);
+  $('#chex').innerHTML=hexSvg([[abScores(B,ys0,mp,.08),'#F2F0EB14','#F2F0EB',1],[abScores(A,ys0,mp,.08),'#0A0A0B55','#0A0A0B',0]]);
   $('#cLa').textContent=A.n;$('#cLb').textContent=B.n;$('#cNote').textContent=`팀 선수들과 견준 상대 점수예요 · ${y0=='all'?'통산':y0+' 시즌'} 기록 기준`;
   let wa0=0,wb0=0;
   $('#crows').innerHTML=CS.map(([l,k,d])=>{const p=g(A,k),q=g(B,k),m=Math.max(p,q)||1;const fm=v=>d?f3(v):v;const wa=p>q,wb=q>p;if(k!='G'){if(wa)wa0++;if(wb)wb0++}
@@ -229,28 +229,67 @@ hist();
 
 // ===== locker room (same behaviour as the Red Foxes sample)
 if($('#lkRail')){
-function jer(name,num,id){const B0='M72 32 Q100 46 128 32 L160 40 Q182 50 192 80 L197 99 L168 111 Q163 101 158 95 L158 224 Q158 238 142 241 Q100 249 58 241 Q42 238 42 224 L42 95 Q37 101 32 111 L3 99 L8 80 Q18 50 40 40 Z',fs=name.length>4?15:18,ns=String(num).length>1?100:112;
- return`<svg viewBox="0 0 200 250" aria-hidden="true"><defs><linearGradient id="jb${id}" x1="0" x2="1"><stop offset="0" stop-color="#BEBBB4"/><stop offset=".2" stop-color="#ECEAE5"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset=".78" stop-color="#E6E3DD"/><stop offset="1" stop-color="#B5B2AB"/></linearGradient><clipPath id="jc${id}"><path d="${B0}"/></clipPath><filter id="jf${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter></defs>`+
- `<path d="M100 4 v12 q0 6 -5 8" fill="none" stroke="#C9C5BC" stroke-width="3" stroke-linecap="round"/><path d="M38 46 L100 22 L162 46" fill="none" stroke="#77736B" stroke-width="6" stroke-linecap="round"/>`+
- `<path d="${B0}" fill="url(#jb${id})"/><g clip-path="url(#jc${id})">`+
- `<path d="M42 92 Q53 150 58 246 L30 246 L30 92 Z M158 92 Q147 150 142 246 L170 246 L170 92 Z" fill="#111214"/>`+
- `<path d="M3 99 L32 111 M197 99 L168 111" stroke="#111214" stroke-width="5"/><path d="M5 92 L34 104 M195 92 L166 104" stroke="#111214" stroke-width="3"/>`+
- `<g filter="url(#jf${id})"><path d="M66 60 Q60 140 72 240" stroke="#000" stroke-width="10" opacity=".12" fill="none"/><path d="M134 64 Q142 150 128 240" stroke="#000" stroke-width="10" opacity=".12" fill="none"/></g></g>`+
- `<path d="M72 32 Q100 46 128 32" fill="none" stroke="#111214" stroke-width="4.5"/><rect x="88" y="44" width="24" height="7" rx="1" fill="#111214"/><text x="100" y="49.6" text-anchor="middle" font-size="4.6" font-weight="800" fill="#F2F0EB" style="font-family:'Pretendard BS',sans-serif">블랙스톤즈</text>`+
- `<text x="100" y="84" font-size="${fs}" font-weight="900" letter-spacing="1" text-anchor="middle" fill="#111214" style="font-family:'Pretendard BS',sans-serif">${name}</text>`+
- `<g style="font-family:'Bebas BS','Archivo BS',sans-serif" font-size="${ns}" text-anchor="middle"><text x="100" y="184" fill="none" stroke="#111214" stroke-width="10" stroke-linejoin="round">${num}</text><text x="100" y="184" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">${num}</text><text x="100" y="184" fill="#111214">${num}</text></g>`+
- `<path d="${B0}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/></svg>`}
+function jer(name,num,id){const B0='M72 32 Q100 46 128 32 L160 40 Q182 50 192 80 L197 99 L168 111 Q163 101 158 95 L158 224 Q158 238 142 241 Q100 249 58 241 Q42 238 42 224 L42 95 Q37 101 32 111 L3 99 L8 80 Q18 50 40 40 Z',SL='M40 40 Q18 50 8 80 L3 99 L32 111 Q37 101 42 95 Z M160 40 Q182 50 192 80 L197 99 L168 111 Q163 101 158 95 Z',fs=name.length>4?15:18,ns=String(num).length>1?100:112;
+ return`<svg viewBox="0 0 200 262" aria-hidden="true"><defs>`+
+ `<linearGradient id="jb${id}" x1="0" x2="1"><stop offset="0" stop-color="#A9A6A0"/><stop offset=".14" stop-color="#DCDAD5"/><stop offset=".42" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#F6F5F2"/><stop offset=".86" stop-color="#D3D0CA"/><stop offset="1" stop-color="#9E9B95"/></linearGradient>`+
+ `<linearGradient id="jv${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>`+
+ `<linearGradient id="js${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`+
+ `<linearGradient id="jh${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9E6E0"/><stop offset="1" stop-color="#8E8A83"/></linearGradient>`+
+ `<clipPath id="jc${id}"><path d="${B0}"/></clipPath>`+
+ `<filter id="jt${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="2.4" numOctaves="1" seed="${id+3}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 .9"/><feComposite in2="SourceGraphic" operator="in"/></filter>`+
+ `<filter id="jf${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>`+
+ `<filter id="jn${id}" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation=".7"/><feOffset dy="1.2" result="o"/><feFlood flood-color="#000" flood-opacity=".35"/><feComposite in2="o" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+
+ `<path d="M100 2 q8 0 8 7 q0 6 -8 9 v8" fill="none" stroke="url(#jh${id})" stroke-width="3.2" stroke-linecap="round"/>`+
+ `<path d="M34 47 Q36 40 46 37 L100 22 L154 37 Q164 40 166 47 Z" fill="#3A2A1C"/><path d="M36 45 L100 25 L164 45" fill="none" stroke="#8A6440" stroke-width="5" stroke-linecap="round"/><path d="M38 43 L100 24 L162 43" fill="none" stroke="#B88A5E" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`+
+ `<path d="${B0}" fill="url(#jb${id})"/>`+
+ `<g clip-path="url(#jc${id})">`+
+ `<path d="${SL}" fill="#000" opacity=".1"/>`+
+ `<path d="M42 92 Q53 150 58 252 L28 252 L28 92 Z M158 92 Q147 150 142 252 L172 252 L172 92 Z" fill="#141518"/>`+
+ `<path d="M44 96 Q52 150 56 250" stroke="#fff" stroke-opacity=".14" stroke-width="2" fill="none"/><path d="M156 96 Q148 150 144 250" stroke="#fff" stroke-opacity=".08" stroke-width="2" fill="none"/>`+
+ `<path d="M3 99 L32 111 M197 99 L168 111" stroke="#141518" stroke-width="5.5"/><path d="M5 91.5 L34 103.5 M195 91.5 L166 103.5" stroke="#141518" stroke-width="3"/>`+
+ `<g filter="url(#jf${id})"><path d="M66 58 Q58 140 72 246" stroke="#000" stroke-width="9" opacity=".16" fill="none"/><path d="M134 62 Q143 150 127 246" stroke="#000" stroke-width="10" opacity=".16" fill="none"/><path d="M90 60 Q86 150 96 246" stroke="#fff" stroke-width="12" opacity=".7" fill="none"/><path d="M110 120 Q118 180 112 246" stroke="#000" stroke-width="6" opacity=".08" fill="none"/><path d="M48 52 Q70 70 76 100" stroke="#000" stroke-width="7" opacity=".12" fill="none"/><path d="M152 52 Q130 70 124 100" stroke="#000" stroke-width="7" opacity=".12" fill="none"/></g>`+
+ `<rect x="0" y="0" width="200" height="262" fill="#fff" filter="url(#jt${id})" opacity=".16"/>`+
+ `<path d="${B0}" fill="url(#jv${id})"/><path d="${B0}" fill="url(#js${id})"/>`+
+ `<path d="M42 95 Q38 150 42 224 M158 95 Q162 150 158 224" stroke="#000" stroke-opacity=".18" stroke-width="1" stroke-dasharray="2 2.5" fill="none"/>`+
+ `</g>`+
+ `<path d="M72 32 Q100 47 128 32" fill="none" stroke="#141518" stroke-width="5"/><path d="M74 35.5 Q100 49 126 35.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>`+
+ `<rect x="88" y="45" width="24" height="7" rx="1" fill="#141518"/><text x="100" y="50.6" text-anchor="middle" font-size="4.6" font-weight="800" fill="#F2F0EB" style="font-family:'Pretendard BS',sans-serif">블랙스톤즈</text>`+
+ `<g filter="url(#jn${id})"><text x="100" y="85" font-size="${fs}" font-weight="900" letter-spacing="1" text-anchor="middle" fill="#141518" style="font-family:'Pretendard BS',sans-serif">${name}</text>`+
+ `<g style="font-family:'Bebas BS','Archivo BS',sans-serif" font-size="${ns}" text-anchor="middle"><text x="100" y="186" fill="none" stroke="#141518" stroke-width="10" stroke-linejoin="round">${num}</text><text x="100" y="186" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">${num}</text><text x="100" y="186" fill="#141518">${num}</text></g></g>`+
+ `<path d="${B0}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1"/></svg>`}
+function jerF(name,num,id){const B0='M72 32 Q100 46 128 32 L160 40 Q182 50 192 80 L197 99 L168 111 Q163 101 158 95 L158 224 Q158 238 142 241 Q100 249 58 241 Q42 238 42 224 L42 95 Q37 101 32 111 L3 99 L8 80 Q18 50 40 40 Z';const k='f'+id;
+ return`<svg viewBox="0 0 200 262" aria-hidden="true"><defs>`+
+ `<linearGradient id="jb${k}" x1="0" x2="1"><stop offset="0" stop-color="#A9A6A0"/><stop offset=".14" stop-color="#DCDAD5"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset=".86" stop-color="#D3D0CA"/><stop offset="1" stop-color="#9E9B95"/></linearGradient>`+
+ `<linearGradient id="jv${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>`+
+ `<linearGradient id="jh${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9E6E0"/><stop offset="1" stop-color="#8E8A83"/></linearGradient>`+
+ `<clipPath id="jc${k}"><path d="${B0}"/></clipPath><filter id="jf${k}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>`+
+ `<path d="M100 2 q8 0 8 7 q0 6 -8 9 v8" fill="none" stroke="url(#jh${k})" stroke-width="3.2" stroke-linecap="round"/>`+
+ `<path d="M34 47 Q36 40 46 37 L100 22 L154 37 Q164 40 166 47 Z" fill="#3A2A1C"/><path d="M36 45 L100 25 L164 45" fill="none" stroke="#8A6440" stroke-width="5" stroke-linecap="round"/>`+
+ `<path d="${B0}" fill="url(#jb${k})"/><g clip-path="url(#jc${k})">`+
+ `<path d="M42 92 Q53 150 58 252 L28 252 L28 92 Z M158 92 Q147 150 142 252 L172 252 L172 92 Z" fill="#141518"/>`+
+ `<path d="M3 99 L32 111 M197 99 L168 111" stroke="#141518" stroke-width="5.5"/><path d="M5 91.5 L34 103.5 M195 91.5 L166 103.5" stroke="#141518" stroke-width="3"/>`+
+ `<g filter="url(#jf${k})"><path d="M66 58 Q58 140 72 246" stroke="#000" stroke-width="9" opacity=".16" fill="none"/><path d="M134 62 Q143 150 127 246" stroke="#000" stroke-width="10" opacity=".16" fill="none"/><path d="M112 60 Q116 150 110 246" stroke="#fff" stroke-width="12" opacity=".7" fill="none"/></g>`+
+ `<path d="${B0}" fill="url(#jv${k})"/>`+
+ `<path d="M104 46 L104 250" stroke="#000" stroke-opacity=".25" stroke-width="1"/><path d="M98 46 L98 250" stroke="#000" stroke-opacity=".18" stroke-width=".8" stroke-dasharray="2 2.5"/><path d="M110 46 L110 250" stroke="#000" stroke-opacity=".18" stroke-width=".8" stroke-dasharray="2 2.5"/>`+
+ [62,96,130,164,198].map(y=>`<circle cx="104" cy="${y}" r="3" fill="#F4F3F0" stroke="#8C8981" stroke-width=".8"/><circle cx="103.3" cy="${y-.6}" r=".9" fill="#fff"/>`).join('')+
+ `</g>`+
+ `<path d="M72 32 Q86 40 104 46 Q118 40 128 32" fill="none" stroke="#141518" stroke-width="5"/>`+
+ `<image href="assets/logo/script.png" x="40" y="94" width="122" height="18.4" preserveAspectRatio="xMidYMid meet" transform="rotate(-6 100 103)"/>`+
+ `<text x="70" y="146" text-anchor="middle" font-size="30" fill="#141518" style="font-family:'Bebas BS','Archivo BS',sans-serif">${num}</text>`+
+ `<image href="assets/logo/badge3.png" x="164" y="56" width="24" height="24" transform="rotate(18 176 68)"/>`+
+ `<text x="22" y="72" text-anchor="middle" font-size="17" fill="#141518" transform="rotate(-24 22 66)" style="font-family:'Bebas BS','Archivo BS',sans-serif">${num}</text>`+
+ `<path d="${B0}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1"/></svg>`}
 const LAST=YR[0];const L=[...D.roster].sort((a,b)=>(+a.no)-(+b.no));
 const cH=new Map(hitSet(Y).map(x=>[x.n,x])),cP=new Map(pitSet(Y).map(x=>[x.n,x])),sH=new Map(hitSet([LAST]).map(x=>[x.n,x])),sP=new Map(pitSet([LAST]).map(x=>[x.n,x]));
 $('#lkCnt').textContent=L.length+' PLAYERS';$('#lkSea').textContent='LOCKER ROOM · '+LAST;
 $('#lkBand').innerHTML=Array(2).fill(`BLACK STONES<i>●</i>LOCKER ROOM<i>●</i>${L.length} PLAYERS<i>●</i>SINCE 2009.12.09<i>●</i>`).join('');
 const rail=$('#lkRail'),card=$('#lkCard'),pick=$('#lkPick');let cur=-1,auto=true;
-L.forEach((p,i)=>{const h=document.createElement('div');h.className='lk-h';h.innerHTML=`<span class="t">${p.no}</span><button type="button" aria-label="${p.name} 선수 소개">${jer(p.name,p.no,i)}</button>`;
-  h.querySelector('button').onclick=()=>{auto=false;if(cur===i)player(L[i].name);else show(i)};rail.appendChild(h)});
+L.forEach((p,i)=>{const h=document.createElement('div');h.className='lk-h';h.innerHTML=`<div class="np"><b>${p.no}</b>${p.name}</div><button type="button" class="cb" aria-label="${p.name} 선수 소개"><span class="led" aria-hidden="true"></span><span class="rod" aria-hidden="true"></span><span class="fl"><span class="fa">${jer(p.name,p.no,i)}</span><span class="fa fr">${jerF(p.name,p.no,i)}</span></span><span class="hint" aria-hidden="true">앞면 보기</span></button><div class="sh" aria-hidden="true"><i class="fd"></i></div><div class="bt" aria-hidden="true"><i></i><i></i></div>`;
+  h.querySelector('button').onclick=()=>{auto=false;if(cur!==i)show(i);h.classList.toggle('flip');h.querySelector('.hint').textContent=h.classList.contains('flip')?'뒷면 보기':'앞면 보기'};rail.appendChild(h)});
 pick.innerHTML=L.map((p,i)=>`<button type="button" data-i="${i}">${p.no} ${p.name}</button>`).join('');
 pick.querySelectorAll('button').forEach(b=>b.onclick=()=>{auto=false;show(+b.dataset.i)});
 function show(i){if(i===cur)return;cur=i;const p=L[i],s=sH.get(p.name),c=cH.get(p.name),ps=sP.get(p.name),cp2=cP.get(p.name);
-  rail.querySelectorAll('.lk-h').forEach((h,k)=>h.classList.toggle('on',k===i));pick.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  rail.querySelectorAll('.lk-h').forEach((h,k)=>{h.classList.toggle('on',k===i);if(k!==i){h.classList.remove('flip');h.querySelector('.hint').textContent='앞면 보기'}});pick.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));
   const pit=p.pos=='투수'&&(ps||cp2),P0=ps||cp2,S0=s||c;
   const stat=pit?[[isFinite(P0.era)?P0.era.toFixed(2):'-','평균자책'],[P0.v[P.W],'승'],[P0.v[P.SO],'탈삼진'],[ip(P0.v[P.OUTS]),'이닝']]:S0?[[f3(S0.avg),'타율'],[S0.v[H.H],'안타'],[S0.v[H.HR],'홈런'],[S0.v[H.SB],'도루']]:[['-','타율'],['-','안타'],['-','홈런'],['-','도루']];
   const base=pit?(ps?LAST+' 시즌 기록':'통산 기록'):(s?LAST+' 시즌 기록':(c?'통산 기록':'게임원 기록 준비 중'));
@@ -267,7 +306,7 @@ function gradeOf(c,cp){const h=c?c.v[H.H]:0,ipn=cp?cp.v[P.OUTS]/3:0;const sc=Mat
   const G=sc>=100?['GOLD','#F7E08A','#B8892A']:(sc>=50?['SILVER','#F2F5F7','#8C96A0']:['BRONZE','#F2B98A','#9A5B2E']);
   const byIP=ipn>h,unit=byIP?'이닝':'안타',cur=byIP?ip(cp.v[P.OUTS]):h;const next=sc<50?[Math.ceil(50-sc),'SILVER']:(sc<100?[Math.ceil(100-sc),'GOLD']:null);return{g:G,unit,cur,next}}
 function cardRadar(sc){const cx=130,cy=112,r=72,n=ABK.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
-  return`<svg viewBox="0 0 260 224" aria-hidden="true">${[.33,.66,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#ffffff22"/>`).join('')}<polygon points="${ABK.map((k,i)=>pt(i,sc[k]).join(',')).join(' ')}" fill="#FF5A1F55" stroke="#FF7A45" stroke-width="2" stroke-linejoin="round"/>${ABK.map((k,i)=>{const l=pt(i,1.3);return`<text x="${l[0]}" y="${l[1]+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#E5E2DC" style="font-family:'Pretendard BS',sans-serif">${k} <tspan fill="#FFB28C" style="font-family:'Archivo BS',sans-serif">${Math.round(40+59*sc[k])}</tspan></text>`}).join('')}</svg>`}
+  return`<svg viewBox="0 0 260 224" aria-hidden="true">${[.33,.66,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#ffffff22"/>`).join('')}<polygon points="${ABK.map((k,i)=>pt(i,sc[k]).join(',')).join(' ')}" fill="#FFFFFF33" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>${ABK.map((k,i)=>{const l=pt(i,1.3);return`<text x="${l[0]}" y="${l[1]+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#E5E2DC" style="font-family:'Pretendard BS',sans-serif">${k} <tspan fill="#FFFFFF" style="font-family:'Archivo BS',sans-serif">${Math.round(40+59*sc[k])}</tspan></text>`}).join('')}</svg>`}
 function cardData(n){const r=D.roster.find(x=>x.name==n)||{name:n,pos:'선수',bt:'',no:''};const LAST=YR[0];
   const c=hitSet(Y).find(x=>x.n==n),cp=pitSet(Y).find(x=>x.n==n),s=hitSet([LAST]).find(x=>x.n==n),ps=pitSet([LAST]).find(x=>x.n==n);
   const no=r.no||(c||cp||{}).no||'';const gr=gradeOf(c,cp);let sc=null,ty='';
@@ -302,10 +341,10 @@ function saveCard(d){document.fonts.ready.then(()=>{const W=600,Hh=880,cv=docume
   x.textAlign='left';x.fillStyle='#F2F0EB';x.font=`800 24px ${A}`;x.fillText('BLACK STONES · '+d.season,44,68);x.textAlign='right';x.fillStyle=g[1];x.font=`800 22px ${A}`;x.fillText(g[0],W-44,66);
   if(d.sc){const cx=W/2,cy=290,r=140,n=ABK.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
     [.33,.66,1].forEach(t=>{x.beginPath();ABK.forEach((k,i)=>{const q=pt(i,t);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.strokeStyle='rgba(255,255,255,.15)';x.lineWidth=1.5;x.stroke()});
-    x.beginPath();ABK.forEach((k,i)=>{const q=pt(i,d.sc[k]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.fillStyle='rgba(255,90,31,.38)';x.fill();x.strokeStyle='#FF7A45';x.lineWidth=3;x.stroke();
+    x.beginPath();ABK.forEach((k,i)=>{const q=pt(i,d.sc[k]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.fillStyle='rgba(255,255,255,.3)';x.fill();x.strokeStyle='#FFFFFF';x.lineWidth=3;x.stroke();
     x.textAlign='center';ABK.forEach((k,i)=>{const q=pt(i,1.27);x.font=`700 20px ${K}`;x.fillStyle='#E5E2DC';x.fillText(k+' '+Math.round(40+59*d.sc[k]),q[0],q[1]+7)});
-    if(d.ty){x.font=`800 24px ${K}`;const tw=x.measureText(d.ty).width+40;rr(W/2-tw/2,480,tw,44,22);x.strokeStyle='#FF7A45';x.lineWidth=2;x.stroke();x.fillStyle='#FFB28C';x.fillText(d.ty,W/2,510)}}
-  x.textAlign='left';x.fillStyle='#FF5A1F';x.font=`800 120px ${A}`;x.fillText(d.no,44,676);const nw=x.measureText(d.no).width;
+    if(d.ty){x.font=`800 24px ${K}`;const tw=x.measureText(d.ty).width+40;rr(W/2-tw/2,480,tw,44,22);x.strokeStyle='#FFFFFF';x.lineWidth=2;x.stroke();x.fillStyle='#FFFFFF';x.fillText(d.ty,W/2,510)}}
+  x.textAlign='left';x.fillStyle='#0A0A0B';x.font=`800 120px ${A}`;x.fillText(d.no,44,676);const nw=x.measureText(d.no).width;
   x.fillStyle='#BDBAB3';x.font=`600 20px ${K}`;x.fillText(d.r.pos+(d.r.bt?' · '+d.r.bt:''),62+nw,620);x.fillStyle='#fff';x.font=`800 48px ${K}`;x.fillText(d.n,60+nw,672);
   x.fillStyle='rgba(255,255,255,.18)';x.fillRect(44,705,W-88,2);
   d.front.forEach((s,i)=>{const X=44+i*(W-88)/4;x.fillStyle='#fff';x.font=`800 40px ${A}`;x.fillText(String(s[0]),X,770);x.fillStyle='#A3A09A';x.font=`600 18px ${K}`;x.fillText(s[1],X,800)});
@@ -331,7 +370,7 @@ function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.se
     <div><span class="m">한 경기 최다 타점</span><span class="num">${hiR?hiR[0]:'-'}</span><small>${hiR?hiR[1]:''}</small></div>
     <div><span class="m">시즌 최고 타율</span><span class="num">${bestAvg?f3(bestAvg.h.avg):'-'}</span><small>${bestAvg?bestAvg.y+' 시즌 · '+bestAvg.h.v[H.PA]+'타석':'20타석 이상 시즌'}</small></div></div></div>`;
     {const sc=abScores(c,Y,60,.12),ord=[...ABK].sort((a,b)=>sc[b]-sc[a]);const ty=TYPE[ord[0]]+(sc[ord[1]]>.7?' · '+TYPE[ord[1]]:'');
-    h+=`<div class="blk"><h3>선수 유형<span class="m">ABILITY</span></h3><div class="rad">${hexSvg([[sc,'#FF5A1F55','#FF5A1F',0]])}<div class="tyb"><small>통산 기록으로 본 유형</small><b>${ty}</b><p>팀 동료들과 비교해 가장 강한 능력은 <strong>${ord[0]}</strong>, 다음은 <strong>${ord[1]}</strong>이에요 · 기록이 쌓일수록 그래프도 함께 바뀌어요</p><ol>${ABK.map(k=>`<li><span>${k}</span><b>${Math.round(40+59*sc[k])}</b></li>`).join('')}</ol></div></div><p class="m" style="margin-top:12px">팀 내 60타석 이상 선수들과 견준 상대 점수예요</p></div>`}
+    h+=`<div class="blk"><h3>선수 유형<span class="m">ABILITY</span></h3><div class="rad">${hexSvg([[sc,'#0A0A0B33','#0A0A0B',0]])}<div class="tyb"><small>통산 기록으로 본 유형</small><b>${ty}</b><p>팀 동료들과 비교해 가장 강한 능력은 <strong>${ord[0]}</strong>, 다음은 <strong>${ord[1]}</strong>이에요 · 기록이 쌓일수록 그래프도 함께 바뀌어요</p><ol>${ABK.map(k=>`<li><span>${k}</span><b>${Math.round(40+59*sc[k])}</b></li>`).join('')}</ol></div></div><p class="m" style="margin-top:12px">팀 내 60타석 이상 선수들과 견준 상대 점수예요</p></div>`}
     const mxH=Math.max(...sh.filter(x=>x.h).map(x=>x.h.v[H.H]));
     h+=`<div class="blk"><h3>시즌별 타격</h3><div class="mtw"><table class="mt"><thead><tr>${['시즌','G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO','AVG','OBP','OPS'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${sh.filter(x=>x.h).map(({y,h:x})=>`<tr class="${x.v[H.H]==mxH?'best':''}"><td>${y}</td>${['G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO'].map(k=>`<td>${x.v[H[k]]}</td>`).join('')}<td>${f3(x.avg)}</td><td>${f3(x.obp)}</td><td>${f3(x.ops)}</td></tr>`).join('')}<tr><td><b>통산</b></td>${['G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO'].map(k=>`<td><b>${c.v[H[k]]}</b></td>`).join('')}<td><b>${f3(c.avg)}</b></td><td><b>${f3(c.obp)}</b></td><td><b>${f3(c.ops)}</b></td></tr></tbody></table></div></div>`;
     h+=`<div class="blk"><h3>타구 방향</h3><div class="spw" id="pspray" style="margin-top:22px"></div></div>`}
