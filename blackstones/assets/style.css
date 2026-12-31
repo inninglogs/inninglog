@@ -732,6 +732,7 @@ html .tbar a[aria-current=true]{background:#F3CF4C;border-color:#F3CF4C;color:#0
 #rmatch{padding-bottom:20px}
 .rm-art{aspect-ratio:auto;min-height:clamp(300px,36vw,480px)}
 main.pg ~ footer{padding-top:20px;margin-top:40px}
+.pcm-b.ln{color:#F2F0EB}
 .pz-g.has{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .pz-g.has figure{aspect-ratio:auto;border:0;background:none;display:block;place-items:normal;text-align:left;grid-column:auto;grid-row:auto}
 .pz-g.has figure button{display:block;width:100%;aspect-ratio:4/5;overflow:hidden;background:#141414}

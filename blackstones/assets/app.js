@@ -290,7 +290,7 @@ function cardData(n){const r=D.roster.find(x=>x.name==n)||{name:n,pos:'선수',b
   const c=hitSet(Y).find(x=>x.n==n),cp=pitSet(Y).find(x=>x.n==n),s=hitSet([LAST]).find(x=>x.n==n),ps=pitSet([LAST]).find(x=>x.n==n);
   const no=r.no||(c||cp||{}).no||'';const gr=gradeOf(c,cp);let sc=null,ty='';
   if(c&&c.v[H.PA]>=20){sc=abScores(c,Y,60,.12);const ord=[...ABK].sort((a,b)=>sc[b]-sc[a]);ty=TYPE[ord[0]]+(sc[ord[1]]>.7?' · '+TYPE[ord[1]]:'')}
-  const pit=r.pos=='투수'&&(ps||cp),P0=ps||cp,S0=s||c;
+  const pit=false,P0=ps||cp,S0=s||c;
   const front=pit?[[isFinite(P0.era)?P0.era.toFixed(2):'-','평균자책'],[P0.v[P.W],'승'],[P0.v[P.SO],'탈삼진'],[ip(P0.v[P.OUTS]),'이닝']]:S0?[[f3(S0.avg),'타율'],[S0.v[H.H],'안타'],[S0.v[H.HR],'홈런'],[S0.v[H.RBI],'타점']]:[['-','타율'],['-','안타'],['-','홈런'],['-','타점']];
   const season=(pit?ps:s)?LAST+' SEASON':'CAREER';return{n,r,no,c,cp,gr,sc,ty,front,season}}
 let cdlg=null;
