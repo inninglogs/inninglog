@@ -99,7 +99,7 @@ function cls(t){t=t.split(',')[0].replace(/\[.*?\]/g,'');if(/^삼진|^낫아웃/
   return{z,k,hit:k=='H'||k=='HR'}}
 function paOf(n,ys){const L=[];ys.forEach(y=>D.seasons[y].games.forEach(g=>{const b=BX[g[9]];if(!b)return;const nIn=b.l[0].length;b.b.forEach(r=>{if(n!='all'&&r[2]!=n)return;r.slice(4,4+nIn).forEach(c=>c&&c.split('/').forEach(p=>{const q=cls(p);if(q)L.push(q)}))})}));return L}
 // ===== spray chart (same behaviour as the Red Foxes sample, real gameone data)
-const SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg',INK:'#050506',ACC:'#E8D3A2',LN:'#F2F0EB',BALL:'#F2F0EB',EDGE:'#3A3B40'};
+const SP={HX:300,HY:520,F:400,NS:'http://www.w3.org/2000/svg',INK:'#050506',ACC:'#F3CF4C',LN:'#F2F0EB',BALL:'#F2F0EB',EDGE:'#3A3B40'};
 const spP=(a,d)=>{const g=(a-90)*Math.PI/180;return[SP.HX+Math.cos(g)*d,SP.HY+Math.sin(g)*d]};
 const spW=(a1,a2,r1,r2)=>{const p1=spP(a1,r1),p2=spP(a1,r2),p3=spP(a2,r2),p4=spP(a2,r1);return'M'+p1+' L'+p2+' A'+r2+','+r2+' 0 0,1 '+p3+' L'+p4+(r1>0?' A'+r1+','+r1+' 0 0,0 '+p1:'')+' Z'};
 const spArc=r=>'M'+spP(-45,r)+' A'+r+','+r+' 0 0,1 '+spP(45,r);
@@ -130,7 +130,7 @@ function sprayMount(root,n,autoplay){const ys=sprayYears(n),id='spg'+(++spUid);
   const el=(t,a,par)=>{const e=document.createElementNS(SP.NS,t);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e};
   const pos=s=>s.k=='C'?[SP.HX,SP.HY+34]:s.k=='K'?[SP.HX,SP.HY-6]:spP(s.a,s.d);
   const KP=[168,552],MD=spP(0,92);
-  const d0=el('defs',{},svg),gr=el('linearGradient',{id,x1:0,y1:0,x2:1,y2:0},d0);el('stop',{offset:0,'stop-color':'#BCA672'},gr);el('stop',{offset:1,'stop-color':'#F3E6C8'},gr);
+  const d0=el('defs',{},svg),gr=el('linearGradient',{id,x1:0,y1:0,x2:1,y2:0},d0);el('stop',{offset:0,'stop-color':'#C9A73A'},gr);el('stop',{offset:1,'stop-color':'#F8E39A'},gr);
   function play(){cancelAnimationFrame(raf);[gT,gL,gB].forEach(g=>g.innerHTML='');
     const list=spData(n,mode),tot=list.reduce((a,s)=>a+s.n,0);['.k1','.k2','.k4'].forEach(k=>q(k).textContent='0%');q('.k3').textContent='-';q('.sp-ls').innerHTML='';
     if(!tot){q('.sp-ls').innerHTML='<div class="empty">기록 없음</div>';return}
@@ -284,7 +284,7 @@ function gradeOf(c,cp){const h=c?c.v[H.H]:0,ipn=cp?cp.v[P.OUTS]/3:0;const sc=Mat
   const G=sc>=100?['GOLD','#F7E08A','#B8892A']:(sc>=50?['SILVER','#F2F5F7','#8C96A0']:['BRONZE','#F2B98A','#9A5B2E']);
   const byIP=ipn>h,unit=byIP?'이닝':'안타',cur=byIP?ip(cp.v[P.OUTS]):h;const next=sc<50?[Math.ceil(50-sc),'SILVER']:(sc<100?[Math.ceil(100-sc),'GOLD']:null);return{g:G,unit,cur,next}}
 function cardRadar(sc){const cx=130,cy=112,r=72,n=ABK.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
-  return`<svg viewBox="0 0 260 224" aria-hidden="true">${[.33,.66,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#ffffff22"/>`).join('')}<polygon points="${ABK.map((k,i)=>pt(i,sc[k]).join(',')).join(' ')}" fill="#E8D3A240" stroke="#E8D3A2" stroke-width="2" stroke-linejoin="round"/>${ABK.map((k,i)=>{const l=pt(i,1.3);return`<text x="${l[0]}" y="${l[1]+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#E5E2DC" style="font-family:'Pretendard BS',sans-serif">${k} <tspan fill="#E8D3A2" style="font-family:'Archivo BS',sans-serif">${Math.round(40+59*sc[k])}</tspan></text>`}).join('')}</svg>`}
+  return`<svg viewBox="0 0 260 224" aria-hidden="true">${[.33,.66,1].map(t=>`<polygon points="${ABK.map((k,i)=>pt(i,t).join(',')).join(' ')}" fill="none" stroke="#ffffff22"/>`).join('')}<polygon points="${ABK.map((k,i)=>pt(i,sc[k]).join(',')).join(' ')}" fill="#F3CF4C40" stroke="#F3CF4C" stroke-width="2" stroke-linejoin="round"/>${ABK.map((k,i)=>{const l=pt(i,1.3);return`<text x="${l[0]}" y="${l[1]+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#E5E2DC" style="font-family:'Pretendard BS',sans-serif">${k} <tspan fill="#F3CF4C" style="font-family:'Archivo BS',sans-serif">${Math.round(40+59*sc[k])}</tspan></text>`}).join('')}</svg>`}
 function cardData(n){const r=D.roster.find(x=>x.name==n)||{name:n,pos:'선수',bt:'',no:''};const LAST=YR[0];
   const c=hitSet(Y).find(x=>x.n==n),cp=pitSet(Y).find(x=>x.n==n),s=hitSet([LAST]).find(x=>x.n==n),ps=pitSet([LAST]).find(x=>x.n==n);
   const no=r.no||(c||cp||{}).no||'';const gr=gradeOf(c,cp);let sc=null,ty='';
@@ -319,9 +319,9 @@ function saveCard(d){document.fonts.ready.then(()=>{const W=600,Hh=880,cv=docume
   x.textAlign='left';x.fillStyle='#F2F0EB';x.font=`800 24px ${A}`;x.fillText('BLACK STONES · '+d.season,44,68);x.textAlign='right';x.fillStyle=g[1];x.font=`800 22px ${A}`;x.fillText(g[0],W-44,66);
   if(d.sc){const cx=W/2,cy=290,r=140,n=ABK.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
     [.33,.66,1].forEach(t=>{x.beginPath();ABK.forEach((k,i)=>{const q=pt(i,t);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.strokeStyle='rgba(255,255,255,.15)';x.lineWidth=1.5;x.stroke()});
-    x.beginPath();ABK.forEach((k,i)=>{const q=pt(i,d.sc[k]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.fillStyle='rgba(232,211,162,.35)';x.fill();x.strokeStyle='#E8D3A2';x.lineWidth=3;x.stroke();
+    x.beginPath();ABK.forEach((k,i)=>{const q=pt(i,d.sc[k]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.fillStyle='rgba(243,207,76,.35)';x.fill();x.strokeStyle='#F3CF4C';x.lineWidth=3;x.stroke();
     x.textAlign='center';ABK.forEach((k,i)=>{const q=pt(i,1.27);x.font=`700 20px ${K}`;x.fillStyle='#E5E2DC';x.fillText(k+' '+Math.round(40+59*d.sc[k]),q[0],q[1]+7)});
-    if(d.ty){x.font=`800 24px ${K}`;const tw=x.measureText(d.ty).width+40;rr(W/2-tw/2,480,tw,44,22);x.strokeStyle='#E8D3A2';x.lineWidth=2;x.stroke();x.fillStyle='#E8D3A2';x.fillText(d.ty,W/2,510)}}
+    if(d.ty){x.font=`800 24px ${K}`;const tw=x.measureText(d.ty).width+40;rr(W/2-tw/2,480,tw,44,22);x.strokeStyle='#F3CF4C';x.lineWidth=2;x.stroke();x.fillStyle='#F3CF4C';x.fillText(d.ty,W/2,510)}}
   x.textAlign='left';x.fillStyle='#0A0A0B';x.font=`800 120px ${A}`;x.fillText(d.no,44,676);const nw=x.measureText(d.no).width;
   x.fillStyle='#BDBAB3';x.font=`600 20px ${K}`;x.fillText(d.r.pos+(d.r.bt?' · '+d.r.bt:''),62+nw,620);x.fillStyle='#fff';x.font=`800 48px ${K}`;x.fillText(d.n,60+nw,672);
   x.fillStyle='rgba(255,255,255,.18)';x.fillRect(44,705,W-88,2);
@@ -348,7 +348,7 @@ function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.se
     <div><span class="m">한 경기 최다 타점</span><span class="num">${hiR?hiR[0]:'-'}</span><small>${hiR?hiR[1]:''}</small></div>
     <div><span class="m">시즌 최고 타율</span><span class="num">${bestAvg?f3(bestAvg.h.avg):'-'}</span><small>${bestAvg?bestAvg.y+' 시즌 · '+bestAvg.h.v[H.PA]+'타석':'20타석 이상 시즌'}</small></div></div></div>`;
     {const sc=abScores(c,Y,60,.12),ord=[...ABK].sort((a,b)=>sc[b]-sc[a]);const ty=TYPE[ord[0]]+(sc[ord[1]]>.7?' · '+TYPE[ord[1]]:'');
-    h+=`<div class="blk"><h3>선수 유형<span class="m">ABILITY</span></h3><div class="rad">${hexSvg([[sc,'#E8D3A240','#E8D3A2',0]])}<div class="tyb"><small>통산 기록으로 본 유형</small><b>${ty}</b><p>팀 동료들과 비교해 가장 강한 능력은 <strong>${ord[0]}</strong>, 다음은 <strong>${ord[1]}</strong>이에요 · 기록이 쌓일수록 그래프도 함께 바뀌어요</p><ol>${ABK.map(k=>`<li><span>${k}</span><b>${Math.round(40+59*sc[k])}</b></li>`).join('')}</ol></div></div><p class="m" style="margin-top:12px">팀 내 60타석 이상 선수들과 견준 상대 점수예요</p></div>`}
+    h+=`<div class="blk"><h3>선수 유형<span class="m">ABILITY</span></h3><div class="rad">${hexSvg([[sc,'#F3CF4C40','#F3CF4C',0]])}<div class="tyb"><small>통산 기록으로 본 유형</small><b>${ty}</b><p>팀 동료들과 비교해 가장 강한 능력은 <strong>${ord[0]}</strong>, 다음은 <strong>${ord[1]}</strong>이에요 · 기록이 쌓일수록 그래프도 함께 바뀌어요</p><ol>${ABK.map(k=>`<li><span>${k}</span><b>${Math.round(40+59*sc[k])}</b></li>`).join('')}</ol></div></div><p class="m" style="margin-top:12px">팀 내 60타석 이상 선수들과 견준 상대 점수예요</p></div>`}
     const mxH=Math.max(...sh.filter(x=>x.h).map(x=>x.h.v[H.H]));
     h+=`<div class="blk"><h3>시즌별 타격</h3><div class="mtw"><table class="mt"><thead><tr>${['시즌','G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO','AVG','OBP','OPS'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${sh.filter(x=>x.h).map(({y,h:x})=>`<tr class="${x.v[H.H]==mxH?'best':''}"><td>${y}</td>${['G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO'].map(k=>`<td>${x.v[H[k]]}</td>`).join('')}<td>${f3(x.avg)}</td><td>${f3(x.obp)}</td><td>${f3(x.ops)}</td></tr>`).join('')}<tr><td><b>통산</b></td>${['G','PA','AB','H','2B','3B','HR','RBI','R','SB','BB','SO'].map(k=>`<td><b>${c.v[H[k]]}</b></td>`).join('')}<td><b>${f3(c.avg)}</b></td><td><b>${f3(c.obp)}</b></td><td><b>${f3(c.ops)}</b></td></tr></tbody></table></div></div>`;
     h+=`<div class="blk"><h3>타구 방향</h3><div class="spw" id="pspray" style="margin-top:22px"></div></div>`}
