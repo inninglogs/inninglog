@@ -13,9 +13,9 @@
 <meta property="og:image:height" content="630">
 <link rel="icon" href="assets/logo/favicon.png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch.png">
-<link rel="preload" href="assets/galmuri11-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/suit-heavy.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=20">
 <script async src="../ga.js"></script>
 <script>try{if(!sessionStorage.getItem('bsIntro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 <style>#intro{display:none}html.intro{overflow:hidden}html.intro #intro{display:flex;position:fixed;inset:0;z-index:999;background:#0A0A0B;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
@@ -50,8 +50,15 @@ fetch('assets/wordmark.svg').then(function(r){return r.text()}).then(function(t)
   <div class="wrap">
     <span class="lab">PHOTO ZONE</span><h2 class="H" id="pz-h">포토존</h2>
     <div class="pz-top"><p class="desc" style="margin:0">팀원들이 올린 경기·회식·단체 사진을 모아 봐요</p><button type="button" class="pz-up" id="pzUp">사진 올리기</button></div>
-    <div class="pz-g"><figure><img src="assets/logo/badge1.png" alt=""><figcaption>첫 사진을 기다리고 있어요</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>단체 사진</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>경기 사진</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>더그아웃</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>회식</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>시상식</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>유니폼</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>기념일</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>우승</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>훈련</figcaption></figure></div>
-    <p class="pz-note" id="pzNote">사진 올리기는 곧 열려요</p>
+    <div class="pz-g" id="pzG"><figure><img src="assets/logo/badge1.png" alt=""><figcaption>첫 사진을 기다리고 있어요</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>단체 사진</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>경기 사진</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>더그아웃</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>회식</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>시상식</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>유니폼</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>기념일</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>우승</figcaption></figure><figure><img src="assets/logo/badge1.png" alt=""><figcaption>훈련</figcaption></figure></div>
+    <p class="pz-note" id="pzNote" aria-live="polite">사진 올리기는 곧 열려요</p>
+    <dialog class="pz-dlg" id="pzDlg" aria-labelledby="pzDh"><form id="pzForm"><div class="pz-dh"><h3 id="pzDh">사진 올리기</h3><button type="button" data-x aria-label="닫기">✕</button></div>
+      <label class="pz-file"><input type="file" id="pzFile" accept="image/*" multiple><span>사진 고르기 · 한 번에 5장까지</span></label><div class="pz-pv" id="pzPv"></div>
+      <label class="pz-f">한 줄 설명<input id="pzCap" maxlength="60" placeholder="예) 2026 개막전 단체 사진"></label>
+      <label class="pz-f">올린 사람<input id="pzBy" maxlength="20" placeholder="이름 또는 등번호"></label>
+      <p class="pz-help">사진은 누구나 볼 수 있어요 · 팀과 관계없는 사진은 관리자가 지워요</p>
+      <div class="pz-act"><span id="pzSt" aria-live="polite"></span><button type="submit">올리기</button></div></form></dialog>
+    <dialog class="pz-box" id="pzBox"><button type="button" data-x aria-label="닫기">✕</button><img alt=""><p></p></dialog>
   </div>
 </section>
 </main>
@@ -67,6 +74,6 @@ fetch('assets/wordmark.svg').then(function(r){return r.text()}).then(function(t)
 
 <script src="assets/data.js?v=2"></script>
 <script src="assets/box.js?v=2"></script>
-<script src="assets/app.js?v=19"></script>
+<script src="assets/app.js?v=21"></script>
 </body>
 </html>

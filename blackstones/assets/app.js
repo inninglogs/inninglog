@@ -331,7 +331,33 @@ function saveCard(d){document.fonts.ready.then(()=>{const W=600,Hh=880,cv=docume
   const a=document.createElement('a');a.download=`blackstones-${d.no}-${d.n}.png`;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
   const b=$('#pcSave');if(b){b.textContent='저장했어요';setTimeout(()=>{b.textContent='이미지로 저장'},1800)}})}
 
-if($('#pzUp'))$('#pzUp').onclick=()=>{$('#pzNote').textContent='사진 올리기는 곧 열려요 · 지금은 이닝로그 카카오톡 채널로 보내 주시면 올려 드려요'};
+// ===== photo zone (Firestore REST, no SDK)
+if($('#pzG')){
+const PZ={key:'',pid:''};
+const ON=!!(PZ.key&&PZ.pid),BASE=`https://firestore.googleapis.com/v1/projects/${PZ.pid}/databases/(default)/documents`,DOC=`projects/${PZ.pid}/databases/(default)/documents`;
+const g=$('#pzG'),note=$('#pzNote'),dl=$('#pzDlg'),lb=$('#pzBox');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function load(){if(!ON)return;fetch(`${BASE}:runQuery?key=${PZ.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'photos'}],orderBy:[{field:{fieldPath:'t'},direction:'DESCENDING'}],limit:80}})}).then(r=>r.json()).then(a=>{const L=a.filter(x=>x.document).map(x=>{const f=x.document.fields;return{id:x.document.name.split('/').pop(),th:f.th.stringValue,cap:(f.cap||{}).stringValue||'',by:(f.by||{}).stringValue||'',t:(f.t||{}).timestampValue||''}});
+  if(!L.length){note.textContent='아직 올라온 사진이 없어요 · 첫 사진을 올려 주세요';return}
+  g.classList.add('has');g.innerHTML=L.map(p=>`<figure><button type="button" data-id="${p.id}" aria-label="${esc(p.cap||'사진')} 크게 보기"><img src="${p.th}" alt="${esc(p.cap)}" loading="lazy"></button>${p.cap||p.by?`<figcaption>${esc(p.cap)}${p.by?`<small>${esc(p.by)}</small>`:''}</figcaption>`:''}</figure>`).join('');
+  note.textContent=`사진 ${L.length}장`;
+  g.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{const p=L.find(x=>x.id==b.dataset.id);lb.querySelector('img').src=p.th;lb.querySelector('p').textContent=[p.cap,p.by].filter(Boolean).join(' · ');lb.showModal();fetch(`${BASE}/photo_full/${p.id}?key=${PZ.key}`).then(r=>r.json()).then(d=>{if(d.fields)lb.querySelector('img').src=d.fields.img.stringValue}).catch(()=>{})})}).catch(()=>{note.textContent='사진을 불러오지 못했어요 · 잠시 후 다시 열어 주세요'})}
+function shrink(file,max,limit){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);let q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>limit&&q>.4){q-=.08;u=c.toDataURL('image/jpeg',q)}URL.revokeObjectURL(im.src);u.length>limit?no(new Error('big')):ok(u)};im.onerror=()=>no(new Error('img'));im.src=URL.createObjectURL(file)})}
+const sv=v=>({stringValue:v});
+async function send(file,cap,by){const full=await shrink(file,1600,880000),th=await shrink(file,560,110000);const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const r=await fetch(`${BASE}:commit?key=${PZ.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:`${DOC}/photo_full/${id}`,fields:{img:sv(full)}},currentDocument:{exists:false}},{update:{name:`${DOC}/photos/${id}`,fields:{th:sv(th),cap:sv(cap),by:sv(by)}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})});
+  if(!r.ok)throw new Error('save')}
+$('#pzUp').onclick=()=>{if(!ON){note.textContent='사진 올리기는 곧 열려요';return}dl.showModal()};
+const fm=$('#pzForm'),st=$('#pzSt'),fi=$('#pzFile'),pv=$('#pzPv');
+fi.onchange=()=>{pv.innerHTML=[...fi.files].slice(0,5).map(f=>`<img src="${URL.createObjectURL(f)}" alt="">`).join('')};
+fm.onsubmit=async e=>{e.preventDefault();const fs=[...fi.files].slice(0,5);if(!fs.length){st.textContent='사진을 골라 주세요';return}
+  const cap=$('#pzCap').value.trim().slice(0,60),by=$('#pzBy').value.trim().slice(0,20),bt=fm.querySelector('button[type=submit]');bt.disabled=true;
+  let n=0;for(const f of fs){st.textContent=`올리는 중 ${n+1}/${fs.length}`;try{await send(f,cap,by);n++}catch(err){st.textContent='올리지 못한 사진이 있어요 · 사진이 너무 크거나 인터넷이 끊겼어요';bt.disabled=false;return}}
+  st.textContent=`${n}장 올렸어요`;bt.disabled=false;fm.reset();pv.innerHTML='';setTimeout(()=>{dl.close();st.textContent='';load()},700)};
+dl.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());lb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>lb.close());
+[dl,lb].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+load()}
+
 // ===== dialogs
 document.querySelectorAll('dialog.sheet').forEach(d=>{d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.close()})});
 function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.seasons[y].hit.some(x=>x[0]==n)||D.seasons[y].pit.some(x=>x[0]==n));
