@@ -75,7 +75,7 @@ $('#rlist').innerHTML=[...D.roster].sort((a,b)=>(+a.no)-(+b.no)).map(r=>{const h
 }
 if($('#tbl')){
 // table
-const HC=[['G','G'],['PA','PA'],['AB','AB'],['H','H'],['2B','2B'],['3B','3B'],['HR','HR'],['RBI','RBI'],['R','R'],['SB','SB'],['BB','BB'],['HBP','HBP'],['SO','SO'],['AVG','avg'],['OBP','obp'],['SLG','slg'],['OPS','ops']];
+const HC=[['G','G'],['AVG','avg'],['OBP','obp'],['PA','PA'],['AB','AB'],['H','H'],['2B','2B'],['3B','3B'],['HR','HR'],['RBI','RBI'],['R','R'],['SB','SB'],['BB','BB'],['HBP','HBP'],['SO','SO'],['SLG','slg'],['OPS','ops']];
 const PCc=[['G','G'],['W','W'],['L','L'],['SV','SV'],['IP','OUTS'],['H','H'],['BB','BB'],['SO','SO'],['R','R'],['ER','ER'],['ERA','era'],['WHIP','whip']];
 let mode='hit',sy='all',sk='H';
 $('#tsel').innerHTML='<option value="all">ALL · '+Y[0]+'—'+YR[0]+'</option>'+YR.map(y=>`<option value="${y}">${y} SEASON</option>`).join('');
@@ -192,7 +192,7 @@ function cmpOpts(){const y=$('#cYr').value;const a=hitSet(y=='all'?Y:[y]).filter
 function compare(){const a=cmpOpts();const A=a.find(x=>x.n==$('#cA').value),B=a.find(x=>x.n==$('#cB').value);if(!A||!B)return;$('#cAn').textContent=A.n;$('#cBn').textContent=B.n;
   const g=(x,k)=>k in H?x.v[H[k]]:x[k];
   const y0=$('#cYr').value,ys0=y0=='all'?Y:[y0],mp=y0=='all'?60:15;
-  $('#chex').innerHTML=hexSvg([[abScores(B,ys0,mp,.08),'#F2F0EB14','#F2F0EB',1],[abScores(A,ys0,mp,.08),'#0A0A0B55','#0A0A0B',0]]);
+  $('#chex').innerHTML=hexSvg([[abScores(B,ys0,mp,.08),'#F2F0EB14','#F2F0EB',1],[abScores(A,ys0,mp,.08),'#F3CF4C55','#F3CF4C',0]]);
   $('#cLa').textContent=A.n;$('#cLb').textContent=B.n;$('#cNote').textContent=`팀 선수들과 견준 상대 점수예요 · ${y0=='all'?'통산':y0+' 시즌'} 기록 기준`;
   let wa0=0,wb0=0;
   $('#crows').innerHTML=CS.map(([l,k,d])=>{const p=g(A,k),q=g(B,k),m=Math.max(p,q)||1;const fm=v=>d?f3(v):v;const wa=p>q,wb=q>p;if(k!='G'){if(wa)wa0++;if(wb)wb0++}
@@ -276,6 +276,7 @@ function show(i){if(i===cur)return;cur=i;const p=L[i],s=sH.get(p.name),c=cH.get(
   card.classList.remove('lk-anim');void card.offsetWidth;card.classList.add('lk-anim');
   const on=rail.children[i];setTimeout(()=>{if(on&&rail.scrollWidth>rail.clientWidth){rail.scrollTo({left:on.offsetLeft+on.offsetWidth/2-rail.clientWidth/2,behavior:reduce?'auto':'smooth'})}},reduce?0:560)}
 show(0);
+{const go=d=>{auto=false;show((cur+d+L.length)%L.length)};const ap=$('#lkPrev'),an=$('#lkNext');if(ap)ap.onclick=()=>go(-1);if(an)an.onclick=()=>go(1);rail.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();go(1)}else if(e.key=='ArrowLeft'){e.preventDefault();go(-1)}})}
 card.addEventListener('click',()=>{auto=false});
 if(!reduce)setInterval(()=>{if(auto&&!document.hidden)show((cur+1)%L.length)},3200);
 }
@@ -301,7 +302,7 @@ function openCard(n){const d=cardData(n),g=d.gr.g;
   let tbl='';if(d.c){tbl=`<table class="pc-t"><thead><tr><th>시즌</th><th>타율</th>${bc.map(x=>`<th>${x[1]}</th>`).join('')}<th>OPS</th></tr></thead><tbody>${ys.map(y=>{const x=hitSet([y]).find(q=>q.n==n);return`<tr><td>${y}</td><td>${f3(x.avg)}</td>${bc.map(k=>`<td>${x.v[H[k[0]]]}</td>`).join('')}<td>${f3(x.ops)}</td></tr>`}).join('')}</tbody><tfoot><tr><td>통산</td><td>${f3(d.c.avg)}</td>${bc.map(k=>`<td>${d.c.v[H[k[0]]]}</td>`).join('')}<td>${f3(d.c.ops)}</td></tr></tfoot></table>`}
   if(d.cp){const py=Y.filter(y=>D.seasons[y].pit.some(x=>x[0]==n)).reverse();tbl+=`<table class="pc-t"${d.c?' style="margin-top:10px"':''}><thead><tr><th>투구</th><th>평균자책</th><th>경기</th><th>이닝</th><th>승</th><th>패</th><th>탈삼진</th><th>볼넷</th></tr></thead><tbody>${py.map(y=>{const x=pitSet([y]).find(q=>q.n==n);return`<tr><td>${y}</td><td>${isFinite(x.era)?x.era.toFixed(2):'-'}</td><td>${x.v[P.G]}</td><td>${ip(x.v[P.OUTS])}</td><td>${x.v[P.W]}</td><td>${x.v[P.L]}</td><td>${x.v[P.SO]}</td><td>${x.v[P.BB]}</td></tr>`}).join('')}</tbody><tfoot><tr><td>통산</td><td>${isFinite(d.cp.era)?d.cp.era.toFixed(2):'-'}</td><td>${d.cp.v[P.G]}</td><td>${ip(d.cp.v[P.OUTS])}</td><td>${d.cp.v[P.W]}</td><td>${d.cp.v[P.L]}</td><td>${d.cp.v[P.SO]}</td><td>${d.cp.v[P.BB]}</td></tr></tfoot></table>`}
   const nx=d.gr.next?`통산 ${d.gr.cur}${d.gr.unit} · ${d.gr.next[1]}까지 <b>${d.gr.next[0]}${d.gr.unit}</b>`:`통산 ${d.gr.cur}${d.gr.unit} · 최고 등급 GOLD`;
-  const head=`<div class="pc-h"><img class="pc-tm" src="assets/logo/badge3.png" alt=""><b>__S__</b><span class="pc-gr">${g[0]}</span></div>`;
+  const head=`<div class="pc-h"><img class="pc-tm" src="assets/logo/badge1.png" alt=""><b>__S__</b><span class="pc-gr">${g[0]}</span></div>`;
   const back=head.replace('__S__','CAREER')+`<div class="pc-bn"><span>${d.no}</span>${n}</div>`+(tbl?`<div class="pc-ts" tabindex="0" aria-label="시즌별 기록표">${tbl}</div><div class="pc-hint">옆으로 밀어서 기록 더 보기</div>`:`<p class="pc-em">게임원 기록 준비 중</p>`)+`<div class="pc-nx">${nx}</div>`;
   const front=head.replace('__S__',d.season)+`<div class="pc-bgn" aria-hidden="true">${d.no}</div><div class="pc-rd">${d.sc?cardRadar(d.sc):'<p class="pc-em">기록이 쌓이면 능력치가 나와요</p>'}</div>${d.ty?`<div class="pc-ty">${d.ty}</div>`:''}<div class="pc-who"><span class="pc-no">${d.no}</span><div><small>${d.r.pos}${d.r.bt?' · '+d.r.bt:''}${d.r.role?' · '+d.r.role:''}</small><b>${n}</b></div></div><div class="pc-st">${d.front.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
   cdlg.innerHTML=`<div class="pcm-in"><button type="button" class="pcm-x" aria-label="닫기">✕</button><div class="pc-wrap"><div class="pc" role="button" tabindex="0" aria-label="카드 뒤집기" style="--g1:${g[1]};--g2:${g[2]}"><div class="pc-f">${front}</div><div class="pc-b">${back}</div><i class="pc-sh"></i></div></div><p class="pcm-tip">카드를 누르면 뒤집혀요</p><div class="pcm-bt"><button type="button" class="pcm-b ln" id="pcSave">이미지로 저장</button><button type="button" class="pcm-b" id="pcFull">기록 전체 보기 →</button></div></div>`;
@@ -330,6 +331,7 @@ function saveCard(d){document.fonts.ready.then(()=>{const W=600,Hh=880,cv=docume
   const a=document.createElement('a');a.download=`blackstones-${d.no}-${d.n}.png`;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
   const b=$('#pcSave');if(b){b.textContent='저장했어요';setTimeout(()=>{b.textContent='이미지로 저장'},1800)}})}
 
+if($('#pzUp'))$('#pzUp').onclick=()=>{$('#pzNote').textContent='사진 올리기는 곧 열려요 · 지금은 이닝로그 카카오톡 채널로 보내 주시면 올려 드려요'};
 // ===== dialogs
 document.querySelectorAll('dialog.sheet').forEach(d=>{d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.close()})});
 function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.seasons[y].hit.some(x=>x[0]==n)||D.seasons[y].pit.some(x=>x[0]==n));
@@ -342,7 +344,7 @@ function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.se
   const bestAvg=sh.filter(x=>x.h&&x.h.v[H.PA]>=20).sort((a,b)=>b.h.avg-a.h.avg)[0];
   const isP=r&&r.pos=='투수'&&cpp;
   const ks=isP?[[ip(cpp.v[P.OUTS]),'이닝'],[cpp.v[P.W],'승'],[cpp.v[P.SO],'탈삼진'],[isFinite(cpp.era)?cpp.era.toFixed(2):'-','평균자책']]:c?[[c.v[H.G],'경기'],[c.v[H.H],'안타'],[f3(c.avg),'타율'],[f3(c.ops),'OPS']]:[['-','경기'],['-','안타'],['-','타율'],['-','OPS']];
-  let h=`<div class="lk"><div><span class="m">BLACK STONES · ${r?r.pos+' · '+r.bt:'선수'}</span><div class="no" aria-hidden="true">${no}</div><h2 class="nm" id="pd-h">${n}${r&&r.role?`<span class="role">${r.role}</span>`:''}</h2><span class="m">NO.${no} · ${ys.length?ys[0]+'—'+ys.slice(-1)[0]+' 기록':'기록 준비 중'}</span></div><img class="em" src="assets/emblem.png" alt=""><div class="ks">${ks.map(([a,b])=>`<div><span class="num">${a}</span><small>${b}</small></div>`).join('')}</div></div>`;
+  let h=`<div class="lk"><div><span class="m">BLACK STONES · ${r?r.pos+' · '+r.bt:'선수'}</span><div class="no" aria-hidden="true">${no}</div><h2 class="nm" id="pd-h">${n}${r&&r.role?`<span class="role">${r.role}</span>`:''}</h2><span class="m">NO.${no} · ${ys.length?ys[0]+'—'+ys.slice(-1)[0]+' 기록':'기록 준비 중'}</span></div><img class="em" src="assets/logo/badge1.png" alt=""><div class="ks">${ks.map(([a,b])=>`<div><span class="num">${a}</span><small>${b}</small></div>`).join('')}</div></div>`;
   if(c){h+=`<div class="blk"><h3>커리어 하이</h3><div class="hi">
     <div><span class="m">한 경기 최다 안타</span><span class="num">${hiH?hiH[0]:'-'}</span><small>${hiH?hiH[1]:''}</small></div>
     <div><span class="m">한 경기 최다 타점</span><span class="num">${hiR?hiR[0]:'-'}</span><small>${hiR?hiR[1]:''}</small></div>
