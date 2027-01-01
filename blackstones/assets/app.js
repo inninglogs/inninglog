@@ -213,13 +213,21 @@ $('#rmore').addEventListener('click',()=>{rAll=!rAll;rivals()});rivals();
 }
 if($('#tl')){
 // history
-function hist(){const rows=YR.map(y=>{const s=D.seasons[y];const[g,w,l,d]=s.rec;const lg=[...new Set(s.games.map(x=>x[7]))];
-  const big=[...s.games].filter(x=>x[5]=='W'&&x[3]!=null).sort((a,b)=>(b[3]-b[4])-(a[3]-a[4]))[0];
-  const th=hitSet([y]).sort((a,b)=>b.v[H.H]-a.v[H.H])[0],tp=pitSet([y]).sort((a,b)=>b.v[P.OUTS]-a.v[P.OUTS])[0];
+function hist(){
+// 리그 최종 순위 · 우승 (팀에서 알려 주면 입력) · 예) '2025':['1위 · 우승','양천구청장기 토요리그']
+const LEAGUE={};
+const pn=n=>`<span class="pl" tabindex="0" role="button" data-p="${n}">${n}</span>`;
+function king(a,f,asc){if(!a.length)return null;const s=[...a].sort((x,y)=>asc?f(x)-f(y):f(y)-f(x)),b=f(s[0]);if(!asc&&!(b>0))return null;return{n:s.filter(x=>f(x)===b).map(x=>x.n),v:b}}
+const rows=YR.map(y=>{const s=D.seasons[y];const[,w,l,d]=s.rec;const lg=[...new Set(s.games.map(x=>x[7]))],G=s.games.length;
+  const hs=hitSet([y]),ps=pitSet([y]);let q=hs.filter(x=>x.v[H.PA]>=Math.max(10,G*2));if(!q.length)q=hs.filter(x=>x.v[H.PA]>=10);
+  let qp=ps.filter(x=>x.v[P.OUTS]>=Math.max(15,G*3)&&isFinite(x.era));
+  const mvp=king(q,x=>x.ops),av=king(q,x=>x.avg),ob=king(q,x=>x.obp),hr=king(hs,x=>x.v[H.HR]),sb=king(hs,x=>x.v[H.SB]),er=king(qp,x=>x.era,1);
+  const li=(lb,k,fm)=>`<li><span class="k">${lb}</span>${k?k.n.map(pn).join(', ')+` <em>${fm(k.v)}</em>`:'-'}</li>`;
+  const L=LEAGUE[y];
   return`<div class="ty"><div class="yr">${y}<small>${w}승 ${l}패${d?' '+d+'무':''} · ${f3(w/(w+l))}</small></div>
-  <div><h4>리그</h4><p>${lg.join('<br>')}</p></div>
-  <div><h4>최다 점수 차 승리</h4><p>${big?`<b>${big[3]}:${big[4]}</b><br>${big[0]} vs ${big[2]}`:'-'}</p></div>
-  <div><h4>시즌 최다 안타 · 최다 이닝</h4><p>${th?`<span class="pl" tabindex="0" role="button" data-p="${th.n}">${th.n}</span> ${th.v[H.H]}안타`:'-'}<br>${tp?`<span class="pl" tabindex="0" role="button" data-p="${tp.n}">${tp.n}</span> ${ip(tp.v[P.OUTS])}이닝`:'-'}</p></div></div>`});
+  <div><h4>리그</h4><p>${lg.join('<br>')}</p><h4 class="h-rk">최종 순위 · 우승</h4><p class="rk${L?'':' na'}">${L?L.join('<br>'):'팀에서 알려 주시면 넣어 드려요'}</p></div>
+  <div><h4>시즌 MVP</h4><p class="mvp">${mvp?mvp.n.map(pn).join(', ')+`<small>OPS ${f3(mvp.v)}</small>`:'-'}</p><ul class="ttl">${li('타율왕',av,f3)}${li('출루왕',ob,f3)}</ul></div>
+  <div><h4>타이틀</h4><ul class="ttl">${li('홈런왕',hr,v=>v+'개')}${li('도루왕',sb,v=>v+'개')}${li('방어율왕',er,v=>v.toFixed(2))}</ul></div></div>`});
   const f=D.seasons[Y[0]].games[0];
   rows.push(`<div class="ty"><div class="yr">${Y[0]}<small>FIRST RECORD</small></div><div><h4>게임원 첫 기록 경기</h4><p>${Y[0]}.${f[0]} vs ${f[2]}<br><b>${f[3]}:${f[4]}</b></p></div><div></div><div></div></div>`);
   rows.push(`<div class="ty found"><div class="yr">2009<small>FOUNDED</small></div><div><h4>창단</h4><p>2009.12.09</p></div><div></div><div></div></div>`);

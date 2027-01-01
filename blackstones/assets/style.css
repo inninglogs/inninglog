@@ -741,6 +741,13 @@ main.pg ~ footer{padding-top:20px;margin-top:40px}
 .gl-ex b{font-size:16px;font-weight:800}.gl-ex span{font-size:15px;font-weight:600}
 .gl-ex + div .gl-top{margin-top:10px}
 #goals .desc{margin-top:18px}
+#tl .h-rk{margin-top:16px}
+#tl .rk{color:#F3CF4C;font-weight:700}#tl .rk.na{color:#6E6C66;font-weight:400;font-size:13px}
+#tl .mvp{font-size:20px;font-weight:800;color:#F3CF4C}#tl .mvp small{display:block;font-size:12.5px;font-weight:600;color:#8C8981;margin-top:2px}
+#tl .ttl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+#tl .ttl li{font-size:14px;color:#F2F0EB}
+#tl .ttl li .k{display:inline-block;min-width:62px;color:#8C8981;font-size:12.5px}
+#tl .ttl em{font-style:normal;color:#CFCCC5;font-size:13px}
 .gl-md{display:flex;border:1px solid #ffffff55}
 .gl-md button{padding:11px 18px;font-weight:700;font-size:15px;color:#CFCCC5;transition:background-color .2s,color .2s}
 .gl-md button[aria-pressed=true]{background:#F3CF4C;color:#0B0B0B}
