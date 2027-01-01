@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch.png">
 <link rel="preload" href="assets/suit-heavy.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=23">
+<link rel="stylesheet" href="assets/style.css?v=24">
 <script async src="../ga.js"></script>
 <script>try{if(!sessionStorage.getItem('bsIntro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 <style>#intro{display:none}html.intro{overflow:hidden}html.intro #intro{display:flex;position:fixed;inset:0;z-index:999;background:#0A0A0B;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
@@ -50,6 +50,7 @@ fetch('assets/wordmark.svg').then(function(r){return r.text()}).then(function(t)
   <div class="wrap">
     <span class="lab">GOALS</span><h2 class="H" id="gl-h">개인 목표 달성률</h2>
     <div class="sw-top"><p class="desc" style="margin:0">시즌 목표를 정하면 경기 기록이 쌓일 때마다 달성률이 올라가요</p><label class="gl-pk"><span>선수</span><select id="glSel"></select></label></div>
+    <p class="gl-ex"><b>해당 화면은 예시입니다</b><span>2027년 새로운 목표로 시작합니다</span></p>
     <div class="gl-top" id="glTop" aria-live="polite"></div>
     <div class="gl-g" id="glGrid"></div>
     <p class="pz-note">선수별 목표는 이닝로그에 요청하면 정해 드려요 · 요청 전에는 지난 시즌 기록으로 기본 목표를 보여 줘요</p>

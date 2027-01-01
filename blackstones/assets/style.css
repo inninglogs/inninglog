@@ -733,6 +733,9 @@ html .tbar a[aria-current=true]{background:#F3CF4C;border-color:#F3CF4C;color:#0
 .rm-art{aspect-ratio:auto;min-height:clamp(300px,36vw,480px)}
 main.pg ~ footer{padding-top:20px;margin-top:40px}
 #goals h2{margin-top:22px;font-size:clamp(48px,6.4vw,96px)}
+.gl-ex{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#F3CF4C;color:#0B0B0B;padding:14px 18px}
+.gl-ex b{font-size:16px;font-weight:800}.gl-ex span{font-size:15px;font-weight:600}
+.gl-ex + .gl-top{margin-top:10px}
 .gl-pk{display:flex;align-items:center;gap:10px;font-size:13px;color:#CFCCC5}
 .gl-pk select{background:#0B0B0B;color:#F2F0EB;border:1px solid #ffffff55;padding:11px 14px;font-size:16px;font-weight:700;min-width:180px}
 .gl-pk select:focus-visible{outline:2px solid #F3CF4C;outline-offset:2px}
