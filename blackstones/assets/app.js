@@ -360,6 +360,7 @@ load()}
 
 // ===== goals
 if($('#glSel')){
+const H0=location.hash.length>1;
 // 이닝로그 관리자가 정하는 선수별 목표 · 예) '김경섭':{avg:.350,obp:.420,slg:.500,H:40,HR:3,RBI:30,SB:10,G:25}
 const GOALS={};
 const LAST=YR[0],PREV=String(+LAST-1);
@@ -373,13 +374,28 @@ const r5=v=>Math.round(v*200)/200;
 function defGoal(n){const p=prv.find(x=>x.n==n),c=car.find(x=>x.n==n);let b=p&&p.v[H.PA]>=10?p:null,per=1;
   if(!b&&c){b=c;per=Math.max(1,new Set(Y.filter(y=>D.seasons[y].hit.some(r=>r[0]==n))).size)}
   const g={};GK.forEach(([k,,,d])=>{const v=b?hv(b,k):0;g[k]=d?r5(Math.max(v,.2)+(k=='slg'?.03:.02)):Math.max(1,Math.ceil(v/per*1.1))});return{g,src:b?(b===p?PREV+' 시즌 기록':'통산 시즌 평균'):''}}
-function show(n){const x=L.find(p=>p.n==n);if(!x)return;const adm=GOALS[n],dg=defGoal(n),G0=Object.assign({},dg.g,adm||{});
+function show(n,u){const x=L.find(p=>p.n==n);if(!x)return;const adm=GOALS[n],dg=defGoal(n),G0=Object.assign({},dg.g,adm||{});
   let done=0;const cards=GK.map(([k,lb,u,d])=>{const v=hv(x,k),t=G0[k],pc=t?v/t:0,ok=pc>=1;if(ok)done++;
     return`<div class="gl-c${ok?' ok':''}"><b class="gl-t">${lb} 목표</b><small>${lb} · 경기 기록 자동</small><p class="gl-v">${d?f3(v):v}<i>${u}</i></p><small>목표 ${d?f3(t):t+u}</small><div class="gl-bar"><span style="transform:scaleX(${Math.min(1,pc).toFixed(3)})"></span></div><div class="gl-st"><span>${ok?'목표 달성':'도전 중'}</span><span>${Math.round(pc*100)}%</span></div></div>`}).join('');
   $('#glTop').innerHTML=`<small class="gl-src">${adm?'관리자가 등록한 선수별 목표':'기본 목표 · '+(dg.src||'기록 없음')+' 기준'}</small><h3>${n}의 ${LAST} 시즌</h3><small>${TN[TM]} · 팀 ${games.length}경기</small><p class="gl-n"><b>${done} / ${GK.length}</b> 목표 달성</p><div class="gl-bar big"><span style="transform:scaleX(${(done/GK.length).toFixed(3)})"></span></div><small>마지막 업데이트 ${LAST}.${lastG} · 경기 기록 자동 반영</small>`;
-  $('#glGrid').innerHTML=cards;try{history.replaceState(null,'','#'+encodeURIComponent(n))}catch(e){}}
+  $('#glGrid').innerHTML=cards;if(u||H0)try{history.replaceState(null,'','#'+encodeURIComponent(n))}catch(e){}}
 const h=decodeURIComponent(location.hash.slice(1));if(L.some(p=>p.n==h))sel.value=h;
-sel.onchange=()=>show(sel.value);show(sel.value)}
+sel.onchange=()=>show(sel.value,1);show(sel.value);
+// team goals · 예) const TEAM_GOAL={W:25,pct:.700,G:40,avg:.330,obp:.420,RS:300,HR:15,SB:150};
+const TEAM_GOAL={};
+const TK=[['W','승리','승',0],['pct','승률','',3],['G','경기','경기',0],['avg','팀 타율','',3],['obp','팀 출루율','',3],['RS','팀 득점','점',0],['HR','팀 홈런','개',0],['SB','팀 도루','개',0]];
+function tstat(y){const gs=D.seasons[y]?D.seasons[y].games:[],v=Array(20).fill(0);(D.seasons[y]?D.seasons[y].hit:[]).forEach(([,,...a])=>a.forEach((x,i)=>v[i]+=x));
+  const W=gs.filter(g=>g[5]=='W').length,Lo=gs.filter(g=>g[5]=='L').length,ob=v[H.AB]+v[H.BB]+v[H.HBP]+v[H.SF];
+  return{W,G:gs.length,pct:W+Lo?W/(W+Lo):0,RS:gs.reduce((a,g)=>a+(+g[3]||0),0),avg:v[H.AB]?v[H.H]/v[H.AB]:0,obp:ob?(v[H.H]+v[H.BB]+v[H.HBP])/ob:0,HR:v[H.HR],SB:v[H.SB]}}
+function showTeam(){const c=tstat(LAST),p=Y.includes(PREV)?tstat(PREV):null,adm=Object.keys(TEAM_GOAL).length>0;
+  const T={};TK.forEach(([k,,,d])=>{const b=p?p[k]:0;T[k]=k in TEAM_GOAL?TEAM_GOAL[k]:(d?r5(Math.min(.95,Math.max(b,.2)+.02)):Math.max(1,Math.ceil(b*1.1)))});
+  let done=0;const cards=TK.map(([k,lb,u,d])=>{const v=c[k],t=T[k],pc=t?v/t:0,ok=pc>=1;if(ok)done++;
+    return`<div class="gl-c${ok?' ok':''}"><b class="gl-t">${lb} 목표</b><small>${lb} · 경기 기록 자동</small><p class="gl-v">${d?f3(v):v}<i>${u}</i></p><small>목표 ${d?f3(t):t+u}</small><div class="gl-bar"><span style="transform:scaleX(${Math.min(1,pc).toFixed(3)})"></span></div><div class="gl-st"><span>${ok?'목표 달성':'도전 중'}</span><span>${Math.round(pc*100)}%</span></div></div>`}).join('');
+  $('#glTTop').innerHTML=`<small class="gl-src">${adm?'관리자가 등록한 팀 목표':'기본 목표 · '+(p?PREV+' 시즌 기록':'기록 없음')+' 기준'}</small><h3>${TN[TM]=='통합'?'블랙스톤즈':TN[TM]}의 ${LAST} 시즌</h3><small>${TN[TM]} · ${c.W}승 · 팀 ${c.G}경기</small><p class="gl-n"><b>${done} / ${TK.length}</b> 목표 달성</p><div class="gl-bar big"><span style="transform:scaleX(${(done/TK.length).toFixed(3)})"></span></div><small>마지막 업데이트 ${LAST}.${lastG} · 경기 기록 자동 반영</small>`;
+  $('#glTGrid').innerHTML=cards}
+showTeam();
+const md=[...document.querySelectorAll('#glMode button')];function mode(m){md.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('#glTeam').hidden=m!='team';$('#glMe').hidden=m!='me';$('.gl-pk').hidden=m!='me'}
+md.forEach(b=>b.onclick=()=>mode(b.dataset.m));mode(H0?'me':'team')}
 
 // ===== dialogs
 document.querySelectorAll('dialog.sheet').forEach(d=>{d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.close()})});

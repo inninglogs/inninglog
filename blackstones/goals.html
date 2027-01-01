@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>목표 · 블랙스톤즈 기록실</title>
-<meta name="description" content="블랙스톤즈 목표 · 개인 목표 달성률">
+<meta name="description" content="블랙스톤즈 목표 · 팀·개인 목표 달성률">
 <meta name="theme-color" content="#0A0A0B">
 <meta property="og:title" content="블랙스톤즈 기록실">
 <meta property="og:description" content="2016~2026 · 293경기 165승 · since 2009.12.09">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="assets/logo/apple-touch.png">
 <link rel="preload" href="assets/suit-heavy.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=24">
+<link rel="stylesheet" href="assets/style.css?v=25">
 <script async src="../ga.js"></script>
 <script>try{if(!sessionStorage.getItem('bsIntro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')}catch(e){}</script>
 <style>#intro{display:none}html.intro{overflow:hidden}html.intro #intro{display:flex;position:fixed;inset:0;z-index:999;background:#0A0A0B;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
@@ -38,7 +38,7 @@ fetch('assets/wordmark.svg').then(function(r){return r.text()}).then(function(t)
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="lg" href="./" aria-label="블랙스톤즈 처음으로"><span class="wmS" aria-hidden="true"></span></a>
-    <nav aria-label="메뉴"><ul><li><a href="games.html">경기</a></li><li><a href="ranking.html">순위</a></li><li><a href="spray.html">타구</a></li><li><a href="compare.html">비교</a></li><li><a href="rivals.html">라이벌</a></li><li><a href="roster.html">선수단</a></li><li><a href="locker.html">락커룸</a></li><li><a href="history.html">역사</a></li><li><a href="records.html">기록실</a></li><li><a href="goals.html" aria-current="page">목표</a></li><li><a href="photo.html">포토존</a></li><li><a href="swing.html">스윙</a></li></ul></nav>
+    <nav aria-label="메뉴"><ul><li><a href="games.html">경기</a></li><li><a href="ranking.html">순위</a></li><li><a href="spray.html">타구</a></li><li><a href="compare.html">비교</a></li><li><a href="rivals.html">라이벌</a></li><li><a href="locker.html">락커룸</a></li><li><a href="history.html">역사</a></li><li><a href="records.html">기록실</a></li><li><a href="goals.html" aria-current="page">목표</a></li><li><a href="photo.html">포토존</a></li><li><a href="swing.html">스윙</a></li></ul></nav>
     <a class="cta" href="records.html">전체 기록 →</a>
     <button type="button" class="mb" id="mb" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="6" cy="9.5" rx="5.5" ry="4" fill="#F2F0EB"/><ellipse cx="14.5" cy="8.5" rx="4.5" ry="3.6" fill="#F3CF4C"/><ellipse cx="10" cy="4" rx="4" ry="3" fill="#8C8981"/></svg><span>메뉴</span></button>
   </div>
@@ -48,12 +48,13 @@ fetch('assets/wordmark.svg').then(function(r){return r.text()}).then(function(t)
 <main id="top" class="pg">
 <section id="goals" aria-labelledby="gl-h">
   <div class="wrap">
-    <span class="lab">GOALS</span><h2 class="H" id="gl-h">개인 목표 달성률</h2>
-    <div class="sw-top"><p class="desc" style="margin:0">시즌 목표를 정하면 경기 기록이 쌓일 때마다 달성률이 올라가요</p><label class="gl-pk"><span>선수</span><select id="glSel"></select></label></div>
+    <span class="lab">GOALS</span><h2 class="H" id="gl-h">목표 달성률</h2>
+    <p class="desc">시즌 목표를 정하면 경기 기록이 쌓일 때마다 달성률이 올라가요</p>
+    <div class="sw-top"><div class="gl-md" id="glMode" role="group" aria-label="목표 종류"><button type="button" data-m="team" aria-pressed="true">팀 목표</button><button type="button" data-m="me" aria-pressed="false">개인 목표</button></div><label class="gl-pk"><span>선수</span><select id="glSel"></select></label></div>
     <p class="gl-ex"><b>해당 화면은 예시입니다</b><span>2027년 새로운 목표로 시작합니다</span></p>
-    <div class="gl-top" id="glTop" aria-live="polite"></div>
-    <div class="gl-g" id="glGrid"></div>
-    <p class="pz-note">선수별 목표는 이닝로그에 요청하면 정해 드려요 · 요청 전에는 지난 시즌 기록으로 기본 목표를 보여 줘요</p>
+    <div id="glTeam"><div class="gl-top" id="glTTop"></div><div class="gl-g" id="glTGrid"></div></div>
+    <div id="glMe" hidden><div class="gl-top" id="glTop" aria-live="polite"></div><div class="gl-g" id="glGrid"></div></div>
+    <p class="pz-note">팀 목표와 선수별 목표는 이닝로그에 요청하면 정해 드려요 · 요청 전에는 지난 시즌 기록으로 기본 목표를 보여 줘요</p>
   </div>
 </section>
 </main>
@@ -69,6 +70,6 @@ fetch('assets/wordmark.svg').then(function(r){return r.text()}).then(function(t)
 
 <script src="assets/data.js?v=2"></script>
 <script src="assets/box.js?v=2"></script>
-<script src="assets/app.js?v=23"></script>
+<script src="assets/app.js?v=25"></script>
 </body>
 </html>
