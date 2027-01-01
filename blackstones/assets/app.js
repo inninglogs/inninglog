@@ -358,6 +358,29 @@ dl.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').clo
 [dl,lb].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 load()}
 
+// ===== goals
+if($('#glSel')){
+// 이닝로그 관리자가 정하는 선수별 목표 · 예) '김경섭':{avg:.350,obp:.420,slg:.500,H:40,HR:3,RBI:30,SB:10,G:25}
+const GOALS={};
+const LAST=YR[0],PREV=String(+LAST-1);
+const GK=[['avg','타율','',3],['obp','출루율','',3],['slg','장타율','',3],['H','안타','개',0],['HR','홈런','개',0],['RBI','타점','점',0],['SB','도루','개',0],['G','출전 경기','경기',0]];
+const hv=(x,k)=>x?(k in H?x.v[H[k]]:x[k]):0;
+const cur=hitSet([LAST]),prv=Y.includes(PREV)?hitSet([PREV]):[],car=hitSet(Y);
+const L=cur.filter(x=>x.v[H.PA]>0).sort((a,b)=>b.v[H.PA]-a.v[H.PA]);
+const games=D.seasons[LAST].games,lastG=games.length?games[games.length-1][0]:'';
+const sel=$('#glSel');sel.innerHTML=L.map(x=>`<option value="${x.n}">${x.n}${x.no?' · '+x.no:''}</option>`).join('');
+const r5=v=>Math.round(v*200)/200;
+function defGoal(n){const p=prv.find(x=>x.n==n),c=car.find(x=>x.n==n);let b=p&&p.v[H.PA]>=10?p:null,per=1;
+  if(!b&&c){b=c;per=Math.max(1,new Set(Y.filter(y=>D.seasons[y].hit.some(r=>r[0]==n))).size)}
+  const g={};GK.forEach(([k,,,d])=>{const v=b?hv(b,k):0;g[k]=d?r5(Math.max(v,.2)+(k=='slg'?.03:.02)):Math.max(1,Math.ceil(v/per*1.1))});return{g,src:b?(b===p?PREV+' 시즌 기록':'통산 시즌 평균'):''}}
+function show(n){const x=L.find(p=>p.n==n);if(!x)return;const adm=GOALS[n],dg=defGoal(n),G0=Object.assign({},dg.g,adm||{});
+  let done=0;const cards=GK.map(([k,lb,u,d])=>{const v=hv(x,k),t=G0[k],pc=t?v/t:0,ok=pc>=1;if(ok)done++;
+    return`<div class="gl-c${ok?' ok':''}"><b class="gl-t">${lb} 목표</b><small>${lb} · 경기 기록 자동</small><p class="gl-v">${d?f3(v):v}<i>${u}</i></p><small>목표 ${d?f3(t):t+u}</small><div class="gl-bar"><span style="transform:scaleX(${Math.min(1,pc).toFixed(3)})"></span></div><div class="gl-st"><span>${ok?'목표 달성':'도전 중'}</span><span>${Math.round(pc*100)}%</span></div></div>`}).join('');
+  $('#glTop').innerHTML=`<small class="gl-src">${adm?'관리자가 등록한 선수별 목표':'기본 목표 · '+(dg.src||'기록 없음')+' 기준'}</small><h3>${n}의 ${LAST} 시즌</h3><small>${TN[TM]} · 팀 ${games.length}경기</small><p class="gl-n"><b>${done} / ${GK.length}</b> 목표 달성</p><div class="gl-bar big"><span style="transform:scaleX(${(done/GK.length).toFixed(3)})"></span></div><small>마지막 업데이트 ${LAST}.${lastG} · 경기 기록 자동 반영</small>`;
+  $('#glGrid').innerHTML=cards;try{history.replaceState(null,'','#'+encodeURIComponent(n))}catch(e){}}
+const h=decodeURIComponent(location.hash.slice(1));if(L.some(p=>p.n==h))sel.value=h;
+sel.onchange=()=>show(sel.value);show(sel.value)}
+
 // ===== dialogs
 document.querySelectorAll('dialog.sheet').forEach(d=>{d.addEventListener('click',e=>{if(e.target==d||e.target.closest('[data-close]'))d.close()})});
 function player(n){const r=D.roster.find(x=>x.name==n);const ys=Y.filter(y=>D.seasons[y].hit.some(x=>x[0]==n)||D.seasons[y].pit.some(x=>x[0]==n));

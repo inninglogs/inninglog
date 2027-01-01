@@ -732,6 +732,25 @@ html .tbar a[aria-current=true]{background:#F3CF4C;border-color:#F3CF4C;color:#0
 #rmatch{padding-bottom:20px}
 .rm-art{aspect-ratio:auto;min-height:clamp(300px,36vw,480px)}
 main.pg ~ footer{padding-top:20px;margin-top:40px}
+#goals h2{margin-top:22px;font-size:clamp(48px,6.4vw,96px)}
+.gl-pk{display:flex;align-items:center;gap:10px;font-size:13px;color:#CFCCC5}
+.gl-pk select{background:#0B0B0B;color:#F2F0EB;border:1px solid #ffffff55;padding:11px 14px;font-size:16px;font-weight:700;min-width:180px}
+.gl-pk select:focus-visible{outline:2px solid #F3CF4C;outline-offset:2px}
+.gl-top{margin-top:22px;border:1px solid var(--line2);background:#121212;padding:clamp(18px,2.4vw,28px);display:grid;gap:6px}
+.gl-top small{color:#8C8981;font-size:12.5px}.gl-top .gl-src{color:#F3CF4C;font-weight:700}
+.gl-top h3{font-size:clamp(24px,2.4vw,32px);font-weight:800;letter-spacing:-.03em}
+.gl-n{margin-top:10px;font-size:15px;color:#CFCCC5}.gl-n b{font:400 clamp(40px,4vw,56px)/1 "Bebas BS",var(--disp);color:#F3CF4C;margin-right:8px;vertical-align:-4px}
+.gl-bar{height:6px;background:#ffffff1a;overflow:hidden;margin:10px 0 6px}.gl-bar.big{height:8px}
+.gl-bar span{display:block;height:100%;background:#8C8981;transform-origin:left;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.gl-c.ok .gl-bar span,.gl-bar.big span{background:#F3CF4C}
+.gl-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.gl-c{border:1px solid var(--line2);background:#121212;padding:16px;display:flex;flex-direction:column;gap:2px}
+.gl-c.ok{border-color:#F3CF4C88}
+.gl-t{font-size:15px;font-weight:800}.gl-c small{color:#8C8981;font-size:12px}
+.gl-v{font:400 44px/1 "Bebas BS",var(--disp);color:#F2F0EB;margin-top:10px}.gl-v i{font:700 13px var(--kr);font-style:normal;color:#CFCCC5;margin-left:3px}
+.gl-st{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#CFCCC5}.gl-c.ok .gl-st{color:#F3CF4C}
+@media (max-width:900px){.gl-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.gl-bar span{transition:none}}
 #swing h2{margin-top:22px;font-size:clamp(48px,6.4vw,96px)}
 .sw-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:30px}
 .sw-op{border:1px solid #ffffff55;color:#F2F0EB;font-weight:700;font-size:14px;padding:11px 16px;transition:border-color .2s,background-color .2s}
